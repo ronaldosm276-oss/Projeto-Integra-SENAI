@@ -43,6 +43,36 @@ export class Empresas {
     };
   }
 
+  // Máscara automática de CNPJ (numérico)
+  formatarCnpj(valor: string): void {
+    this.empresa.cnpj = valor
+      .replace(/\D/g, '')
+      .slice(0, 14)
+      .replace(/^(\d{2})(\d)/, '$1.$2')
+      .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+      .replace(/\.(\d{3})(\d)/, '.$1/$2')
+      .replace(/(\d{4})(\d)/, '$1-$2');
+  }
+
+  // Máscara automática de CEP
+  formatarCep(valor: string): void {
+    this.empresa.cep = valor
+      .replace(/\D/g, '')
+      .slice(0, 8)
+      .replace(/^(\d{5})(\d)/, '$1-$2');
+  }
+
+  // Máscara automática de telefone
+  formatarTelefone(valor: string): void {
+    let telefone = valor.replace(/\D/g, '').slice(0, 11);
+
+    telefone = telefone.replace(/^(\d{2})(\d)/, '($1) $2');
+
+    telefone = telefone.replace(/(\d)(\d{4})$/, '$1-$2');
+
+    this.empresa.telefone = telefone;
+  }
+
   // Buscar endereço automaticamente pelo CEP
   buscarCep(): void {
     console.log('Método buscarCep executado');

@@ -44,9 +44,11 @@
             type="text"
             id="cnpj"
             name="cnpj"
-            [(ngModel)]="empresa.cnpj"
+            [ngModel]="empresa.cnpj"
+            (ngModelChange)="formatarCnpj($event)"
             placeholder="00.000.000/0000-00"
             maxlength="18"
+            inputmode="numeric"
             required
           />
         </div>
@@ -58,9 +60,10 @@
             type="tel"
             id="telefone"
             name="telefone"
-            [(ngModel)]="empresa.telefone"
+            [ngModel]="empresa.telefone"
+            (ngModelChange)="formatarTelefone($event)"
             placeholder="(00) 00000-0000"
-            maxlength="20"
+            maxlength="15"
             required
           />
         </div>
@@ -91,7 +94,8 @@
             type="text"
             id="cep"
             name="cep"
-            [(ngModel)]="empresa.cep"
+            [ngModel]="empresa.cep"
+            (ngModelChange)="formatarCep($event)"
             (blur)="buscarCep()"
             placeholder="00000-000"
             maxlength="9"
