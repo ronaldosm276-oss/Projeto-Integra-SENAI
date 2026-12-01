@@ -1,226 +1,208 @@
 <div class="cadastro-container">
-
-    <div class="cadastro-card">
-  
-      <div class="cabecalho">
-        <h1>Cadastro de empresa</h1>
-        <p>Preencha os dados da sua empresa para começar.</p>
-      </div>
-  
-      <form #form="ngForm" (ngSubmit)="cadastrarEmpresa()">
-  
-        <h2>Informações empresariais</h2>
-  
-        <div class="form-grid">
-  
-          <!-- Razão social -->
-          <div class="campo campo-completo">
-            <label for="razaoSocial">Razão social</label>
-            <input
-              type="text"
-              id="razaoSocial"
-              name="razaoSocial"
-              [(ngModel)]="empresa.razaoSocial"
-              maxlength="150"
-              placeholder="Informe a razão social"
-              required
-            />
-          </div>
-  
-          <!-- Nome fantasia -->
-          <div class="campo campo-completo">
-            <label for="nomeFantasia">Nome fantasia</label>
-            <input
-              type="text"
-              id="nomeFantasia"
-              name="nomeFantasia"
-              [(ngModel)]="empresa.nomeFantasia"
-              maxlength="150"
-              placeholder="Informe o nome fantasia"
-              required
-            />
-          </div>
-  
-          <!-- CNPJ -->
-          <div class="campo">
-            <label for="cnpj">CNPJ</label>
-            <input
-              type="text"
-              id="cnpj"
-              name="cnpj"
-              [(ngModel)]="empresa.cnpj"
-              placeholder="00.000.000/0000-00"
-              maxlength="18"
-              required
-            />
-          </div>
-  
-          <!-- Telefone -->
-          <div class="campo">
-            <label for="telefone">Telefone</label>
-            <input
-              type="tel"
-              id="telefone"
-              name="telefone"
-              [(ngModel)]="empresa.telefone"
-              placeholder="(00) 00000-0000"
-              maxlength="20"
-              required
-            />
-          </div>
-  
-          <!-- E-mail -->
-          <div class="campo campo-completo">
-            <label for="email">E-mail empresarial</label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              [(ngModel)]="empresa.email"
-              placeholder="contato@empresa.com.br"
-              maxlength="150"
-              email
-              required
-            />
-          </div>
-  
-        </div>
-  
-        <h2>Endereço da empresa</h2>
-  
-        <div class="form-grid">
-  
-          <!-- CEP -->
-          <div class="campo">
-            <label for="cep">CEP</label>
-            <input
-              type="text"
-              id="cep"
-              name="cep"
-              [(ngModel)]="empresa.cep"
-              placeholder="00000-000"
-              maxlength="9"
-              required
-            />
-          </div>
-  
-          <!-- Número -->
-          <div class="campo">
-            <label for="numero">Número</label>
-            <input
-              type="text"
-              id="numero"
-              name="numero"
-              [(ngModel)]="empresa.numero"
-              maxlength="10"
-              required
-            />
-          </div>
-  
-          <!-- Logradouro -->
-          <div class="campo campo-completo">
-            <label for="logradouro">Logradouro</label>
-            <input
-              type="text"
-              id="logradouro"
-              name="logradouro"
-              [(ngModel)]="empresa.logradouro"
-              placeholder="Rua ou avenida"
-              maxlength="150"
-              required
-            />
-          </div>
-  
-          <!-- Bairro -->
-          <div class="campo">
-            <label for="bairro">Bairro</label>
-            <input
-              type="text"
-              id="bairro"
-              name="bairro"
-              [(ngModel)]="empresa.bairro"
-              maxlength="100"
-              required
-            />
-          </div>
-  
-          <!-- Cidade -->
-          <div class="campo">
-            <label for="cidade">Cidade</label>
-            <input
-              type="text"
-              id="cidade"
-              name="cidade"
-              [(ngModel)]="empresa.cidade"
-              maxlength="100"
-              required
-            />
-          </div>
-  
-          <!-- Estado -->
-          <div class="campo campo-completo">
-            <label for="estado">Estado</label>
-  
-            <select
-              id="estado"
-              name="estado"
-              [(ngModel)]="empresa.estado"
-              required
-            >
-              <option value="" disabled>Selecione o estado</option>
-              <option value="AC">Acre</option>
-              <option value="AL">Alagoas</option>
-              <option value="AP">Amapá</option>
-              <option value="AM">Amazonas</option>
-              <option value="BA">Bahia</option>
-              <option value="CE">Ceará</option>
-              <option value="DF">Distrito Federal</option>
-              <option value="ES">Espírito Santo</option>
-              <option value="GO">Goiás</option>
-              <option value="MA">Maranhão</option>
-              <option value="MT">Mato Grosso</option>
-              <option value="MS">Mato Grosso do Sul</option>
-              <option value="MG">Minas Gerais</option>
-              <option value="PA">Pará</option>
-              <option value="PB">Paraíba</option>
-              <option value="PR">Paraná</option>
-              <option value="PE">Pernambuco</option>
-              <option value="PI">Piauí</option>
-              <option value="RJ">Rio de Janeiro</option>
-              <option value="RN">Rio Grande do Norte</option>
-              <option value="RS">Rio Grande do Sul</option>
-              <option value="RO">Rondônia</option>
-              <option value="RR">Roraima</option>
-              <option value="SC">Santa Catarina</option>
-              <option value="SP">São Paulo</option>
-              <option value="SE">Sergipe</option>
-              <option value="TO">Tocantins</option>
-            </select>
-  
-          </div>
-  
-        </div>
-  
-        <!-- Mensagens -->
-        <p class="mensagem-sucesso" *ngIf="mensagemSucesso">
-          {{ mensagemSucesso }}
-        </p>
-  
-        <p class="mensagem-erro" *ngIf="mensagemErro">
-          {{ mensagemErro }}
-        </p>
-  
-        <!-- Botão de cadastro -->
-        <button
-          type="submit"
-          class="btn-cadastrar"
-          [disabled]="form.invalid || carregando"
-        >
-          {{ carregando ? 'Cadastrando...' : 'Cadastrar empresa' }}
-        </button>
-  
-      </form>
-  
+  <div class="cadastro-card">
+    <div class="cabecalho">
+      <h1>Cadastro de empresa</h1>
+      <p>Preencha os dados da sua empresa para começar.</p>
     </div>
-  
+
+    <form #form="ngForm" (ngSubmit)="cadastrarEmpresa()">
+      <h2>Informações empresariais</h2>
+
+      <div class="form-grid">
+        <!-- Razão social -->
+        <div class="campo campo-completo">
+          <label for="razaoSocial">Razão social</label>
+          <input
+            type="text"
+            id="razaoSocial"
+            name="razaoSocial"
+            [(ngModel)]="empresa.razaoSocial"
+            maxlength="150"
+            placeholder="Informe a razão social"
+            required
+          />
+        </div>
+
+        <!-- Nome fantasia -->
+        <div class="campo campo-completo">
+          <label for="nomeFantasia">Nome fantasia</label>
+          <input
+            type="text"
+            id="nomeFantasia"
+            name="nomeFantasia"
+            [(ngModel)]="empresa.nomeFantasia"
+            maxlength="150"
+            placeholder="Informe o nome fantasia"
+            required
+          />
+        </div>
+
+        <!-- CNPJ -->
+        <div class="campo">
+          <label for="cnpj">CNPJ</label>
+          <input
+            type="text"
+            id="cnpj"
+            name="cnpj"
+            [(ngModel)]="empresa.cnpj"
+            placeholder="00.000.000/0000-00"
+            maxlength="18"
+            required
+          />
+        </div>
+
+        <!-- Telefone -->
+        <div class="campo">
+          <label for="telefone">Telefone</label>
+          <input
+            type="tel"
+            id="telefone"
+            name="telefone"
+            [(ngModel)]="empresa.telefone"
+            placeholder="(00) 00000-0000"
+            maxlength="20"
+            required
+          />
+        </div>
+
+        <!-- E-mail -->
+        <div class="campo campo-completo">
+          <label for="email">E-mail empresarial</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            [(ngModel)]="empresa.email"
+            placeholder="contato@empresa.com.br"
+            maxlength="150"
+            email
+            required
+          />
+        </div>
+      </div>
+
+      <h2>Endereço da empresa</h2>
+
+      <div class="form-grid">
+        <!-- CEP -->
+        <div class="campo">
+          <label for="cep">CEP</label>
+          <input
+            type="text"
+            id="cep"
+            name="cep"
+            [(ngModel)]="empresa.cep"
+            (blur)="buscarCep()"
+            placeholder="00000-000"
+            maxlength="9"
+            inputmode="numeric"
+            required
+          />
+        </div>
+
+        <!-- Número -->
+        <div class="campo">
+          <label for="numero">Número</label>
+          <input
+            type="text"
+            id="numero"
+            name="numero"
+            [(ngModel)]="empresa.numero"
+            maxlength="10"
+            required
+          />
+        </div>
+
+        <!-- Logradouro -->
+        <div class="campo campo-completo">
+          <label for="logradouro">Logradouro</label>
+          <input
+            type="text"
+            id="logradouro"
+            name="logradouro"
+            [(ngModel)]="empresa.logradouro"
+            placeholder="Rua ou avenida"
+            maxlength="150"
+            required
+          />
+        </div>
+
+        <!-- Bairro -->
+        <div class="campo">
+          <label for="bairro">Bairro</label>
+          <input
+            type="text"
+            id="bairro"
+            name="bairro"
+            [(ngModel)]="empresa.bairro"
+            maxlength="100"
+            required
+          />
+        </div>
+
+        <!-- Cidade -->
+        <div class="campo">
+          <label for="cidade">Cidade</label>
+          <input
+            type="text"
+            id="cidade"
+            name="cidade"
+            [(ngModel)]="empresa.cidade"
+            maxlength="100"
+            required
+          />
+        </div>
+
+        <!-- Estado -->
+        <div class="campo campo-completo">
+          <label for="estado">Estado</label>
+
+          <select id="estado" name="estado" [(ngModel)]="empresa.estado" required>
+            <option value="" disabled>Selecione o estado</option>
+            <option value="AC">Acre</option>
+            <option value="AL">Alagoas</option>
+            <option value="AP">Amapá</option>
+            <option value="AM">Amazonas</option>
+            <option value="BA">Bahia</option>
+            <option value="CE">Ceará</option>
+            <option value="DF">Distrito Federal</option>
+            <option value="ES">Espírito Santo</option>
+            <option value="GO">Goiás</option>
+            <option value="MA">Maranhão</option>
+            <option value="MT">Mato Grosso</option>
+            <option value="MS">Mato Grosso do Sul</option>
+            <option value="MG">Minas Gerais</option>
+            <option value="PA">Pará</option>
+            <option value="PB">Paraíba</option>
+            <option value="PR">Paraná</option>
+            <option value="PE">Pernambuco</option>
+            <option value="PI">Piauí</option>
+            <option value="RJ">Rio de Janeiro</option>
+            <option value="RN">Rio Grande do Norte</option>
+            <option value="RS">Rio Grande do Sul</option>
+            <option value="RO">Rondônia</option>
+            <option value="RR">Roraima</option>
+            <option value="SC">Santa Catarina</option>
+            <option value="SP">São Paulo</option>
+            <option value="SE">Sergipe</option>
+            <option value="TO">Tocantins</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Mensagens -->
+      <p class="mensagem-sucesso" *ngIf="mensagemSucesso">
+        {{ mensagemSucesso }}
+      </p>
+
+      <p class="mensagem-erro" *ngIf="mensagemErro">
+        {{ mensagemErro }}
+      </p>
+
+      <!-- Botão de cadastro -->
+      <button type="submit" class="btn-cadastrar" [disabled]="form.invalid || carregando">
+        {{ carregando ? 'Cadastrando...' : 'Cadastrar empresa' }}
+      </button>
+    </form>
   </div>
+</div>
