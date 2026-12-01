@@ -19,6 +19,7 @@
   color: #555;
 }
 
+/* ---------- resumo ---------- */
 .resumo {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -38,6 +39,45 @@
   color: #1b5e20;
 }
 
+/* ---------- abas ---------- */
+.abas {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid #c8e6c9;
+}
+.abas button {
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  background: none;
+  color: #2e7d32;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.abas button:hover {
+  background: #f1f8f2;
+}
+.abas button.ativa {
+  background: #2e7d32;
+  color: #fff;
+}
+
+/* ---------- aviso ---------- */
+.aviso {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+.aviso--erro {
+  background: #ffebee;
+  color: #b71c1c;
+}
+
+/* ---------- painéis ---------- */
 .painel {
   margin-bottom: 1.5rem;
   padding: 1.25rem;
@@ -51,38 +91,51 @@
   color: #2e7d32;
 }
 
+/* ---------- formulários ---------- */
 .form {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr auto;
   gap: 1rem;
   align-items: start;
 }
-.form label {
+.form--residuo {
+  grid-template-columns: 2fr 1fr 1fr 1.3fr auto;
+}
+.form--armazenamento {
+  grid-template-columns: 1.5fr 2fr 1fr auto;
+}
+label {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
   font-size: 0.9rem;
   font-weight: 600;
 }
-.form input,
-.form select {
+input[type='text'],
+input[type='number'],
+input[type='search'],
+select {
   padding: 0.55rem 0.7rem;
   border: 1px solid #b0bec5;
   border-radius: 8px;
+  background: #fff;
   font: inherit;
   font-weight: 400;
 }
-.form input:focus,
-.form select:focus {
+input:focus,
+select:focus {
   outline: 2px solid #66bb6a;
   border-color: transparent;
-}
-.form .btn {
-  align-self: end;
 }
 .erro {
   color: #c62828;
   font-weight: 400;
+}
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  align-self: end;
 }
 
 .btn {
@@ -102,6 +155,13 @@
   background: #a5b8a6;
   cursor: not-allowed;
 }
+.btn--neutro {
+  background: #eceff1;
+  color: #37474f;
+}
+.btn--neutro:hover:not(:disabled) {
+  background: #cfd8dc;
+}
 
 .link {
   padding: 0;
@@ -112,7 +172,22 @@
   text-decoration: underline;
   cursor: pointer;
 }
+.link--neutro {
+  color: #1565c0;
+}
 
+/* ---------- filtros e tabela ---------- */
+.filtros {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.contagem {
+  margin: 0 0 0.5rem;
+  color: #666;
+  font-size: 0.9rem;
+}
 .tabela-wrap {
   overflow-x: auto;
 }
@@ -125,11 +200,17 @@ td {
   padding: 0.6rem 0.5rem;
   border-bottom: 1px solid #e0e0e0;
   text-align: left;
-  white-space: nowrap;
+  vertical-align: middle;
 }
 th {
   font-size: 0.85rem;
   color: #555;
+  white-space: nowrap;
+}
+.acoes {
+  display: flex;
+  gap: 0.75rem;
+  white-space: nowrap;
 }
 
 .tag {
@@ -138,18 +219,15 @@ th {
   background: #e8f5e9;
   color: #1b5e20;
   font-size: 0.8rem;
+  white-space: nowrap;
 }
 .tag--lote {
   background: #fff3e0;
   color: #e65100;
 }
-
-.acao-lote {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 1rem;
+.tag--status {
+  background: #e3f2fd;
+  color: #0d47a1;
 }
 
 .vazio {
@@ -157,9 +235,58 @@ th {
   color: #777;
 }
 
+/* ---------- barra de ocupação ---------- */
+.barra {
+  height: 8px;
+  margin-bottom: 0.25rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e0e0e0;
+}
+.barra span {
+  display: block;
+  height: 100%;
+  background: #43a047;
+}
+
+/* ---------- lotes ---------- */
+.selecao {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #c8e6c9;
+  border-radius: 8px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.item span {
+  font-weight: 600;
+}
+.item small {
+  grid-column: 2;
+  color: #666;
+}
+
+.acao-lote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+}
+.campo-local {
+  min-width: 260px;
+}
+
 .lotes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 1rem;
 }
 .lote {
@@ -179,17 +306,30 @@ th {
 }
 .lote__peso {
   margin: 0.5rem 0 0;
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   font-weight: 700;
+}
+.lote__linha {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
 }
 .lote__itens {
   margin: 0.25rem 0 0.75rem;
   color: #555;
   font-size: 0.9rem;
 }
+.form-lote {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
 
 @media (max-width: 720px) {
-  .form {
+  .form--residuo,
+  .form--armazenamento,
+  .filtros {
     grid-template-columns: 1fr;
   }
   .acao-lote {
