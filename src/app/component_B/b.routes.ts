@@ -4,6 +4,8 @@
 
 import { Routes } from '@angular/router';
 
-export const routesB: Routes = [
+import { PaginaGestao } from './pagina-gestao/pagina-gestao';
 
+export const routesB: Routes = [
+  { path: 'gestao', component: PaginaGestao },
 ];
