@@ -39,18 +39,28 @@
 
         <!-- CNPJ -->
         <div class="campo">
-          <label for="cnpj">CNPJ</label>
-          <input
-            type="text"
-            id="cnpj"
-            name="cnpj"
-            [ngModel]="empresa.cnpj"
-            (ngModelChange)="formatarCnpj($event)"
-            placeholder="00.000.000/0000-00"
-            maxlength="18"
-            inputmode="numeric"
-            required
-          />
+          <!-- CNPJ -->
+          <div class="campo">
+            <label for="cnpj">CNPJ</label>
+
+            <input
+              type="text"
+              id="cnpj"
+              name="cnpj"
+              [ngModel]="empresa.cnpj"
+              (ngModelChange)="formatarCnpj($event); erroCnpj = ''"
+              (blur)="validarCnpj()"
+              [class.campo-invalido]="erroCnpj"
+              placeholder="00.000.000/0000-00"
+              maxlength="18"
+              inputmode="numeric"
+              required
+            />
+
+            <small class="erro-cnpj" *ngIf="erroCnpj">
+              {{ erroCnpj }}
+            </small>
+          </div>
         </div>
 
         <!-- Telefone -->
@@ -204,7 +214,11 @@
       </p>
 
       <!-- Botão de cadastro -->
-      <button type="submit" class="btn-cadastrar" [disabled]="form.invalid || carregando">
+      <button
+        type="submit"
+        class="btn-cadastrar"
+        [disabled]="form.invalid || carregando || !!erroCnpj || buscandoCep"
+      >
         {{ carregando ? 'Cadastrando...' : 'Cadastrar empresa' }}
       </button>
     </form>

@@ -19,7 +19,7 @@ export class Empresas {
 
   buscandoCep = false;
   erroCep = '';
-
+  erroCnpj = '';
   carregando = false;
   mensagemSucesso = '';
   mensagemErro = '';
@@ -73,6 +73,54 @@ export class Empresas {
     this.empresa.telefone = telefone;
   }
 
+  // Validar CNPJ numérico
+  validarCnpj(): boolean {
+    const cnpj = this.empresa.cnpj.replace(/\D/g, '');
+
+    this.erroCnpj = '';
+
+    // Verificar quantidade de dígitos
+    if (cnpj.length !== 14) {
+      this.erroCnpj = 'O CNPJ deve possuir 14 dígitos.';
+      return false;
+    }
+
+    // Impedir números repetidos
+    if (/^(\d)\1+$/.test(cnpj)) {
+      this.erroCnpj = 'CNPJ inválido.';
+      return false;
+    }
+
+    const calcularDigito = (base: string): number => {
+      let soma = 0;
+      let peso = base.length - 7;
+
+      for (let i = 0; i < base.length; i++) {
+        soma += Number(base[i]) * peso;
+
+        peso--;
+
+        if (peso < 2) {
+          peso = 9;
+        }
+      }
+
+      const resto = soma % 11;
+
+      return resto < 2 ? 0 : 11 - resto;
+    };
+
+    const primeiroDigito = calcularDigito(cnpj.slice(0, 12));
+    const segundoDigito = calcularDigito(cnpj.slice(0, 13));
+
+    if (primeiroDigito !== Number(cnpj[12]) || segundoDigito !== Number(cnpj[13])) {
+      this.erroCnpj = 'CNPJ inválido.';
+      return false;
+    }
+
+    return true;
+  }
+
   // Buscar endereço automaticamente pelo CEP
   buscarCep(): void {
     console.log('Método buscarCep executado');
@@ -121,6 +169,11 @@ export class Empresas {
 
   // Cadastrar empresa no banco de dados através da API
   cadastrarEmpresa(): void {
+    
+    if (!this.validarCnpj()) {
+      return;
+    }
+
     this.carregando = true;
     this.mensagemSucesso = '';
     this.mensagemErro = '';
