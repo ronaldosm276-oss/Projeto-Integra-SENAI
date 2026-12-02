@@ -136,9 +136,32 @@
 
         </section>
 
-        <!-- Exibir os lotes envolvidos na negociação. -->
+        <section class="card">
 
-        <!-- Adicionar acesso ao chat da negociação. -->
+            <div class="conversa">
+        
+                <div>
+                    <h2>Conversa da negociação</h2>
+        
+                    <p>
+                        Converse com a outra empresa para combinar
+                        os detalhes da operação.
+                    </p>
+                </div>
+        
+                <a
+                    class="botao-mensagens"
+                    [routerLink]="['/negociacoes', n.id_negociacao, 'mensagens']">
+        
+                    Abrir conversa
+        
+                </a>
+        
+            </div>
+        
+        </section>
+
+        <!-- Exibir os lotes envolvidos na negociação. -->
 
         <!-- Adicionar as ações disponíveis de acordo
              com a empresa autenticada e o status. -->
