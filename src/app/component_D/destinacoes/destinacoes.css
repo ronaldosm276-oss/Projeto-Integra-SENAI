@@ -1,0 +1,335 @@
+
+:host {
+    display: block;
+
+    --verde: #246346;
+    --verde-claro: #e5f0e9;
+    --texto: #1f2937;
+    --secundario: #64748b;
+    --borda: #e2e8e5;
+}
+
+/* Estrutura principal */
+
+.destinacoes-container {
+    padding: 28px;
+    color: var(--texto);
+    font-family: Arial, sans-serif;
+}
+
+/* Cabeçalho */
+
+.titulo h1 {
+    font-size: 28px;
+    margin: 0 0 8px;
+    color: var(--verde);
+}
+
+.titulo p {
+    margin: 0 0 28px;
+    color: var(--secundario);
+}
+
+/* Indicadores */
+
+.indicadores {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.card span {
+    color: var(--secundario);
+    font-size: 14px;
+}
+
+.card h2 {
+    margin: 12px 0 0;
+    color: var(--verde);
+    font-size: 30px;
+}
+
+/* Filtros */
+
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.pesquisa,
+.seletor {
+    box-sizing: border-box;
+    background: white;
+    padding: 12px 16px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    color: var(--texto);
+    font-size: 14px;
+    outline-color: var(--verde);
+}
+
+.pesquisa {
+    flex: 1;
+    min-width: 0;
+    max-width: 400px;
+}
+
+.seletor {
+    min-width: 180px;
+    cursor: pointer;
+}
+
+/* Listagem */
+
+.lista-destinacoes {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Card de destinação */
+
+.destinacao-card {
+    background: white;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 24px;
+    transition: box-shadow 0.2s;
+}
+
+.destinacao-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+/* Cabeçalho do card */
+
+.destinacao-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.identificacao h3 {
+    margin: 0 0 6px;
+    color: var(--texto);
+    font-size: 18px;
+}
+
+.identificacao p {
+    margin: 0;
+    color: var(--secundario);
+    font-size: 14px;
+}
+
+/* Tipo de destinação */
+
+.tipo-destinacao {
+    display: inline-block;
+    padding: 6px 12px;
+    background: var(--verde-claro);
+    color: var(--verde);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Empresas envolvidas */
+
+.empresas {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 24px;
+    padding: 24px 0;
+    border-top: 1px solid var(--borda);
+    border-bottom: 1px solid var(--borda);
+}
+
+.empresa {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-wrap: anywhere;
+}
+
+.empresa span {
+    color: var(--secundario);
+    font-size: 13px;
+}
+
+.empresa strong {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.seta {
+    color: var(--verde);
+    font-size: 24px;
+}
+
+/* Rodapé do card */
+
+.destinacao-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 16px;
+}
+
+.quantidade-negociacoes {
+    color: var(--secundario);
+    font-size: 13px;
+}
+
+/* Botões */
+
+.botao-principal,
+.botao-secundario {
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.botao-principal {
+    background: var(--verde);
+    color: white;
+    border: 1px solid var(--verde);
+}
+
+.botao-secundario {
+    background: white;
+    color: var(--verde);
+    border: 1px solid var(--borda);
+}
+
+button:hover:not(:disabled) {
+    opacity: 0.8;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Detalhes expandidos */
+
+.detalhes {
+    margin-top: 20px;
+    padding: 16px;
+    background: #f5f7f6;
+    border-radius: 8px;
+}
+
+.detalhes h4 {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--texto);
+}
+
+.lista-vinculos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.vinculo {
+    padding: 10px 14px;
+    border: 1px solid var(--borda);
+    background: white;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--verde);
+}
+
+/* Estados vazios */
+
+.vazio {
+    padding: 50px 20px;
+    background: white;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    text-align: center;
+    color: var(--secundario);
+}
+
+/* Mensagens de erro */
+
+.mensagem-erro {
+    padding: 14px;
+    margin-bottom: 16px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    color: #991b1b;
+}
+
+/* Responsividade */
+
+@media (max-width: 600px) {
+
+    .destinacoes-container {
+        padding: 16px;
+    }
+
+    .indicadores {
+        grid-template-columns: 1fr;
+    }
+
+    .filtros {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pesquisa {
+        max-width: none;
+        width: 100%;
+    }
+
+    .seletor {
+        width: 100%;
+    }
+
+    .destinacao-card {
+        padding: 16px;
+    }
+
+    .empresas {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .seta {
+        transform: rotate(90deg);
+        justify-self: start;
+    }
+
+    .vinculo {
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    
+    .vinculo:hover {
+        background: var(--verde-claro);
+        border-color: var(--verde);
+    }
+}
