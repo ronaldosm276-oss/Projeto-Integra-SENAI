@@ -1,9 +1,11 @@
 <main class="gestao">
+  <!-- ===== Cabeçalho ===== -->
   <header class="gestao__topo">
     <h1>Gestão de Resíduos</h1>
     <p>Cadastre resíduos, controle os locais de armazenamento e forme lotes.</p>
   </header>
 
+  <!-- ===== Cartões de resumo ===== -->
   <section class="resumo" aria-label="Resumo">
     <article class="card">
       <strong>{{ residuos().length }}</strong>
@@ -23,6 +25,7 @@
     </article>
   </section>
 
+  <!-- =====  Menu de abas ===== -->
   <nav class="abas" aria-label="Seções">
     <button type="button" [class.ativa]="aba() === 'residuos'" (click)="trocarAba('residuos')">
       Resíduos
@@ -39,356 +42,21 @@
     </button>
   </nav>
 
+  <!-- =====  Mensagem de aviso (sucesso ou erro) ===== -->
   @if (aviso(); as a) {
     <div class="aviso" [class.aviso--erro]="a.tipo === 'erro'" role="alert">{{ a.texto }}</div>
   }
 
-  <!-- ===================== RESÍDUOS ===================== -->
-  @if (aba() === 'residuos') {
-    <section class="painel">
-      <h2>{{ residuoEditandoId() === null ? 'Cadastrar resíduo' : 'Editar resíduo' }}</h2>
-      <form class="form form--residuo" [formGroup]="formResiduo" (ngSubmit)="salvarResiduo()" novalidate>
-        <label>
-          Nome
-          <input type="text" formControlName="nome" placeholder="Ex.: Garrafas PET" />
-          @if (formResiduo.controls.nome.touched && formResiduo.controls.nome.invalid) {
-            <small class="erro">Informe o nome (de 2 a 60 caracteres).</small>
-          }
-        </label>
-
-        <label>
-          Tipo
-          <select formControlName="tipo">
-            @for (t of tipos; track t) {
-              <option [value]="t">{{ t }}</option>
-            }
-          </select>
-        </label>
-
-        <label>
-          Quantidade
-          <input type="number" step="any" min="0" formControlName="quantidade" />
-          @if (formResiduo.controls.quantidade.touched && formResiduo.controls.quantidade.invalid) {
-            <small class="erro">Informe uma quantidade entre 0,01 e 100000.</small>
-          } @else if (formResiduo.controls.quantidade.touched && formResiduo.hasError('unidadeInteira')) {
-            <small class="erro">Para unidade, informe um número inteiro.</small>
-          }
-        </label>
-
-        <label>
-          Unidade
-          <select formControlName="unidade">
-            @for (u of unidades; track u) {
-              <option [value]="u">{{ infoUnidade[u].simbolo }} — {{ infoUnidade[u].nome }}</option>
-            }
-          </select>
-        </label>
-
-        <div class="botoes">
-          <button type="submit" class="btn">
-            {{ residuoEditandoId() === null ? 'Cadastrar' : 'Salvar alterações' }}
-          </button>
-          @if (residuoEditandoId() !== null) {
-            <button type="button" class="btn btn--neutro" (click)="cancelarEdicaoResiduo()">
-              Cancelar
-            </button>
-          }
-        </div>
-      </form>
-    </section>
-
-    <section class="painel">
-      <h2>Resíduos cadastrados</h2>
-
-      <div class="filtros">
-        <input
-          #busca
-          type="search"
-          placeholder="Buscar por nome"
-          [value]="termo()"
-          (input)="termo.set(busca.value)"
-        />
-        <select #fTipo [value]="filtroTipo()" (change)="filtroTipo.set(fTipo.value)">
-          <option value="">Todos os tipos</option>
-          @for (t of tipos; track t) {
-            <option [value]="t">{{ t }}</option>
-          }
-        </select>
-        <select #fSit [value]="filtroSituacao()" (change)="filtroSituacao.set(fSit.value)">
-          <option value="todos">Todas as situações</option>
-          <option value="disponiveis">Disponíveis</option>
-          <option value="em-lote">Em lote</option>
-        </select>
-        <button type="button" class="btn btn--neutro" (click)="limparFiltros()">Limpar</button>
-      </div>
-
-      @if (residuos().length === 0) {
-        <p class="vazio">Nenhum resíduo cadastrado ainda.</p>
-      } @else if (residuosFiltrados().length === 0) {
-        <p class="vazio">Nenhum resíduo encontrado com esses filtros.</p>
-      } @else {
-        <p class="contagem">Mostrando {{ residuosFiltrados().length }} de {{ residuos().length }}</p>
-        <div class="tabela-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Nome</th>
-                <th>Tipo</th>
-                <th>Quantidade</th>
-                <th>Cadastro</th>
-                <th>Situação</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (r of residuosFiltrados(); track r.id) {
-                <tr>
-                  <td>{{ r.nome }}</td>
-                  <td>{{ r.tipo }}</td>
-                  <td>{{ quantidadeTexto(r) }}</td>
-                  <td>{{ r.dataCadastro | date: 'dd/MM/yyyy' }}</td>
-                  <td>
-                    @if (r.loteId === null) {
-                      <span class="tag">Disponível</span>
-                    } @else {
-                      <span class="tag tag--lote">{{ codigoDoLote(r.loteId) }}</span>
-                    }
-                  </td>
-                  <td class="acoes">
-                    @if (r.loteId === null) {
-                      <button type="button" class="link link--neutro" (click)="editarResiduo(r)">
-                        Editar
-                      </button>
-                      <button type="button" class="link" (click)="removerResiduo(r)">Remover</button>
-                    } @else {
-                      <small class="vazio">em lote</small>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      }
-    </section>
-  }
-
-  <!-- ===================== ARMAZENAMENTOS ===================== -->
-  @if (aba() === 'armazenamentos') {
-    <section class="painel">
-      <h2>
-        {{ armazenamentoEditandoId() === null ? 'Cadastrar local de armazenamento' : 'Editar local' }}
-      </h2>
-      <form
-        class="form form--armazenamento"
-        [formGroup]="formArmazenamento"
-        (ngSubmit)="salvarArmazenamento()"
-        novalidate
-      >
-        <label>
-          Nome
-          <input type="text" formControlName="nome" placeholder="Ex.: Galpão A" />
-          @if (formArmazenamento.controls.nome.touched && formArmazenamento.controls.nome.invalid) {
-            @if (formArmazenamento.controls.nome.hasError('duplicado')) {
-              <small class="erro">Já existe um local com esse nome.</small>
-            } @else {
-              <small class="erro">Informe o nome (de 2 a 60 caracteres).</small>
-            }
-          }
-        </label>
-
-        <label>
-          Localização
-          <input type="text" formControlName="localizacao" placeholder="Ex.: Pátio externo, bloco 2" />
-          @if (
-            formArmazenamento.controls.localizacao.touched &&
-            formArmazenamento.controls.localizacao.invalid
-          ) {
-            <small class="erro">Informe a localização (de 3 a 100 caracteres).</small>
-          }
-        </label>
-
-        <label>
-          Capacidade (kg)
-          <input type="number" step="1" min="0" formControlName="capacidadeKg" />
-          @if (
-            formArmazenamento.controls.capacidadeKg.touched &&
-            formArmazenamento.controls.capacidadeKg.invalid
-          ) {
-            <small class="erro">Informe uma capacidade entre 1 e 1000000 kg.</small>
-          }
-        </label>
-
-        <div class="botoes">
-          <button type="submit" class="btn">
-            {{ armazenamentoEditandoId() === null ? 'Cadastrar' : 'Salvar alterações' }}
-          </button>
-          @if (armazenamentoEditandoId() !== null) {
-            <button type="button" class="btn btn--neutro" (click)="cancelarEdicaoArmazenamento()">
-              Cancelar
-            </button>
-          }
-        </div>
-      </form>
-    </section>
-
-    <section class="painel">
-      <h2>Locais cadastrados</h2>
-      <p class="contagem">A capacidade considera apenas resíduos medidos em massa (kg e t).</p>
-
-      @if (armazenamentos().length === 0) {
-        <p class="vazio">Nenhum local cadastrado ainda.</p>
-      } @else {
-        <div class="tabela-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Nome</th>
-                <th>Localização</th>
-                <th>Capacidade (kg)</th>
-                <th>Ocupação</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (a of armazenamentos(); track a.id) {
-                <tr>
-                  <td>{{ a.nome }}</td>
-                  <td>{{ a.localizacao }}</td>
-                  <td>{{ a.capacidadeKg }}</td>
-                  <td>
-                    <div class="barra" [attr.aria-label]="percentual(a) + '% ocupado'">
-                      <span [style.width.%]="percentual(a)"></span>
-                    </div>
-                    <small>{{ ocupacao(a.id) }} kg ocupados · {{ livre(a) }} kg livres</small>
-                  </td>
-                  <td class="acoes">
-                    <button type="button" class="link link--neutro" (click)="editarArmazenamento(a)">
-                      Editar
-                    </button>
-                    <button type="button" class="link" (click)="removerArmazenamento(a)">
-                      Remover
-                    </button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      }
-    </section>
-  }
-
-  <!-- ===================== LOTES ===================== -->
-  @if (aba() === 'lotes') {
-    <section class="painel">
-      <h2>Formar lote</h2>
-
-      @if (armazenamentos().length === 0) {
-        <p class="vazio">
-          Cadastre um local de armazenamento antes de formar lotes.
-          <button type="button" class="link link--neutro" (click)="trocarAba('armazenamentos')">
-            Ir para Armazenamentos
-          </button>
-        </p>
-      } @else if (disponiveis().length === 0) {
-        <p class="vazio">Não há resíduos disponíveis. Cadastre resíduos na aba Resíduos.</p>
-      } @else {
-        <p class="contagem">Marque os resíduos que entram no lote:</p>
-        <div class="selecao">
-          @for (r of disponiveis(); track r.id) {
-            <label class="item">
-              <input
-                type="checkbox"
-                [checked]="selecionados().includes(r.id)"
-                (change)="alternar(r.id)"
-              />
-              <span>{{ r.nome }}</span>
-              <small>{{ r.tipo }} · {{ quantidadeTexto(r) }}</small>
-            </label>
-          }
-        </div>
-
-        <div class="acao-lote">
-          <label class="campo-local">
-            Local de armazenamento
-            <select [formControl]="localDoLote">
-              <option [ngValue]="null" disabled>Selecione…</option>
-              @for (a of armazenamentos(); track a.id) {
-                <option [ngValue]="a.id">{{ a.nome }} (livre: {{ livre(a) }} kg)</option>
-              }
-            </select>
-          </label>
-          <span>{{ selecionados().length }} selecionado(s) · {{ totalSelecionado() }}</span>
-          <button
-            type="button"
-            class="btn"
-            [disabled]="selecionados().length === 0 || localDoLote.invalid"
-            (click)="formarLote()"
-          >
-            Formar lote
-          </button>
-        </div>
-      }
-    </section>
-
-    <section class="painel">
-      <h2>Lotes formados</h2>
-
-      @if (lotes().length === 0) {
-        <p class="vazio">Nenhum lote formado ainda.</p>
-      } @else {
-        <div class="lotes">
-          @for (l of lotes(); track l.id) {
-            <article class="lote">
-              <header>
-                <h3>{{ l.codigo }}</h3>
-                <small>{{ l.dataCriacao | date: 'dd/MM/yyyy HH:mm' }}</small>
-              </header>
-
-              @if (loteEditandoId() === l.id) {
-                <form class="form-lote" [formGroup]="formLote" (ngSubmit)="salvarLote(l.id)">
-                  <label>
-                    Local
-                    <select formControlName="armazenamentoId">
-                      @for (a of armazenamentos(); track a.id) {
-                        <option [ngValue]="a.id">{{ a.nome }}</option>
-                      }
-                    </select>
-                  </label>
-                  <label>
-                    Status
-                    <select formControlName="status">
-                      @for (s of statusLote; track s) {
-                        <option [value]="s">{{ s }}</option>
-                      }
-                    </select>
-                  </label>
-                  <div class="botoes">
-                    <button type="submit" class="btn">Salvar</button>
-                    <button type="button" class="btn btn--neutro" (click)="cancelarEdicaoLote()">
-                      Cancelar
-                    </button>
-                  </div>
-                </form>
-              } @else {
-                <p class="lote__peso">{{ totaisDoLote(l) }}</p>
-                <p class="lote__linha">
-                  <span class="tag tag--status">{{ l.status }}</span>
-                  {{ nomeArmazenamento(l.armazenamentoId) }}
-                </p>
-                <p class="lote__itens">{{ itensDoLote(l.id) }}</p>
-                <div class="botoes">
-                  <button type="button" class="link link--neutro" (click)="editarLote(l)">Editar</button>
-                  @if (l.status === 'Armazenado') {
-                    <button type="button" class="link" (click)="desfazerLote(l)">Desfazer lote</button>
-                  }
-                </div>
-              }
-            </article>
-          }
-        </div>
-      }
-    </section>
+  <!-- ===== Conteúdo da aba escolhida ===== -->
+  @switch (aba()) {
+    @case ('residuos') {
+      <app-residuos />
+    }
+    @case ('armazenamentos') {
+      <app-armazenamentos />
+    }
+    @case ('lotes') {
+      <app-lote (irParaAba)="trocarAba($event)" />
+    }
   }
 </main>

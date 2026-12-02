@@ -1,7 +1,8 @@
-import { Service, computed, signal } from '@angular/core';
+import { Service, computed, inject, signal } from '@angular/core';
 
 import type { NovoResiduo, Residuo } from '../models/residuo.model';
 import { UNIDADES, type Unidade } from '../models/unidade.model';
+import { ArmazenamentoService } from './armazenamento.service';
 import { arredondar } from './arredondar';
 
 const CHAVE = 'gestao-residuos:v2:residuos';
@@ -26,6 +27,8 @@ const CONVERSAO_ANTIGA: Record<string, { unidade: Unidade; fator: number }> = {
  */
 @Service()
 export class ResiduoService {
+  private readonly armazenamentoService = inject(ArmazenamentoService);
+
   readonly residuos = signal<Residuo[]>(this.carregar());
 
   readonly disponiveis = computed(() => this.residuos().filter((r) => r.loteId === null));
@@ -70,6 +73,11 @@ export class ResiduoService {
     return null;
   }
 
+  /** Verdadeiro se algum resíduo (ainda sem lote) escolheu este local. */
+  emUso(armazenamentoId: number): boolean {
+    return this.residuos().some((r) => r.armazenamentoId === armazenamentoId);
+  }
+
   vincularAoLote(ids: number[], loteId: number): void {
     this.persistir(this.residuos().map((r) => (ids.includes(r.id) ? { ...r, loteId } : r)));
   }
@@ -84,6 +92,12 @@ export class ResiduoService {
     const nome = dados.nome.trim();
     if (nome.length < 2 || nome.length > 60) return 'O nome deve ter entre 2 e 60 caracteres.';
     if (!UNIDADES[dados.unidade]) return 'Unidade de medida inválida.';
+    if (
+      dados.armazenamentoId !== null &&
+      !this.armazenamentoService.armazenamentos().some((a) => a.id === dados.armazenamentoId)
+    ) {
+      return 'Local de armazenamento não encontrado.';
+    }
     if (!(dados.quantidade > 0) || dados.quantidade > 100000) {
       return 'A quantidade deve estar entre 0,01 e 100000.';
     }
@@ -112,6 +126,7 @@ export class ResiduoService {
         const antiga = CONVERSAO_ANTIGA[unidadeSalva];
         return {
           ...r,
+          armazenamentoId: r.armazenamentoId ?? null,
           quantidade: antiga ? arredondar(quantidade * antiga.fator) : quantidade,
           unidade: antiga ? antiga.unidade : (unidadeSalva as Unidade),
         };

@@ -1,1 +1,144 @@
-<p>residuos works!</p>
+<!-- ===== Formulário de cadastro / edição ===== -->
+<section class="painel">
+  <h2>{{ residuoEditandoId() === null ? 'Cadastrar resíduo' : 'Editar resíduo' }}</h2>
+
+  <form class="form form--residuo" [formGroup]="formResiduo" (ngSubmit)="salvarResiduo()" novalidate>
+    <label>
+      Nome
+      <input type="text" formControlName="nome" placeholder="Ex.: Garrafas PET" />
+      @if (formResiduo.controls.nome.touched && formResiduo.controls.nome.invalid) {
+        <small class="erro">Informe o nome (de 2 a 60 caracteres).</small>
+      }
+    </label>
+
+    <label>
+      Tipo
+      <select formControlName="tipo">
+        @for (t of tipos; track t) {
+          <option [value]="t">{{ t }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      Quantidade
+      <input type="number" step="any" min="0" formControlName="quantidade" />
+      @if (formResiduo.controls.quantidade.touched && formResiduo.controls.quantidade.invalid) {
+        <small class="erro">Informe uma quantidade entre 0,01 e 100000.</small>
+      } @else if (formResiduo.controls.quantidade.touched && formResiduo.hasError('unidadeInteira')) {
+        <small class="erro">Para unidade, informe um número inteiro.</small>
+      }
+    </label>
+
+    <label>
+      Unidade
+      <select formControlName="unidade">
+        @for (u of unidades; track u) {
+          <option [value]="u">{{ infoUnidade[u].simbolo }} — {{ infoUnidade[u].nome }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      Local de armazenamento
+      <select formControlName="armazenamentoId">
+        <option [ngValue]="null">Escolher depois</option>
+        @for (a of armazenamentos(); track a.id) {
+          <option [ngValue]="a.id">{{ a.nome }}</option>
+        }
+      </select>
+      @if (armazenamentos().length === 0) {
+        <small class="contagem">Cadastre locais na aba Armazenamentos.</small>
+      }
+    </label>
+
+    <div class="botoes">
+      <button type="submit" class="btn">
+        {{ residuoEditandoId() === null ? 'Cadastrar' : 'Salvar alterações' }}
+      </button>
+      @if (residuoEditandoId() !== null) {
+        <button type="button" class="btn btn--neutro" (click)="cancelarEdicao()">Cancelar</button>
+      }
+    </div>
+  </form>
+</section>
+
+<!-- ===== Consulta (filtros + tabela) ===== -->
+<section class="painel">
+  <h2>Resíduos cadastrados</h2>
+
+  <!-- filtros -->
+  <div class="filtros">
+    <input
+      #busca
+      type="search"
+      placeholder="Buscar por nome"
+      [value]="termo()"
+      (input)="termo.set(busca.value)"
+    />
+    <select #fTipo [value]="filtroTipo()" (change)="filtroTipo.set(fTipo.value)">
+      <option value="">Todos os tipos</option>
+      @for (t of tipos; track t) {
+        <option [value]="t">{{ t }}</option>
+      }
+    </select>
+    <select #fSit [value]="filtroSituacao()" (change)="filtroSituacao.set(fSit.value)">
+      <option value="todos">Todas as situações</option>
+      <option value="disponiveis">Disponíveis</option>
+      <option value="em-lote">Em lote</option>
+    </select>
+    <button type="button" class="btn btn--neutro" (click)="limparFiltros()">Limpar</button>
+  </div>
+
+  <!-- tabela -->
+  @if (residuos().length === 0) {
+    <p class="vazio">Nenhum resíduo cadastrado ainda.</p>
+  } @else if (residuosFiltrados().length === 0) {
+    <p class="vazio">Nenhum resíduo encontrado com esses filtros.</p>
+  } @else {
+    <p class="contagem">Mostrando {{ residuosFiltrados().length }} de {{ residuos().length }}</p>
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Tipo</th>
+            <th>Quantidade</th>
+            <th>Cadastro</th>
+            <th>Local</th>
+            <th>Situação</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of residuosFiltrados(); track r.id) {
+            <tr>
+              <td>{{ r.nome }}</td>
+              <td>{{ r.tipo }}</td>
+              <td>{{ quantidadeTexto(r) }}</td>
+              <td>{{ r.dataCadastro | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ localDoResiduo(r) }}</td>
+              <td>
+                @if (r.loteId === null) {
+                  <span class="tag">Disponível</span>
+                } @else {
+                  <span class="tag tag--lote">{{ codigoDoLote(r.loteId) }}</span>
+                }
+              </td>
+              <td class="acoes">
+                @if (r.loteId === null) {
+                  <button type="button" class="link link--neutro" (click)="editarResiduo(r)">
+                    Editar
+                  </button>
+                  <button type="button" class="link" (click)="removerResiduo(r)">Remover</button>
+                } @else {
+                  <small class="vazio">em lote</small>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

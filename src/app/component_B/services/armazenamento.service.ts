@@ -9,6 +9,11 @@ const CHAVE = 'gestao-residuos:v2:armazenamentos';
 export class ArmazenamentoService {
   readonly armazenamentos = signal<Armazenamento[]>(this.carregar());
 
+  /** Nome do local pelo id ("—" se não existir). */
+  nomeDe(id: number): string {
+    return this.armazenamentos().find((a) => a.id === id)?.nome ?? '—';
+  }
+
   nomeExiste(nome: string, ignorarId: number | null = null): boolean {
     const alvo = nome.trim().toLowerCase();
     return this.armazenamentos().some(

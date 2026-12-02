@@ -18,8 +18,12 @@ export interface Residuo {
   tipo: TipoResiduo;
   quantidade: number;
   unidade: Unidade;
+  armazenamentoId: number | null; // local escolhido para armazenar (opcional)
   dataCadastro: string; // ISO
   loteId: number | null; // null = ainda não está em nenhum lote
 }
 
-export type NovoResiduo = Pick<Residuo, 'nome' | 'tipo' | 'quantidade' | 'unidade'>;
+export type NovoResiduo = Pick<
+  Residuo,
+  'nome' | 'tipo' | 'quantidade' | 'unidade' | 'armazenamentoId'
+>;

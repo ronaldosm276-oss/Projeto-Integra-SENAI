@@ -1,5 +1,6 @@
 import { Service, inject, signal } from '@angular/core';
 
+import type { Armazenamento } from '../models/armazenamento.model';
 import type { Lote, StatusLote } from '../models/lote.model';
 import { somarTotais } from '../models/unidade.model';
 import { ArmazenamentoService } from './armazenamento.service';
@@ -28,6 +29,11 @@ export class LoteService {
         )
         .reduce((soma, l) => soma + l.pesoTotalKg, 0),
     );
+  }
+
+  /** Quantos kg ainda cabem no local. */
+  livreKg(local: Armazenamento): number {
+    return arredondar(local.capacidadeKg - this.ocupacaoKg(local.id));
   }
 
   /** Verdadeiro se algum lote (de qualquer status) aponta para o local. */

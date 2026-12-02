@@ -1,1 +1,101 @@
-<p>armazenamentos works!</p>
+<!-- ===== Formulário de cadastro / edição ===== -->
+<section class="painel">
+  <h2>
+    {{ armazenamentoEditandoId() === null ? 'Cadastrar local de armazenamento' : 'Editar local' }}
+  </h2>
+
+  <form
+    class="form form--armazenamento"
+    [formGroup]="formArmazenamento"
+    (ngSubmit)="salvarArmazenamento()"
+    novalidate
+  >
+    <label>
+      Nome
+      <input type="text" formControlName="nome" placeholder="Ex.: Galpão A" />
+      @if (formArmazenamento.controls.nome.touched && formArmazenamento.controls.nome.invalid) {
+        @if (formArmazenamento.controls.nome.hasError('duplicado')) {
+          <small class="erro">Já existe um local com esse nome.</small>
+        } @else {
+          <small class="erro">Informe o nome (de 2 a 60 caracteres).</small>
+        }
+      }
+    </label>
+
+    <label>
+      Localização
+      <input type="text" formControlName="localizacao" placeholder="Ex.: Pátio externo, bloco 2" />
+      @if (
+        formArmazenamento.controls.localizacao.touched &&
+        formArmazenamento.controls.localizacao.invalid
+      ) {
+        <small class="erro">Informe a localização (de 3 a 100 caracteres).</small>
+      }
+    </label>
+
+    <label>
+      Capacidade (kg)
+      <input type="number" step="1" min="0" formControlName="capacidadeKg" />
+      @if (
+        formArmazenamento.controls.capacidadeKg.touched &&
+        formArmazenamento.controls.capacidadeKg.invalid
+      ) {
+        <small class="erro">Informe uma capacidade entre 1 e 1000000 kg.</small>
+      }
+    </label>
+
+    <div class="botoes">
+      <button type="submit" class="btn">
+        {{ armazenamentoEditandoId() === null ? 'Cadastrar' : 'Salvar alterações' }}
+      </button>
+      @if (armazenamentoEditandoId() !== null) {
+        <button type="button" class="btn btn--neutro" (click)="cancelarEdicao()">Cancelar</button>
+      }
+    </div>
+  </form>
+</section>
+
+<!-- ===== Lista de locais com ocupação ===== -->
+<section class="painel">
+  <h2>Locais cadastrados</h2>
+  <p class="contagem">A capacidade considera apenas resíduos medidos em massa (kg e t).</p>
+
+  @if (armazenamentos().length === 0) {
+    <p class="vazio">Nenhum local cadastrado ainda.</p>
+  } @else {
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Localização</th>
+            <th>Capacidade (kg)</th>
+            <th>Ocupação</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of armazenamentos(); track a.id) {
+            <tr>
+              <td>{{ a.nome }}</td>
+              <td>{{ a.localizacao }}</td>
+              <td>{{ a.capacidadeKg }}</td>
+              <td>
+                <div class="barra" [attr.aria-label]="percentual(a) + '% ocupado'">
+                  <span [style.width.%]="percentual(a)"></span>
+                </div>
+                <small>{{ ocupacao(a.id) }} kg ocupados · {{ livre(a) }} kg livres</small>
+              </td>
+              <td class="acoes">
+                <button type="button" class="link link--neutro" (click)="editarArmazenamento(a)">
+                  Editar
+                </button>
+                <button type="button" class="link" (click)="removerArmazenamento(a)">Remover</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

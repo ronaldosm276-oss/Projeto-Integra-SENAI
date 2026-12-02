@@ -1,0 +1,88 @@
+@import '../estilos-comuns.css';
+
+/* Estilos só da aba Lotes */
+
+/* ---------- formar lote ---------- */
+.selecao {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #c8e6c9;
+  border-radius: 8px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.item span {
+  font-weight: 600;
+}
+.item small {
+  grid-column: 2;
+  color: #666;
+}
+
+.acao-lote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+}
+.campo-local {
+  min-width: 260px;
+}
+
+/* ---------- lotes formados ---------- */
+.lotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+.lote {
+  padding: 1rem;
+  border: 1px solid #ffe0b2;
+  border-radius: 12px;
+  background: #fffaf3;
+}
+.lote header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.lote h3 {
+  margin: 0;
+  color: #e65100;
+}
+.lote__peso {
+  margin: 0.5rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.lote__linha {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
+}
+.lote__itens {
+  margin: 0.25rem 0 0.75rem;
+  color: #555;
+  font-size: 0.9rem;
+}
+.form-lote {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 720px) {
+  .acao-lote {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

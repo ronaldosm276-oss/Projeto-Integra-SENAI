@@ -1,1 +1,115 @@
-<p>lote works!</p>
+<!-- ===== BLOCO 1: Formar lote ===== -->
+<section class="painel">
+  <h2>Formar lote</h2>
+
+  @if (armazenamentos().length === 0) {
+    <p class="vazio">
+      Cadastre um local de armazenamento antes de formar lotes.
+      <button type="button" class="link link--neutro" (click)="irParaAba.emit('armazenamentos')">
+        Ir para Armazenamentos
+      </button>
+    </p>
+  } @else if (disponiveis().length === 0) {
+    <p class="vazio">Não há resíduos disponíveis. Cadastre resíduos na aba Resíduos.</p>
+  } @else {
+    <!-- Marcar os resíduos -->
+    <p class="contagem">Marque os resíduos que entram no lote:</p>
+    <div class="selecao">
+      @for (r of disponiveis(); track r.id) {
+        <label class="item">
+          <input
+            type="checkbox"
+            [checked]="selecionados().includes(r.id)"
+            (change)="alternar(r.id)"
+          />
+          <span>{{ r.nome }}</span>
+          <small>{{ r.tipo }} · {{ quantidadeTexto(r) }}</small>
+        </label>
+      }
+    </div>
+
+    <!-- Escolher o local e formar -->
+    <div class="acao-lote">
+      <label class="campo-local">
+        Local de armazenamento
+        <select [formControl]="localDoLote">
+          <option [ngValue]="null" disabled>Selecione…</option>
+          @for (a of armazenamentos(); track a.id) {
+            <option [ngValue]="a.id">{{ a.nome }} (livre: {{ livre(a) }} kg)</option>
+          }
+        </select>
+      </label>
+      <span>{{ selecionados().length }} selecionado(s) · {{ totalSelecionado() }}</span>
+      <button
+        type="button"
+        class="btn"
+        [disabled]="selecionados().length === 0 || localDoLote.invalid"
+        (click)="formarLote()"
+      >
+        Formar lote
+      </button>
+    </div>
+  }
+</section>
+
+<!-- ===== Lotes formados ===== -->
+<section class="painel">
+  <h2>Lotes formados</h2>
+
+  @if (lotes().length === 0) {
+    <p class="vazio">Nenhum lote formado ainda.</p>
+  } @else {
+    <div class="lotes">
+      @for (l of lotes(); track l.id) {
+        <article class="lote">
+          <header>
+            <h3>{{ l.codigo }}</h3>
+            <small>{{ l.dataCriacao | date: 'dd/MM/yyyy HH:mm' }}</small>
+          </header>
+
+          @if (loteEditandoId() === l.id) {
+            <!-- modo edição: local e status -->
+            <form class="form-lote" [formGroup]="formLote" (ngSubmit)="salvarLote(l.id)">
+              <label>
+                Local
+                <select formControlName="armazenamentoId">
+                  @for (a of armazenamentos(); track a.id) {
+                    <option [ngValue]="a.id">{{ a.nome }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                Status
+                <select formControlName="status">
+                  @for (s of statusLote; track s) {
+                    <option [value]="s">{{ s }}</option>
+                  }
+                </select>
+              </label>
+              <div class="botoes">
+                <button type="submit" class="btn">Salvar</button>
+                <button type="button" class="btn btn--neutro" (click)="cancelarEdicaoLote()">
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          } @else {
+            <!-- modo leitura -->
+            <p class="lote__peso">{{ totaisDoLote(l) }}</p>
+            <p class="lote__linha">
+              <span class="tag tag--status">{{ l.status }}</span>
+              {{ nomeArmazenamento(l.armazenamentoId) }}
+            </p>
+            <p class="lote__itens">{{ itensDoLote(l.id) }}</p>
+            <div class="botoes">
+              <button type="button" class="link link--neutro" (click)="editarLote(l)">Editar</button>
+              @if (l.status === 'Armazenado') {
+                <button type="button" class="link" (click)="desfazerLote(l)">Desfazer lote</button>
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>
