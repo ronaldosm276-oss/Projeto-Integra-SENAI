@@ -170,11 +170,13 @@
 
                     }
 
-                    <!-- TODO: Adicionar botão de detalhes
-                                 quando o componente estiver pronto. -->
-
-                    <!-- TODO: Adicionar acesso às mensagens
-                                 da negociação. -->
+                    <a
+                    class="botao-mensagens"
+                    [routerLink]="['/negociacoes', n.id_negociacao, 'mensagens']">
+                
+                    Mensagens
+                
+                </a>
 
                 </div>
 

@@ -17,7 +17,7 @@ export class Negociacoes implements OnInit {
 
     negociacoes: NegociacaoDetalhada[] = [];
 
-    // TODO: Obter o ID da empresa pelo serviço de autenticação.
+    // Obter o ID da empresa pelo serviço de autenticação.
     empresaAtual: number | null = null;
 
     abaAtual: string = 'todas';
@@ -29,7 +29,7 @@ export class Negociacoes implements OnInit {
 
     atualizando: boolean = false;
 
-    // TODO: Confirmar os valores de status com os ENUMs
+    // Confirmar os valores de status com os ENUMs
     // do banco de dados e o contrato da API.
 
     constructor(
