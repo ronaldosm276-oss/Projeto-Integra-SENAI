@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-
+import { Gestor } from '../models/gestor.model';
 import { Empresa } from '../models/empresa.model';
 import { EmpresaService } from '../services/empresa.service';
 
@@ -25,6 +25,55 @@ export class Empresas {
   mensagemErro = '';
 
   empresa: Empresa = this.formularioVazio();
+  // Controle das etapas do cadastro
+  etapaAtual = 1;
+  totalEtapas = 3;
+
+  // Dados do gestor
+  gestor: Gestor = {
+    nome: '',
+    cargo: '',
+    email: '',
+    telefone: '',
+    senha: '',
+  };
+
+  confirmarSenha = '';
+  erroSenha = '';
+
+  // Avançar para a próxima etapa
+  proximaEtapa(): void {
+    if (this.etapaAtual === 1) {
+      if (!this.validarCnpj() || this.buscandoCep) {
+        return;
+      }
+    }
+
+    if (this.etapaAtual === 2) {
+      this.erroSenha = '';
+
+      if (this.gestor.senha.length < 8) {
+        this.erroSenha = 'A senha deve possuir pelo menos 8 caracteres.';
+        return;
+      }
+
+      if (this.gestor.senha !== this.confirmarSenha) {
+        this.erroSenha = 'As senhas não coincidem.';
+        return;
+      }
+    }
+
+    if (this.etapaAtual < this.totalEtapas) {
+      this.etapaAtual++;
+    }
+  }
+
+  // Voltar para a etapa anterior
+  voltarEtapa(): void {
+    if (this.etapaAtual > 1) {
+      this.etapaAtual--;
+    }
+  }
 
   // Inicializar e limpar o formulário
   formularioVazio(): Empresa {
@@ -169,7 +218,6 @@ export class Empresas {
 
   // Cadastrar empresa no banco de dados através da API
   cadastrarEmpresa(): void {
-    
     if (!this.validarCnpj()) {
       return;
     }

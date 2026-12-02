@@ -180,3 +180,205 @@ h2 {
 .campo input.campo-invalido:focus {
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
 }
+
+/* Indicadores das etapas */
+
+.etapas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 30px 0;
+}
+
+.etapa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #94a3b8;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.numero-etapa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: #e2e8f0;
+  color: #64748b;
+}
+
+.etapa.ativa {
+  color: #15803d;
+}
+
+.etapa.ativa .numero-etapa,
+.etapa.concluida .numero-etapa {
+  background-color: #15803d;
+  color: white;
+}
+
+.etapa.concluida {
+  color: #15803d;
+}
+
+.linha-etapa {
+  flex: 1;
+  height: 2px;
+  background-color: #e2e8f0;
+  margin: 0 15px 25px;
+}
+
+/* Descrição das etapas */
+
+.descricao-etapa {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+/* Botões de navegação */
+
+.botoes-etapa {
+  display: flex;
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.botoes-etapa .btn-cadastrar {
+  flex: 1;
+  margin-top: 0;
+}
+
+.btn-voltar {
+  padding: 14px 30px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: white;
+  color: #334155;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-voltar:hover {
+  background-color: #f1f5f9;
+}
+
+/* Aviso do gestor */
+
+.aviso-gestor {
+  margin-top: 25px;
+  padding: 16px;
+  border-radius: 8px;
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Cards de revisão */
+
+.resumo-card {
+  padding: 20px;
+  margin-bottom: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background-color: #f8fafc;
+}
+
+.resumo-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.resumo-cabecalho h3 {
+  margin: 0;
+  color: #166534;
+  font-size: 17px;
+}
+
+.resumo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.resumo-grid strong {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.resumo-grid p {
+  margin: 5px 0 0;
+  color: #1e293b;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+/* Botão editar */
+
+.btn-editar {
+  border: none;
+  background-color: transparent;
+  color: #15803d;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-editar:hover {
+  text-decoration: underline;
+}
+
+/* Aviso de aprovação */
+
+.aviso-analise {
+  padding: 20px;
+  border-radius: 10px;
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+.aviso-analise h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.aviso-analise p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Responsividade */
+
+@media (max-width: 600px) {
+  .resumo-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .etapa {
+    font-size: 12px;
+  }
+
+  .numero-etapa {
+    width: 32px;
+    height: 32px;
+  }
+
+  .linha-etapa {
+    margin: 0 8px 20px;
+  }
+
+  .btn-voltar {
+    padding: 12px 20px;
+  }
+}

@@ -2,16 +2,47 @@
   <div class="cadastro-card">
     <div class="cabecalho">
       <h1>Cadastro de empresa</h1>
-      <p>Preencha os dados da sua empresa para começar.</p>
+      <p>Solicite a participação da sua empresa na plataforma.</p>
     </div>
 
-    <form #form="ngForm" (ngSubmit)="cadastrarEmpresa()">
+    <!-- INDICADORES DAS ETAPAS -->
+    <div class="etapas">
+      <div class="etapa" [class.ativa]="etapaAtual === 1" [class.concluida]="etapaAtual > 1">
+        <span class="numero-etapa">1</span>
+        <span>Empresa</span>
+      </div>
+
+      <div class="linha-etapa"></div>
+
+      <div class="etapa" [class.ativa]="etapaAtual === 2" [class.concluida]="etapaAtual > 2">
+        <span class="numero-etapa">2</span>
+        <span>Gestor</span>
+      </div>
+
+      <div class="linha-etapa"></div>
+
+      <div class="etapa" [class.ativa]="etapaAtual === 3">
+        <span class="numero-etapa">3</span>
+        <span>Revisão</span>
+      </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- ETAPA 1 - DADOS DA EMPRESA            -->
+    <!-- ===================================== -->
+
+    <form
+      *ngIf="etapaAtual === 1"
+      #formEmpresa="ngForm"
+      (ngSubmit)="formEmpresa.valid && proximaEtapa()"
+    >
       <h2>Informações empresariais</h2>
 
       <div class="form-grid">
         <!-- Razão social -->
         <div class="campo campo-completo">
           <label for="razaoSocial">Razão social</label>
+
           <input
             type="text"
             id="razaoSocial"
@@ -26,6 +57,7 @@
         <!-- Nome fantasia -->
         <div class="campo campo-completo">
           <label for="nomeFantasia">Nome fantasia</label>
+
           <input
             type="text"
             id="nomeFantasia"
@@ -39,33 +71,31 @@
 
         <!-- CNPJ -->
         <div class="campo">
-          <!-- CNPJ -->
-          <div class="campo">
-            <label for="cnpj">CNPJ</label>
+          <label for="cnpj">CNPJ</label>
 
-            <input
-              type="text"
-              id="cnpj"
-              name="cnpj"
-              [ngModel]="empresa.cnpj"
-              (ngModelChange)="formatarCnpj($event); erroCnpj = ''"
-              (blur)="validarCnpj()"
-              [class.campo-invalido]="erroCnpj"
-              placeholder="00.000.000/0000-00"
-              maxlength="18"
-              inputmode="numeric"
-              required
-            />
+          <input
+            type="text"
+            id="cnpj"
+            name="cnpj"
+            [ngModel]="empresa.cnpj"
+            (ngModelChange)="formatarCnpj($event); erroCnpj = ''"
+            (blur)="validarCnpj()"
+            [class.campo-invalido]="erroCnpj"
+            placeholder="00.000.000/0000-00"
+            maxlength="18"
+            inputmode="numeric"
+            required
+          />
 
-            <small class="erro-cnpj" *ngIf="erroCnpj">
-              {{ erroCnpj }}
-            </small>
-          </div>
+          <small class="erro-cnpj" *ngIf="erroCnpj">
+            {{ erroCnpj }}
+          </small>
         </div>
 
         <!-- Telefone -->
         <div class="campo">
           <label for="telefone">Telefone</label>
+
           <input
             type="tel"
             id="telefone"
@@ -74,13 +104,15 @@
             (ngModelChange)="formatarTelefone($event)"
             placeholder="(00) 00000-0000"
             maxlength="15"
+            minlength="14"
             required
           />
         </div>
 
-        <!-- E-mail -->
+        <!-- E-mail empresarial -->
         <div class="campo campo-completo">
           <label for="email">E-mail empresarial</label>
+
           <input
             type="email"
             id="email"
@@ -100,28 +132,38 @@
         <!-- CEP -->
         <div class="campo">
           <label for="cep">CEP</label>
+
           <input
             type="text"
             id="cep"
             name="cep"
             [ngModel]="empresa.cep"
-            (ngModelChange)="formatarCep($event)"
+            (ngModelChange)="formatarCep($event); erroCep = ''"
             (blur)="buscarCep()"
             placeholder="00000-000"
             maxlength="9"
+            minlength="9"
             inputmode="numeric"
             required
           />
+
+          <small class="consultando-cep" *ngIf="buscandoCep"> Buscando endereço... </small>
+
+          <small class="erro-cep" *ngIf="erroCep">
+            {{ erroCep }}
+          </small>
         </div>
 
-        <!-- Número -->
+        <!-- Número do imóvel -->
         <div class="campo">
           <label for="numero">Número</label>
+
           <input
             type="text"
             id="numero"
             name="numero"
             [(ngModel)]="empresa.numero"
+            placeholder="Número do imóvel"
             maxlength="10"
             required
           />
@@ -130,6 +172,7 @@
         <!-- Logradouro -->
         <div class="campo campo-completo">
           <label for="logradouro">Logradouro</label>
+
           <input
             type="text"
             id="logradouro"
@@ -144,6 +187,7 @@
         <!-- Bairro -->
         <div class="campo">
           <label for="bairro">Bairro</label>
+
           <input
             type="text"
             id="bairro"
@@ -157,6 +201,7 @@
         <!-- Cidade -->
         <div class="campo">
           <label for="cidade">Cidade</label>
+
           <input
             type="text"
             id="cidade"
@@ -204,6 +249,267 @@
         </div>
       </div>
 
+      <!-- Avançar para o gestor -->
+      <button
+        type="submit"
+        class="btn-cadastrar"
+        [disabled]="formEmpresa.invalid || !!erroCnpj || buscandoCep"
+      >
+        Próxima etapa
+      </button>
+    </form>
+
+    <!-- ===================================== -->
+    <!-- ETAPA 2 - CADASTRO DO GESTOR          -->
+    <!-- ===================================== -->
+
+    <form
+      *ngIf="etapaAtual === 2"
+      #formGestor="ngForm"
+      (ngSubmit)="formGestor.valid && proximaEtapa()"
+    >
+      <h2>Gestor responsável pela empresa</h2>
+
+      <p class="descricao-etapa">
+        Informe os dados do profissional responsável pelo gerenciamento da empresa na plataforma.
+      </p>
+
+      <div class="form-grid">
+        <!-- Nome completo -->
+        <div class="campo campo-completo">
+          <label for="nomeGestor">Nome completo</label>
+
+          <input
+            type="text"
+            id="nomeGestor"
+            name="nomeGestor"
+            [(ngModel)]="gestor.nome"
+            placeholder="Informe o nome completo"
+            maxlength="150"
+            required
+          />
+        </div>
+
+        <!-- Cargo -->
+        <div class="campo campo-completo">
+          <label for="cargoGestor">Cargo profissional</label>
+
+          <input
+            type="text"
+            id="cargoGestor"
+            name="cargoGestor"
+            [(ngModel)]="gestor.cargo"
+            placeholder="Ex.: Gerente ambiental"
+            maxlength="100"
+            required
+          />
+        </div>
+
+        <!-- E-mail -->
+        <div class="campo campo-completo">
+          <label for="emailGestor">E-mail profissional</label>
+
+          <input
+            type="email"
+            id="emailGestor"
+            name="emailGestor"
+            [(ngModel)]="gestor.email"
+            placeholder="gestor@empresa.com.br"
+            maxlength="150"
+            autocomplete="email"
+            email
+            required
+          />
+        </div>
+
+        <!-- Telefone -->
+        <div class="campo campo-completo">
+          <label for="telefoneGestor">Telefone</label>
+
+          <input
+            type="tel"
+            id="telefoneGestor"
+            name="telefoneGestor"
+            [(ngModel)]="gestor.telefone"
+            placeholder="(00) 00000-0000"
+            maxlength="15"
+            required
+          />
+        </div>
+
+        <!-- Senha -->
+        <div class="campo">
+          <label for="senhaGestor">Senha de acesso</label>
+
+          <input
+            type="password"
+            id="senhaGestor"
+            name="senhaGestor"
+            [(ngModel)]="gestor.senha"
+            (ngModelChange)="erroSenha = ''"
+            placeholder="Mínimo de 8 caracteres"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          />
+        </div>
+
+        <!-- Confirmar senha -->
+        <div class="campo">
+          <label for="confirmarSenha">Confirmar senha</label>
+
+          <input
+            type="password"
+            id="confirmarSenha"
+            name="confirmarSenha"
+            [(ngModel)]="confirmarSenha"
+            (ngModelChange)="erroSenha = ''"
+            placeholder="Repita a senha"
+            autocomplete="new-password"
+            required
+          />
+        </div>
+      </div>
+
+      <!-- Mensagem de erro da senha -->
+      <p class="mensagem-erro" *ngIf="erroSenha">
+        {{ erroSenha }}
+      </p>
+
+      <!-- Aviso sobre o gestor -->
+      <div class="aviso-gestor">
+        O gestor será responsável pelo gerenciamento dos funcionários e cargos da empresa após a
+        aprovação da solicitação.
+      </div>
+
+      <!-- Botões de navegação -->
+      <div class="botoes-etapa">
+        <button type="button" class="btn-voltar" (click)="voltarEtapa()">Voltar</button>
+
+        <button type="submit" class="btn-cadastrar" [disabled]="formGestor.invalid">
+          Próxima etapa
+        </button>
+      </div>
+    </form>
+
+    <!-- ===================================== -->
+    <!-- ETAPA 3 - REVISÃO DA SOLICITAÇÃO      -->
+    <!-- ===================================== -->
+
+    <div *ngIf="etapaAtual === 3">
+      <h2>Revisão da solicitação</h2>
+
+      <p class="descricao-etapa">Confira todos os dados antes de enviar sua solicitação.</p>
+
+      <!-- Resumo da empresa -->
+      <div class="resumo-card">
+        <div class="resumo-cabecalho">
+          <h3>Dados da empresa</h3>
+
+          <button type="button" class="btn-editar" (click)="etapaAtual = 1">Editar</button>
+        </div>
+
+        <div class="resumo-grid">
+          <div class="campo-completo">
+            <strong>Razão social</strong>
+            <p>{{ empresa.razaoSocial }}</p>
+          </div>
+
+          <div class="campo-completo">
+            <strong>Nome fantasia</strong>
+            <p>{{ empresa.nomeFantasia }}</p>
+          </div>
+
+          <div>
+            <strong>CNPJ</strong>
+            <p>{{ empresa.cnpj }}</p>
+          </div>
+
+          <div>
+            <strong>Telefone</strong>
+            <p>{{ empresa.telefone }}</p>
+          </div>
+
+          <div class="campo-completo">
+            <strong>E-mail empresarial</strong>
+            <p>{{ empresa.email }}</p>
+          </div>
+
+          <div>
+            <strong>CEP</strong>
+            <p>{{ empresa.cep }}</p>
+          </div>
+
+          <div>
+            <strong>Número</strong>
+            <p>{{ empresa.numero }}</p>
+          </div>
+
+          <div class="campo-completo">
+            <strong>Logradouro</strong>
+            <p>{{ empresa.logradouro }}</p>
+          </div>
+
+          <div>
+            <strong>Bairro</strong>
+            <p>{{ empresa.bairro }}</p>
+          </div>
+
+          <div>
+            <strong>Cidade</strong>
+            <p>{{ empresa.cidade }}</p>
+          </div>
+
+          <div>
+            <strong>Estado</strong>
+            <p>{{ empresa.estado }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo do gestor -->
+      <div class="resumo-card">
+        <div class="resumo-cabecalho">
+          <h3>Dados do gestor</h3>
+
+          <button type="button" class="btn-editar" (click)="etapaAtual = 2">Editar</button>
+        </div>
+
+        <div class="resumo-grid">
+          <div class="campo-completo">
+            <strong>Nome completo</strong>
+            <p>{{ gestor.nome }}</p>
+          </div>
+
+          <div>
+            <strong>Cargo profissional</strong>
+            <p>{{ gestor.cargo }}</p>
+          </div>
+
+          <div>
+            <strong>Telefone</strong>
+            <p>{{ gestor.telefone }}</p>
+          </div>
+
+          <div class="campo-completo">
+            <strong>E-mail profissional</strong>
+            <p>{{ gestor.email }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aviso sobre a aprovação -->
+      <div class="aviso-analise">
+        <h3>Aprovação da solicitação</h3>
+
+        <p>Após o envio, sua solicitação será analisada pelos administradores da plataforma.</p>
+
+        <p>
+          O acesso do gestor será liberado somente após a aprovação da empresa e a confirmação do
+          e-mail.
+        </p>
+      </div>
+
       <!-- Mensagens -->
       <p class="mensagem-sucesso" *ngIf="mensagemSucesso">
         {{ mensagemSucesso }}
@@ -213,14 +519,13 @@
         {{ mensagemErro }}
       </p>
 
-      <!-- Botão de cadastro -->
-      <button
-        type="submit"
-        class="btn-cadastrar"
-        [disabled]="form.invalid || carregando || !!erroCnpj || buscandoCep"
-      >
-        {{ carregando ? 'Cadastrando...' : 'Cadastrar empresa' }}
-      </button>
-    </form>
+      <!-- Botões finais -->
+      <div class="botoes-etapa">
+        <button type="button" class="btn-voltar" (click)="voltarEtapa()">Voltar</button>
+
+        <!-- Habilitar após implementar o envio -->
+        <button type="button" class="btn-cadastrar" disabled>Enviar solicitação</button>
+      </div>
+    </div>
   </div>
 </div>
