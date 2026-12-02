@@ -4,11 +4,24 @@
 
 import { Routes } from '@angular/router';
 import { Negociacoes } from './negociacoes/negociacoes';
+import { Destinacoes } from './destinacoes/destinacoes';
+import { Detalhes } from './negociacoes/detalhes/detalhes';
 
 export const routesD: Routes = [
 
      {
         path: 'negociacoes',
         component: Negociacoes
-    }
+    },
+
+    {
+        path: 'negociacoes/:id',
+        component: Detalhes
+    },
+
+    {
+        path: 'destinacoes',
+        component: Destinacoes
+    },
+
 ];
