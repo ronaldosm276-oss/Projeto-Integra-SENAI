@@ -1,0 +1,18 @@
+:host { display: block; min-height: 100vh; color: #1b2c22; background: #f5f8f6; }
+.detail-topbar { display: flex; height: 72px; align-items: center; justify-content: space-between; padding: 0 max(24px, calc((100vw - 1180px) / 2)); border-bottom: 1px solid #e4ebe6; background: #fff; }
+.brand { display: flex; align-items: center; gap: 11px; color: #163c28; text-decoration: none; font-size: 18px; }
+.brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 11px; color: #d1f4dc; background: #087d42; font-size: 24px; }
+.section-name { color: #76857b; font-size: 12px; }
+.section-name span { margin: 0 8px; color: #bac6be; }
+.detail-content { max-width: 1180px; margin: auto; padding: 36px 24px; }
+.back-link { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 38px; color: #26754a; text-decoration: none; font-size: 12px; font-weight: 650; }
+.back-link:hover { color: #07572e; }
+.eyebrow { margin: 0 0 8px; color: #16804b; font-size: 10px; font-weight: 750; letter-spacing: 1.4px; }
+h1 { margin: 0 0 23px; color: #13231b; font-size: clamp(27px, 4vw, 36px); letter-spacing: -1px; }
+.pending-card { display: grid; max-width: 620px; justify-items: center; margin: 55px auto; padding: 38px; border: 1px solid #e1eae3; border-radius: 15px; background: #fff; box-shadow: 0 7px 22px #173d2608; text-align: center; }
+.pending-icon { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 50%; color: #23764a; background: #eaf6ee; font-size: 21px; font-weight: 700; }
+.pending-card h2 { margin: 18px 0 8px; color: #24372c; font-size: 18px; }
+.pending-card p { max-width: 470px; margin: 0 0 20px; color: #75847b; font-size: 13px; line-height: 1.6; }
+.catalog-button { padding: 10px 16px; border-radius: 8px; color: #fff; background: #087d42; text-decoration: none; font-size: 12px; font-weight: 650; }
+.catalog-button:hover { background: #056534; }
+@media (max-width: 560px) { .detail-topbar { height: 62px; padding-inline: 16px; } .section-name { font-size: 10px; } .detail-content { padding: 26px 16px; } .pending-card { margin: 32px auto; padding: 28px 20px; } }
