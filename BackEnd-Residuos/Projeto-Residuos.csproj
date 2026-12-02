@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Projeto_Residuos</RootNamespace>
+    <UserSecretsId>ResiControl-Projeto-Residuos-Local</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
