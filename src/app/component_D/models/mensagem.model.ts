@@ -5,3 +5,9 @@ export interface Mensagem {
     mensagem: string;
     data_envio: string;
 }
+
+// Informações complementares que serão retornadas pela API.
+
+export interface MensagemDetalhada extends Mensagem {
+    nome_usuario: string;
+}
