@@ -1,5 +1,6 @@
-import { Service } from '@angular/core';
+import { Injectable } from '@angular/core';
 
-@Service()
-export class UsuarioService {
-}
+@Injectable({
+  providedIn: 'root',
+})
+export class UsuarioService {}

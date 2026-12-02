@@ -290,6 +290,29 @@
           />
         </div>
 
+        <!-- CPF do gestor -->
+        <div class="campo">
+          <label for="gestorCpf">CPF</label>
+
+          <input
+            type="text"
+            id="gestorCpf"
+            name="gestorCpf"
+            [ngModel]="gestor.cpf"
+            (ngModelChange)="formatarCpfGestor($event)"
+            (blur)="validarCpfGestor()"
+            placeholder="000.000.000-00"
+            maxlength="14"
+            minlength="14"
+            inputmode="numeric"
+            required
+          />
+
+          <small class="erro" *ngIf="erroCpf">
+            {{ erroCpf }}
+          </small>
+        </div>
+
         <!-- Cargo -->
         <div class="campo campo-completo">
           <label for="cargoGestor">Cargo profissional</label>

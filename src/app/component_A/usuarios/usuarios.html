@@ -1,1 +1,370 @@
-<p>usuarios works!</p>
+<div class="usuarios-container">
+  <!-- CABEÇALHO -->
+  <div class="cabecalho">
+    <div>
+      <h1>Gerenciamento de usuários</h1>
+      <p>Gerencie os usuários e colaboradores da sua empresa.</p>
+    </div>
+
+    <button type="button" class="btn-primario" (click)="novoUsuario()" *ngIf="!mostrarFormulario">
+      + Novo usuário
+    </button>
+  </div>
+
+  <!-- INDICADORES -->
+  <div class="indicadores">
+    <div class="indicador indicador-total">
+      <span>Total de usuários</span>
+      <strong>{{ totalUsuarios }}</strong>
+      <p>Usuários cadastrados</p>
+    </div>
+
+    <div class="indicador indicador-ativos">
+      <span>Usuários ativos</span>
+      <strong>{{ usuariosAtivos }}</strong>
+      <p>Com acesso habilitado</p>
+    </div>
+
+    <div class="indicador indicador-inativos">
+      <span>Usuários inativos</span>
+      <strong>{{ usuariosInativos }}</strong>
+      <p>Com acesso desabilitado</p>
+    </div>
+  </div>
+
+  <!-- MENSAGENS -->
+  <div class="mensagem sucesso" *ngIf="mensagemSucesso">
+    {{ mensagemSucesso }}
+  </div>
+
+  <div class="mensagem erro" *ngIf="mensagemErro">
+    {{ mensagemErro }}
+  </div>
+
+  <!-- FORMULÁRIO DE CADASTRO E EDIÇÃO -->
+  <div class="formulario-card" *ngIf="mostrarFormulario">
+    <div class="formulario-cabecalho">
+      <h2>
+        {{ editandoId === null ? 'Cadastrar usuário' : 'Editar usuário' }}
+      </h2>
+
+      <p>Preencha as informações do colaborador.</p>
+    </div>
+
+    <form #form="ngForm" (ngSubmit)="salvarUsuario()">
+      <h3>Informações pessoais</h3>
+
+      <div class="form-grid">
+        <!-- NOME -->
+        <div class="campo campo-completo">
+          <label for="nome">Nome completo</label>
+
+          <input
+            type="text"
+            id="nome"
+            name="nome"
+            [(ngModel)]="formulario.nome"
+            maxlength="150"
+            placeholder="Informe o nome completo"
+            required
+          />
+        </div>
+
+        <!-- CPF -->
+        <div class="campo">
+          <label for="cpf">CPF</label>
+
+          <input
+            type="text"
+            id="cpf"
+            name="cpf"
+            [ngModel]="formulario.cpf"
+            (ngModelChange)="formatarCpf($event)"
+            maxlength="14"
+            minlength="14"
+            inputmode="numeric"
+            placeholder="000.000.000-00"
+            required
+          />
+
+          <small class="texto-erro" *ngIf="formulario.cpf.length === 14 && !validarCpf()">
+            CPF inválido.
+          </small>
+        </div>
+
+        <!-- TELEFONE -->
+        <div class="campo">
+          <label for="telefone">Telefone</label>
+
+          <input
+            type="tel"
+            id="telefone"
+            name="telefone"
+            [ngModel]="formulario.telefone"
+            (ngModelChange)="formatarTelefone($event)"
+            maxlength="15"
+            placeholder="(00) 00000-0000"
+            required
+          />
+        </div>
+
+        <!-- E-MAIL -->
+        <div class="campo">
+          <label for="email">E-mail</label>
+
+          <input
+            type="email"
+            id="email"
+            name="email"
+            [(ngModel)]="formulario.email"
+            maxlength="150"
+            placeholder="usuario@empresa.com.br"
+            email
+            required
+          />
+        </div>
+
+        <!-- CARGO -->
+        <div class="campo">
+          <label for="cargo">Cargo</label>
+
+          <select id="cargo" name="cargo" [(ngModel)]="formulario.cargo" required>
+            <option value="" disabled>Selecione o cargo</option>
+            <option value="Gestor">Gestor</option>
+            <option value="Funcionário">Funcionário</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- INFORMAÇÕES DE ACESSO -->
+      <h3>Informações de acesso</h3>
+
+      <p class="texto-auxiliar" *ngIf="editandoId !== null">
+        Deixe os campos de senha vazios caso não queira solicitar uma alteração de senha.
+      </p>
+
+      <div class="form-grid">
+        <!-- SENHA -->
+        <div class="campo">
+          <label for="senha">Senha</label>
+
+          <div class="input-senha">
+            <input
+              [type]="mostrarSenha ? 'text' : 'password'"
+              id="senha"
+              name="senha"
+              [(ngModel)]="formulario.senha"
+              placeholder="Digite a senha"
+              autocomplete="new-password"
+              [required]="editandoId === null"
+            />
+
+            <button type="button" class="btn-mostrar-senha" (click)="mostrarSenha = !mostrarSenha">
+              {{ mostrarSenha ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- CONFIRMAR SENHA -->
+        <div class="campo">
+          <label for="confirmarSenha">Confirmar senha</label>
+
+          <div class="input-senha">
+            <input
+              [type]="mostrarConfirmarSenha ? 'text' : 'password'"
+              id="confirmarSenha"
+              name="confirmarSenha"
+              [(ngModel)]="formulario.confirmarSenha"
+              placeholder="Repita a senha"
+              autocomplete="new-password"
+              [required]="editandoId === null || formulario.senha.length > 0"
+            />
+
+            <button
+              type="button"
+              class="btn-mostrar-senha"
+              (click)="mostrarConfirmarSenha = !mostrarConfirmarSenha"
+            >
+              {{ mostrarConfirmarSenha ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+
+          <small class="texto-sucesso" *ngIf="senhasIguais"> ✓ As senhas coincidem. </small>
+
+          <small class="texto-erro" *ngIf="formulario.confirmarSenha && !senhasIguais">
+            ✕ As senhas não coincidem.
+          </small>
+        </div>
+      </div>
+
+      <!-- REQUISITOS DA SENHA -->
+      <div class="requisitos-senha" *ngIf="editandoId === null || formulario.senha.length > 0">
+        <h4>Requisitos de segurança da senha</h4>
+
+        <div class="barra-senha">
+          <span [class.preenchida]="senhaTamanhoValido"></span>
+          <span [class.preenchida]="senhaTemMaiuscula"></span>
+          <span [class.preenchida]="senhaTemMinuscula"></span>
+          <span [class.preenchida]="senhaTemNumero"></span>
+          <span [class.preenchida]="senhaTemEspecial"></span>
+        </div>
+
+        <ul>
+          <li [class.requisito-valido]="senhaTamanhoValido">
+            {{ senhaTamanhoValido ? '✓' : '○' }}
+            Pelo menos 8 caracteres
+          </li>
+
+          <li [class.requisito-valido]="senhaTemMaiuscula">
+            {{ senhaTemMaiuscula ? '✓' : '○' }}
+            Uma letra maiúscula
+          </li>
+
+          <li [class.requisito-valido]="senhaTemMinuscula">
+            {{ senhaTemMinuscula ? '✓' : '○' }}
+            Uma letra minúscula
+          </li>
+
+          <li [class.requisito-valido]="senhaTemNumero">
+            {{ senhaTemNumero ? '✓' : '○' }}
+            Um número
+          </li>
+
+          <li [class.requisito-valido]="senhaTemEspecial">
+            {{ senhaTemEspecial ? '✓' : '○' }}
+            Um caractere especial
+          </li>
+        </ul>
+      </div>
+
+      <!-- BOTÕES DO FORMULÁRIO -->
+      <div class="acoes-formulario">
+        <button type="button" class="btn-secundario" (click)="cancelar()">Cancelar</button>
+
+        <button
+          type="submit"
+          class="btn-primario"
+          [disabled]="
+            form.invalid ||
+            !validarCpf() ||
+            ((editandoId === null ||
+              formulario.senha.length > 0 ||
+              formulario.confirmarSenha.length > 0) &&
+              (!senhaValida || !senhasIguais))
+          "
+        >
+          {{ editandoId === null ? 'Cadastrar usuário' : 'Salvar alterações' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- LISTAGEM DOS USUÁRIOS -->
+  <div class="listagem-card">
+    <div class="listagem-cabecalho">
+      <h2>Usuários cadastrados</h2>
+      <p>Consulte e gerencie os usuários da empresa.</p>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="filtros">
+      <div class="campo-pesquisa">
+        <input
+          type="search"
+          [(ngModel)]="pesquisa"
+          placeholder="Pesquisar por nome, e-mail ou cargo..."
+        />
+      </div>
+
+      <div class="campo-filtro">
+        <select [(ngModel)]="filtroStatus">
+          <option value="todos">Todos os usuários</option>
+          <option value="ativos">Usuários ativos</option>
+          <option value="inativos">Usuários inativos</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- TABELA -->
+    <div class="tabela-container">
+      <table *ngIf="usuariosFiltrados.length > 0">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nome</th>
+            <th>CPF</th>
+            <th>E-mail</th>
+            <th>Telefone</th>
+            <th>Cargo</th>
+            <th>Data de cadastro</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let usuario of usuariosFiltrados">
+            <td>{{ usuario.idUsuario }}</td>
+
+            <td>
+              <strong>{{ usuario.nome }}</strong>
+            </td>
+
+            <td>{{ usuario.cpf }}</td>
+
+            <td>{{ usuario.email }}</td>
+
+            <td>{{ usuario.telefone }}</td>
+
+            <td>
+              <span class="cargo">
+                {{ usuario.cargo }}
+              </span>
+            </td>
+
+            <td>
+              {{ usuario.dataCadastro | date: 'dd/MM/yyyy' : 'UTC' }}
+            </td>
+
+            <td>
+              <span
+                class="status"
+                [class.status-ativo]="usuario.ativo"
+                [class.status-inativo]="!usuario.ativo"
+              >
+                {{ usuario.ativo ? 'Ativo' : 'Inativo' }}
+              </span>
+            </td>
+
+            <td>
+              <div class="acoes-tabela">
+                <button type="button" class="btn-editar" (click)="editarUsuario(usuario)">
+                  Editar
+                </button>
+
+                <button
+                  type="button"
+                  [class.btn-desativar]="usuario.ativo"
+                  [class.btn-ativar]="!usuario.ativo"
+                  (click)="alterarStatus(usuario)"
+                >
+                  {{ usuario.ativo ? 'Desativar' : 'Ativar' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- LISTA VAZIA -->
+      <div class="lista-vazia" *ngIf="usuariosFiltrados.length === 0">
+        <h3>Nenhum usuário encontrado</h3>
+        <p>Altere os filtros ou cadastre um novo usuário.</p>
+      </div>
+    </div>
+
+    <div class="rodape-listagem">
+      Exibindo {{ usuariosFiltrados.length }} de {{ totalUsuarios }} usuário(s).
+    </div>
+  </div>
+</div>

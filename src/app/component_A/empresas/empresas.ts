@@ -14,32 +14,65 @@ import { EmpresaService } from '../services/empresa.service';
   templateUrl: './empresas.html',
 })
 export class Empresas {
-  // Verifica se a senha possui pelo menos 8 caracteres
+  private readonly empresaService = inject(EmpresaService);
+  private readonly http = inject(HttpClient);
+
+  // Controle de mensagens e carregamento
+  buscandoCep = false;
+  erroCep = '';
+  erroCnpj = '';
+  erroCpf = '';
+  erroSenha = '';
+  carregando = false;
+  mensagemSucesso = '';
+  mensagemErro = '';
+
+  // Controle das etapas do cadastro
+  etapaAtual = 1;
+  totalEtapas = 3;
+
+  // Dados da empresa
+  empresa: Empresa = this.formularioVazio();
+
+  // Dados do gestor
+  gestor: Gestor = {
+    nome: '',
+    cpf: '',
+    cargo: '',
+    email: '',
+    telefone: '',
+    senha: '',
+  };
+
+  // Controle das senhas
+  confirmarSenha = '';
+  mostrarSenha = false;
+  mostrarConfirmarSenha = false;
+
+  // ==========================================
+  // REQUISITOS DE SEGURANÇA DA SENHA
+  // ==========================================
+
   get senhaTamanhoValido(): boolean {
     return this.gestor.senha.length >= 8;
   }
 
-  // Verifica se possui letra maiúscula
   get senhaTemMaiuscula(): boolean {
     return /[A-Z]/.test(this.gestor.senha);
   }
 
-  // Verifica se possui letra minúscula
   get senhaTemMinuscula(): boolean {
     return /[a-z]/.test(this.gestor.senha);
   }
 
-  // Verifica se possui número
   get senhaTemNumero(): boolean {
     return /[0-9]/.test(this.gestor.senha);
   }
 
-  // Verifica se possui caractere especial
   get senhaTemEspecial(): boolean {
     return /[^a-zA-Z0-9\s]/.test(this.gestor.senha);
   }
 
-  // Verifica todos os requisitos
   get senhaValida(): boolean {
     return (
       this.senhaTamanhoValido &&
@@ -54,34 +87,11 @@ export class Empresas {
   get senhasIguais(): boolean {
     return this.confirmarSenha.length > 0 && this.gestor.senha === this.confirmarSenha;
   }
-  private readonly empresaService = inject(EmpresaService);
-  private readonly http = inject(HttpClient);
 
-  buscandoCep = false;
-  erroCep = '';
-  erroCnpj = '';
-  carregando = false;
-  mensagemSucesso = '';
-  mensagemErro = '';
+  // ==========================================
+  // CONTROLE DAS ETAPAS
+  // ==========================================
 
-  empresa: Empresa = this.formularioVazio();
-  // Controle das etapas do cadastro
-  etapaAtual = 1;
-  totalEtapas = 3;
-
-  // Dados do gestor
-  gestor: Gestor = {
-    nome: '',
-    cargo: '',
-    email: '',
-    telefone: '',
-    senha: '',
-  };
-
-  confirmarSenha = '';
-  erroSenha = '';
-  mostrarSenha = false;
-  mostrarConfirmarSenha = false;
   // Avançar para a próxima etapa
   proximaEtapa(): void {
     // Validação da empresa
@@ -94,12 +104,20 @@ export class Empresas {
     // Validação do gestor
     if (this.etapaAtual === 2) {
       this.erroSenha = '';
+      this.erroCpf = '';
 
+      // Validar CPF
+      if (!this.validarCpfGestor()) {
+        return;
+      }
+
+      // Validar requisitos da senha
       if (!this.senhaValida) {
         this.erroSenha = 'A senha não atende aos requisitos de segurança.';
         return;
       }
 
+      // Confirmar senha
       if (!this.senhasIguais) {
         this.erroSenha = 'As senhas não coincidem.';
         return;
@@ -119,7 +137,10 @@ export class Empresas {
     }
   }
 
-  // Inicializar e limpar o formulário
+  // ==========================================
+  // INICIALIZAÇÃO DO FORMULÁRIO
+  // ==========================================
+
   formularioVazio(): Empresa {
     return {
       razaoSocial: '',
@@ -136,7 +157,23 @@ export class Empresas {
     };
   }
 
-  // Máscara automática de CNPJ (numérico)
+  // ==========================================
+  // MÁSCARAS AUTOMÁTICAS
+  // ==========================================
+
+  // Máscara automática de CPF do gestor
+  formatarCpfGestor(valor: string): void {
+    this.erroCpf = '';
+
+    this.gestor.cpf = valor
+      .replace(/\D/g, '')
+      .slice(0, 11)
+      .replace(/^(\d{3})(\d)/, '$1.$2')
+      .replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3')
+      .replace(/\.(\d{3})(\d{1,2})$/, '.$1-$2');
+  }
+
+  // Máscara automática de CNPJ
   formatarCnpj(valor: string): void {
     this.empresa.cnpj = valor
       .replace(/\D/g, '')
@@ -155,28 +192,77 @@ export class Empresas {
       .replace(/^(\d{5})(\d)/, '$1-$2');
   }
 
+  // Máscara automática de telefone do gestor
   formatarTelefoneGestor(valor: string): void {
     let telefone = valor.replace(/\D/g, '').slice(0, 11);
 
     telefone = telefone.replace(/^(\d{2})(\d)/, '($1) $2');
-
     telefone = telefone.replace(/(\d)(\d{4})$/, '$1-$2');
 
     this.gestor.telefone = telefone;
   }
 
-  // Máscara automática de telefone
+  // Máscara automática de telefone da empresa
   formatarTelefone(valor: string): void {
     let telefone = valor.replace(/\D/g, '').slice(0, 11);
 
     telefone = telefone.replace(/^(\d{2})(\d)/, '($1) $2');
-
     telefone = telefone.replace(/(\d)(\d{4})$/, '$1-$2');
 
     this.empresa.telefone = telefone;
   }
 
-  // Validar CNPJ numérico
+  // ==========================================
+  // VALIDAÇÃO DO CPF
+  // ==========================================
+
+  validarCpfGestor(): boolean {
+    const cpf = this.gestor.cpf.replace(/\D/g, '');
+
+    this.erroCpf = '';
+
+    // Verificar quantidade de dígitos
+    if (cpf.length !== 11) {
+      this.erroCpf = 'O CPF deve possuir 11 dígitos.';
+      return false;
+    }
+
+    // Impedir números repetidos
+    if (/^(\d)\1+$/.test(cpf)) {
+      this.erroCpf = 'CPF inválido.';
+      return false;
+    }
+
+    // Calcular dígitos verificadores
+    const calcularDigito = (base: string): number => {
+      let soma = 0;
+      let peso = base.length + 1;
+
+      for (let i = 0; i < base.length; i++) {
+        soma += Number(base[i]) * peso;
+        peso--;
+      }
+
+      const resto = (soma * 10) % 11;
+
+      return resto === 10 ? 0 : resto;
+    };
+
+    const primeiroDigito = calcularDigito(cpf.slice(0, 9));
+    const segundoDigito = calcularDigito(cpf.slice(0, 10));
+
+    if (primeiroDigito !== Number(cpf[9]) || segundoDigito !== Number(cpf[10])) {
+      this.erroCpf = 'CPF inválido.';
+      return false;
+    }
+
+    return true;
+  }
+
+  // ==========================================
+  // VALIDAÇÃO DO CNPJ
+  // ==========================================
+
   validarCnpj(): boolean {
     const cnpj = this.empresa.cnpj.replace(/\D/g, '');
 
@@ -194,13 +280,13 @@ export class Empresas {
       return false;
     }
 
+    // Calcular dígitos verificadores
     const calcularDigito = (base: string): number => {
       let soma = 0;
       let peso = base.length - 7;
 
       for (let i = 0; i < base.length; i++) {
         soma += Number(base[i]) * peso;
-
         peso--;
 
         if (peso < 2) {
@@ -224,10 +310,11 @@ export class Empresas {
     return true;
   }
 
-  // Buscar endereço automaticamente pelo CEP
-  buscarCep(): void {
-    console.log('Método buscarCep executado');
+  // ==========================================
+  // CONSULTA AUTOMÁTICA DE CEP
+  // ==========================================
 
+  buscarCep(): void {
     const cep = this.empresa.cep.replace(/\D/g, '');
 
     this.erroCep = '';
@@ -270,9 +357,36 @@ export class Empresas {
       });
   }
 
-  // Cadastrar empresa no banco de dados através da API
+  // ==========================================
+  // CADASTRO DA EMPRESA
+  // ==========================================
+
   cadastrarEmpresa(): void {
+    if (this.carregando || this.buscandoCep) {
+      return;
+    }
+
     if (!this.validarCnpj()) {
+      this.etapaAtual = 1;
+      return;
+    }
+
+    if (!this.validarCpfGestor()) {
+      this.etapaAtual = 2;
+      return;
+    }
+
+    this.erroSenha = '';
+
+    if (!this.senhaValida) {
+      this.erroSenha = 'A senha não atende aos requisitos de segurança.';
+      this.etapaAtual = 2;
+      return;
+    }
+
+    if (!this.senhasIguais) {
+      this.erroSenha = 'As senhas não coincidem.';
+      this.etapaAtual = 2;
       return;
     }
 
@@ -289,8 +403,28 @@ export class Empresas {
     this.empresaService.cadastrarEmpresa(dados).subscribe({
       next: () => {
         this.mensagemSucesso = 'Empresa cadastrada com sucesso!';
+
         this.empresa = this.formularioVazio();
+
+        this.gestor = {
+          nome: '',
+          cpf: '',
+          cargo: '',
+          email: '',
+          telefone: '',
+          senha: '',
+        };
+
+        this.confirmarSenha = '';
+        this.mostrarSenha = false;
+        this.mostrarConfirmarSenha = false;
+
         this.erroCep = '';
+        this.erroCnpj = '';
+        this.erroCpf = '';
+        this.erroSenha = '';
+
+        this.etapaAtual = 1;
         this.carregando = false;
       },
 
