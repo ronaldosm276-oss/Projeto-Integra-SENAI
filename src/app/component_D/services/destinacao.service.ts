@@ -2,14 +2,17 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { Destinacao } from '../models/destinacao.model';
+import {
+    Destinacao,
+    DestinacaoDetalhada
+} from '../models/destinacao.model';
 
 @Injectable({
     providedIn: 'root'
 })
 export class DestinacaoService {
 
-    // TODO: Inserir a URL da API de destinações.
+    //Inserir a URL da API de destinações.
     private apiUrl = '';
 
     constructor(private http: HttpClient) {}
@@ -20,13 +23,13 @@ export class DestinacaoService {
     }
 
     // Lista as destinações.
-    listar(): Observable<Destinacao[]> {
-        return this.http.get<Destinacao[]>(this.apiUrl);
+    listar(): Observable<DestinacaoDetalhada[]> {
+        return this.http.get<DestinacaoDetalhada[]>(this.apiUrl);
     }
 
     // Busca uma destinação pelo ID.
-    buscarPorId(id: number): Observable<Destinacao> {
-        return this.http.get<Destinacao>(
+    buscarPorId(id: number): Observable<DestinacaoDetalhada> {
+        return this.http.get<DestinacaoDetalhada>(
             `${this.apiUrl}/${id}`
         );
     }
