@@ -1,0 +1,148 @@
+
+<div class="detalhes-container">
+
+    <header class="titulo">
+
+        <a routerLink="/negociacoes" class="voltar">
+            ← Negociações
+        </a>
+
+        <h1>Detalhes da negociação</h1>
+
+        <p>Consulte as informações da operação.</p>
+
+    </header>
+
+    @if (carregando) {
+
+        <div class="vazio">
+            Carregando negociação...
+        </div>
+
+    } @else if (erro) {
+
+        <div class="vazio" role="alert">
+            {{ erro }}
+        </div>
+
+    } @else if (negociacao; as n) {
+
+        <section class="card">
+
+            <header class="card-header">
+
+                <div>
+                    <span class="subtitulo">
+                        Negociação #{{ n.id_negociacao }}
+                    </span>
+
+                    <h2>{{ n.titulo_anuncio }}</h2>
+                </div>
+
+                <span
+                    class="status"
+                    [ngClass]="n.status.toLowerCase()">
+
+                    {{ n.status }}
+
+                </span>
+
+            </header>
+
+            <div class="informacoes">
+
+                <div class="info-item">
+                    <span>Quantidade solicitada</span>
+                    <strong>
+                        {{ n.quantidade_solicitada }}
+                        {{ n.unidade_medida }}
+                    </strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Valor negociado</span>
+                    <strong>
+                        {{
+                            n.valor_negociado !== null
+                            ? (n.valor_negociado | currency:'BRL')
+                            : '—'
+                        }}
+                    </strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Forma de pagamento</span>
+                    <strong>
+                        {{ n.forma_pagamento || '—' }}
+                    </strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Empresas participantes -->
+        <section class="card">
+
+            <h2>Empresas envolvidas</h2>
+
+            <div class="empresas">
+
+                <div class="info-item">
+                    <span>Empresa anunciante</span>
+                    <strong>{{ n.empresa_anunciante }}</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Empresa solicitante</span>
+                    <strong>{{ n.empresa_solicitante }}</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Datas da negociação -->
+        <section class="card">
+
+            <h2>Informações da operação</h2>
+
+            <div class="informacoes">
+
+                <div class="info-item">
+                    <span>Data da solicitação</span>
+                    <strong>
+                        {{ n.data_solicitacao | date:'dd/MM/yyyy' }}
+                    </strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Data da conclusão</span>
+                    <strong>
+                        {{
+                            n.data_conclusao
+                            ? (n.data_conclusao | date:'dd/MM/yyyy')
+                            : '—'
+                        }}
+                    </strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Status atual</span>
+                    <strong>{{ n.status }}</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Exibir os lotes envolvidos na negociação. -->
+
+        <!-- Adicionar acesso ao chat da negociação. -->
+
+        <!-- Adicionar as ações disponíveis de acordo
+             com a empresa autenticada e o status. -->
+
+    }
+
+</div>
