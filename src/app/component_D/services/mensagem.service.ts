@@ -1,15 +1,16 @@
+
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { Mensagem } from '../models/mensagem.model';
+import { MensagemDetalhada } from '../models/mensagem.model';
 
 @Injectable({
     providedIn: 'root'
 })
 export class MensagemService {
 
-    // TODO: Inserir a URL da API de mensagens.
+    // Lembrar de inserir a URL da API de mensagens.
     private apiUrl = '';
 
     constructor(private http: HttpClient) {}
@@ -20,15 +21,22 @@ export class MensagemService {
     }
 
     // Lista as mensagens de uma negociação.
-    listarPorNegociacao(idNegociacao: number): Observable<Mensagem[]> {
-        return this.http.get<Mensagem[]>(
+    listarPorNegociacao(
+        idNegociacao: number
+    ): Observable<MensagemDetalhada[]> {
+
+        return this.http.get<MensagemDetalhada[]>(
             `${this.apiUrl}/negociacao/${idNegociacao}`
         );
     }
 
     // Envia uma mensagem em uma negociação.
-    enviar(idNegociacao: number, mensagem: string): Observable<Mensagem> {
-        return this.http.post<Mensagem>(
+    enviar(
+        idNegociacao: number,
+        mensagem: string
+    ): Observable<MensagemDetalhada> {
+
+        return this.http.post<MensagemDetalhada>(
             this.apiUrl,
             {
                 id_negociacao: idNegociacao,
