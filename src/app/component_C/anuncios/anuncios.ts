@@ -16,9 +16,9 @@ export class Anuncios {
     idLote: [null as number | null, Validators.required],
     titulo: ['', [Validators.required, Validators.maxLength(150)]],
     descricao: ['', Validators.required],
-    quantidadeOfertada: [null as number | null, Validators.required],
+    quantidadeOfertada: [null as number | null, [Validators.required, Validators.min(0.01)]],
     modalidade: ['VENDA', Validators.required],
-    preco: [null as number | null, Validators.required],
+    preco: [null as number | null, [Validators.required, Validators.min(0)]],
     dataExpiracao: [''],
   });
 
