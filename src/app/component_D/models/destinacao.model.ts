@@ -5,3 +5,9 @@ export interface Destinacao {
     tipo_destinacao: string;
     data_destinacao: string;
 }
+
+export interface DestinacaoDetalhada extends Destinacao {
+    empresa_remetente: string;
+    empresa_destinataria: string;
+    ids_negociacoes: number[];
+}
