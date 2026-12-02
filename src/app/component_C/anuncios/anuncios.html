@@ -1,0 +1,68 @@
+<main class="publish-page">
+  <header class="publish-topbar">
+    <a class="brand" routerLink="/marketplace"><span class="brand-mark" aria-hidden="true">♻</span><strong>ResiControl</strong></a>
+    <div class="breadcrumbs"><a routerLink="/marketplace">Marketplace</a><span>/</span><strong>Novo anúncio</strong></div>
+  </header>
+
+  <section class="publish-content">
+    <a class="back-link" routerLink="/marketplace"><span aria-hidden="true">←</span> Voltar ao marketplace</a>
+    <div class="page-heading">
+      <div><p class="eyebrow">COMPARTILHE RECURSOS</p><h1>Publicar anúncio</h1><p class="subtitle">Apresente um material e conecte-o a novas oportunidades de reaproveitamento.</p></div>
+      <div class="step-indicator"><span>1</span><div><strong>Informações do anúncio</strong><small>Preencha os dados do material</small></div></div>
+    </div>
+
+    <form class="publish-form" [formGroup]="formulario" novalidate>
+      <section class="form-section">
+        <div class="section-heading"><span class="section-number">01</span><div><h2>Material de origem</h2><p>Selecione o lote que será anunciado.</p></div></div>
+        <div class="field full-width">
+          <label for="lote">Lote de resíduos <span>*</span></label>
+          <select id="lote" formControlName="idLote" [disabled]="true">
+            <option [ngValue]="null">Aguardando integração com a consulta de lotes</option>
+          </select>
+          <small class="field-help">A lista será carregada quando a integração com o Component B estiver disponível. Nenhum lote foi selecionado ou presumido.</small>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="section-heading"><span class="section-number">02</span><div><h2>Informações da oferta</h2><p>Descreva o anúncio e as condições do material.</p></div></div>
+        <div class="form-grid">
+          <div class="field full-width">
+            <label for="titulo">Título do anúncio <span>*</span></label>
+            <input id="titulo" type="text" maxlength="150" formControlName="titulo" placeholder="Ex.: Material disponível para reaproveitamento" />
+            @if (campoInvalido('titulo')) { <small class="field-error">Informe um título de até 150 caracteres.</small> }
+          </div>
+          <div class="field full-width">
+            <label for="descricao">Descrição <span>*</span></label>
+            <textarea id="descricao" rows="4" formControlName="descricao" placeholder="Descreva as características e condições do material."></textarea>
+            @if (campoInvalido('descricao')) { <small class="field-error">Informe a descrição do anúncio.</small> }
+          </div>
+          <div class="field">
+            <label for="quantidade">Quantidade ofertada <span>*</span></label>
+            <input id="quantidade" type="number" step="0.01" formControlName="quantidadeOfertada" placeholder="0,00" />
+            <small class="field-help">A unidade será exibida a partir dos dados do lote selecionado.</small>
+            @if (campoInvalido('quantidadeOfertada')) { <small class="field-error">Informe a quantidade ofertada.</small> }
+          </div>
+          <div class="field">
+            <label for="modalidade">Modalidade <span>*</span></label>
+            <select id="modalidade" formControlName="modalidade"><option value="VENDA">Venda</option><option value="DOAÇÃO">Doação</option><option value="TROCA">Troca</option></select>
+          </div>
+          <div class="field">
+            <label for="preco">Preço <span>*</span></label>
+            <div class="input-prefix"><span>R$</span><input id="preco" type="number" step="0.01" formControlName="preco" placeholder="0,00" /></div>
+            <small class="field-help">Campo obrigatório no banco para todas as modalidades. A regra de valor para doação e troca ainda precisa ser definida.</small>
+            @if (campoInvalido('preco')) { <small class="field-error">Informe o preço exigido pelo cadastro.</small> }
+          </div>
+          <div class="field">
+            <label for="expiracao">Data de expiração</label>
+            <input id="expiracao" type="date" formControlName="dataExpiracao" />
+            <small class="field-help">Opcional, conforme o modelo atual do banco.</small>
+          </div>
+        </div>
+      </section>
+
+      <div class="integration-notice"><span aria-hidden="true">i</span><p><strong>Publicação ainda indisponível.</strong> O formulário não envia nem salva dados. A publicação depende da API de anúncios, da identificação da empresa e da seleção de um lote real.</p></div>
+      <div class="form-actions"><a class="cancel-button" routerLink="/marketplace">Cancelar</a><button class="submit-button" type="button" disabled>Publicar anúncio</button></div>
+    </form>
+    <footer class="publish-footer">ResiControl · Marketplace</footer>
+  </section>
+</main>
