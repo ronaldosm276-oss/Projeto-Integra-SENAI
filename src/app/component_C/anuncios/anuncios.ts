@@ -12,7 +12,7 @@ import { RouterLink } from '@angular/router';
 export class Anuncios {
   private readonly formBuilder = inject(FormBuilder);
 
-  protected readonly formulario = this.formBuilder.group({
+  readonly formulario = this.formBuilder.group({
     idLote: [null as number | null, Validators.required],
     titulo: ['', [Validators.required, Validators.maxLength(150)]],
     descricao: ['', Validators.required],
