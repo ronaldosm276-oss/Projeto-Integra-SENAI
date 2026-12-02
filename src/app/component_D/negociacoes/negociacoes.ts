@@ -2,13 +2,14 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 import { NegociacaoDetalhada } from '../models/negociacao.model';
 import { NegociacaoService } from '../services/negociacao.service';
 
 @Component({
     selector: 'app-negociacoes',
-    imports: [CommonModule, FormsModule],
+    imports: [CommonModule, FormsModule, RouterLink],
     templateUrl: './negociacoes.html',
     styleUrl: './negociacoes.css'
 })

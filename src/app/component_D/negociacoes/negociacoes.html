@@ -1,4 +1,3 @@
-
 <div class="negociacoes-container">
 
     <header class="titulo">
@@ -27,197 +26,169 @@
 
     <nav class="abas">
 
-        <button
-            type="button"
-            [class.ativa]="abaAtual === 'todas'"
-            (click)="alterarAba('todas')">
+        <button type="button" [class.ativa]="abaAtual === 'todas'" (click)="alterarAba('todas')">
             Todas
         </button>
 
-        <button
-            type="button"
-            [disabled]="empresaAtual === null"
-            [class.ativa]="abaAtual === 'recebidas'"
+        <button type="button" [disabled]="empresaAtual === null" [class.ativa]="abaAtual === 'recebidas'"
             (click)="alterarAba('recebidas')">
             Recebidas
         </button>
 
-        <button
-            type="button"
-            [disabled]="empresaAtual === null"
-            [class.ativa]="abaAtual === 'enviadas'"
+        <button type="button" [disabled]="empresaAtual === null" [class.ativa]="abaAtual === 'enviadas'"
             (click)="alterarAba('enviadas')">
             Enviadas
         </button>
 
-        <button
-            type="button"
-            [class.ativa]="abaAtual === 'historico'"
-            (click)="alterarAba('historico')">
+        <button type="button" [class.ativa]="abaAtual === 'historico'" (click)="alterarAba('historico')">
             Histórico
         </button>
 
     </nav>
 
-    <input
-        class="pesquisa"
-        type="search"
-        placeholder="Pesquisar negociação..."
-        aria-label="Pesquisar negociação"
-        [(ngModel)]="pesquisa"
-    />
+    <input class="pesquisa" type="search" placeholder="Pesquisar negociação..." aria-label="Pesquisar negociação"
+        [(ngModel)]="pesquisa" />
 
     @if (erro) {
-        <div class="mensagem-erro" role="alert">
-            {{ erro }}
-        </div>
+    <div class="mensagem-erro" role="alert">
+        {{ erro }}
+    </div>
     }
 
     <section class="lista-negociacoes">
 
         @if (!apiConfigurada) {
 
-            <div class="vazio">
-                <p>Não foi possível consultar as negociações no momento.</p>
-            </div>
+        <div class="vazio">
+            <p>Não foi possível consultar as negociações no momento.</p>
+        </div>
 
         } @else if (carregando) {
 
-            <div class="vazio">
-                <p>Carregando negociações...</p>
-            </div>
+        <div class="vazio">
+            <p>Carregando negociações...</p>
+        </div>
 
         } @else if (!dadosCarregados) {
 
-            <div class="vazio">
-                <p>Não foi possível consultar os registros.</p>
+        <div class="vazio">
+            <p>Não foi possível consultar os registros.</p>
 
-                <button
-                    type="button"
-                    class="aceitar"
-                    (click)="carregarNegociacoes()">
-                    Tentar novamente
-                </button>
-            </div>
+            <button type="button" class="aceitar" (click)="carregarNegociacoes()">
+                Tentar novamente
+            </button>
+        </div>
 
         } @else {
 
-            @for (n of negociacoesFiltradas; track n.id_negociacao) {
+        @for (n of negociacoesFiltradas; track n.id_negociacao) {
 
-                <article class="negociacao-card">
+        <article class="negociacao-card">
 
-                    <!-- Cabeçalho da negociação -->
-                    <div class="negociacao-header">
+            <!-- Cabeçalho da negociação -->
+            <div class="negociacao-header">
 
-                        <div class="identificacao">
-                            <h3>{{ n.titulo_anuncio }}</h3>
-                            <p>{{ obterEmpresa(n) || '—' }}</p>
-                        </div>
-
-                        <span
-                            class="status"
-                            [ngClass]="n.status.toLowerCase()">
-                            {{ n.status }}
-                        </span>
-
-                    </div>
-
-                    <div class="negociacao-info">
-
-                        <div class="info-item">
-                            <span>Quantidade</span>
-                            <strong>
-                                {{ n.quantidade_solicitada }}
-                                {{ n.unidade_medida }}
-                            </strong>
-                        </div>
-
-                        <div class="info-item">
-                            <span>Valor negociado</span>
-                            <strong>
-                                {{
-                                    n.valor_negociado !== null
-                                    ? (n.valor_negociado | currency:'BRL')
-                                    : '—'
-                                }}
-                            </strong>
-                        </div>
-
-                        <div class="info-item">
-                            <span>Data da solicitação</span>
-                            <strong>
-                                {{ n.data_solicitacao | date:'dd/MM/yyyy' }}
-                            </strong>
-                        </div>
-
-                        <div class="info-item">
-                            <span>Forma de pagamento</span>
-                            <strong>
-                                {{ n.forma_pagamento || '—' }}
-                            </strong>
-                        </div>
-
-                    </div>
-
-                    <footer class="negociacao-footer">
-
-                        <div class="acoes">
-
-                            @if (
-                                n.status === 'Pendente'
-                                && recebida(n)
-                            ) {
-
-                                <button
-                                    type="button"
-                                    class="recusar"
-                                    [disabled]="atualizando"
-                                    (click)="recusar(n)">
-                                    Recusar
-                                </button>
-
-                                <button
-                                    type="button"
-                                    class="aceitar"
-                                    [disabled]="atualizando"
-                                    (click)="aceitar(n)">
-                                    Aceitar
-                                </button>
-
-                            } @else if (
-                                n.status === 'Pendente'
-                                && enviada(n)
-                            ) {
-
-                                <button
-                                    type="button"
-                                    class="recusar"
-                                    [disabled]="atualizando"
-                                    (click)="cancelar(n)">
-                                    Cancelar solicitação
-                                </button>
-
-                            }
-
-                            <!-- TODO: Adicionar botão de detalhes
-                                 quando o componente estiver pronto. -->
-
-                            <!-- TODO: Adicionar acesso às mensagens
-                                 da negociação. -->
-
-                        </div>
-
-                    </footer>
-
-                </article>
-
-            } @empty {
-
-                <div class="vazio">
-                    <p>Nenhuma negociação encontrada.</p>
+                <div class="identificacao">
+                    <h3>{{ n.titulo_anuncio }}</h3>
+                    <p>{{ obterEmpresa(n) || '—' }}</p>
                 </div>
 
-            }
+                <span class="status" [ngClass]="n.status.toLowerCase()">
+                    {{ n.status }}
+                </span>
+
+            </div>
+
+            <div class="negociacao-info">
+
+                <div class="info-item">
+                    <span>Quantidade</span>
+                    <strong>
+                        {{ n.quantidade_solicitada }}
+                        {{ n.unidade_medida }}
+                    </strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Valor negociado</span>
+                    <strong>
+                        {{
+                        n.valor_negociado !== null
+                        ? (n.valor_negociado | currency:'BRL')
+                        : '—'
+                        }}
+                    </strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Data da solicitação</span>
+                    <strong>
+                        {{ n.data_solicitacao | date:'dd/MM/yyyy' }}
+                    </strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Forma de pagamento</span>
+                    <strong>
+                        {{ n.forma_pagamento || '—' }}
+                    </strong>
+                </div>
+
+            </div>
+
+            <footer class="negociacao-footer">
+
+                <div class="acoes">
+
+                    @if (
+                    n.status === 'Pendente'
+                    && recebida(n)
+                    ) {
+
+                    <a class="botao-detalhes" [routerLink]="['/negociacoes', n.id_negociacao]">
+
+                        Ver detalhes
+
+                    </a>
+
+                    <button type="button" class="recusar" [disabled]="atualizando" (click)="recusar(n)">
+                        Recusar
+                    </button>
+
+                    <button type="button" class="aceitar" [disabled]="atualizando" (click)="aceitar(n)">
+                        Aceitar
+                    </button>
+
+                    } @else if (
+                    n.status === 'Pendente'
+                    && enviada(n)
+                    ) {
+
+                    <button type="button" class="recusar" [disabled]="atualizando" (click)="cancelar(n)">
+                        Cancelar solicitação
+                    </button>
+
+                    }
+
+                    <!-- TODO: Adicionar botão de detalhes
+                                 quando o componente estiver pronto. -->
+
+                    <!-- TODO: Adicionar acesso às mensagens
+                                 da negociação. -->
+
+                </div>
+
+            </footer>
+
+        </article>
+
+        } @empty {
+
+        <div class="vazio">
+            <p>Nenhuma negociação encontrada.</p>
+        </div>
+
+        }
 
         }
 
