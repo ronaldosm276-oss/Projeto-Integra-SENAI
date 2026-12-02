@@ -14,6 +14,46 @@ import { EmpresaService } from '../services/empresa.service';
   templateUrl: './empresas.html',
 })
 export class Empresas {
+  // Verifica se a senha possui pelo menos 8 caracteres
+  get senhaTamanhoValido(): boolean {
+    return this.gestor.senha.length >= 8;
+  }
+
+  // Verifica se possui letra maiúscula
+  get senhaTemMaiuscula(): boolean {
+    return /[A-Z]/.test(this.gestor.senha);
+  }
+
+  // Verifica se possui letra minúscula
+  get senhaTemMinuscula(): boolean {
+    return /[a-z]/.test(this.gestor.senha);
+  }
+
+  // Verifica se possui número
+  get senhaTemNumero(): boolean {
+    return /[0-9]/.test(this.gestor.senha);
+  }
+
+  // Verifica se possui caractere especial
+  get senhaTemEspecial(): boolean {
+    return /[^a-zA-Z0-9\s]/.test(this.gestor.senha);
+  }
+
+  // Verifica todos os requisitos
+  get senhaValida(): boolean {
+    return (
+      this.senhaTamanhoValido &&
+      this.senhaTemMaiuscula &&
+      this.senhaTemMinuscula &&
+      this.senhaTemNumero &&
+      this.senhaTemEspecial
+    );
+  }
+
+  // Verifica se as senhas são iguais
+  get senhasIguais(): boolean {
+    return this.confirmarSenha.length > 0 && this.gestor.senha === this.confirmarSenha;
+  }
   private readonly empresaService = inject(EmpresaService);
   private readonly http = inject(HttpClient);
 
@@ -40,29 +80,33 @@ export class Empresas {
 
   confirmarSenha = '';
   erroSenha = '';
-
+  mostrarSenha = false;
+  mostrarConfirmarSenha = false;
   // Avançar para a próxima etapa
   proximaEtapa(): void {
+    // Validação da empresa
     if (this.etapaAtual === 1) {
       if (!this.validarCnpj() || this.buscandoCep) {
         return;
       }
     }
 
+    // Validação do gestor
     if (this.etapaAtual === 2) {
       this.erroSenha = '';
 
-      if (this.gestor.senha.length < 8) {
-        this.erroSenha = 'A senha deve possuir pelo menos 8 caracteres.';
+      if (!this.senhaValida) {
+        this.erroSenha = 'A senha não atende aos requisitos de segurança.';
         return;
       }
 
-      if (this.gestor.senha !== this.confirmarSenha) {
+      if (!this.senhasIguais) {
         this.erroSenha = 'As senhas não coincidem.';
         return;
       }
     }
 
+    // Avançar para a próxima etapa
     if (this.etapaAtual < this.totalEtapas) {
       this.etapaAtual++;
     }
@@ -109,6 +153,16 @@ export class Empresas {
       .replace(/\D/g, '')
       .slice(0, 8)
       .replace(/^(\d{5})(\d)/, '$1-$2');
+  }
+
+  formatarTelefoneGestor(valor: string): void {
+    let telefone = valor.replace(/\D/g, '').slice(0, 11);
+
+    telefone = telefone.replace(/^(\d{2})(\d)/, '($1) $2');
+
+    telefone = telefone.replace(/(\d)(\d{4})$/, '$1-$2');
+
+    this.gestor.telefone = telefone;
   }
 
   // Máscara automática de telefone

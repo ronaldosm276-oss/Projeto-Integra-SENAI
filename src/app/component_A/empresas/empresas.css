@@ -382,3 +382,80 @@ h2 {
     padding: 12px 20px;
   }
 }
+
+/* Campo de senha */
+
+.campo-senha {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.campo-senha input {
+  width: 100%;
+  padding-right: 85px;
+  box-sizing: border-box;
+}
+
+/* Mostrar e ocultar senha */
+
+.btn-mostrar-senha {
+  position: absolute;
+  right: 12px;
+  border: none;
+  background: transparent;
+  color: #166534;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-mostrar-senha:hover {
+  text-decoration: underline;
+}
+
+/* Requisitos da senha */
+
+.requisitos-senha {
+  padding: 12px 15px;
+  margin-top: 8px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.requisitos-senha p {
+  margin: 6px 0;
+  font-size: 13px;
+  color: #94a3b8;
+  transition: color 0.2s;
+}
+
+.requisitos-senha .requisito-valido {
+  color: #16a34a;
+}
+
+/* Confirmação da senha */
+
+.senha-invalida {
+  color: #dc2626;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.senha-valida {
+  color: #16a34a;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.campo input.campo-valido {
+  border-color: #16a34a;
+  background-color: #f0fdf4;
+}
+
+.campo input.campo-invalido {
+  border-color: #dc2626;
+  background-color: #fffafa;
+}

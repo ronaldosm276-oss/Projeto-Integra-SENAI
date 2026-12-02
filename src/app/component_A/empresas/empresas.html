@@ -321,8 +321,7 @@
             required
           />
         </div>
-
-        <!-- Telefone -->
+        <!-- Telefone do gestor -->
         <div class="campo campo-completo">
           <label for="telefoneGestor">Telefone</label>
 
@@ -330,44 +329,101 @@
             type="tel"
             id="telefoneGestor"
             name="telefoneGestor"
-            [(ngModel)]="gestor.telefone"
+            [ngModel]="gestor.telefone"
+            (ngModelChange)="formatarTelefoneGestor($event)"
             placeholder="(00) 00000-0000"
             maxlength="15"
+            minlength="14"
+            inputmode="tel"
             required
           />
         </div>
 
-        <!-- Senha -->
-        <div class="campo">
+        <!-- Senha do gestor -->
+        <div class="campo campo-completo">
           <label for="senhaGestor">Senha de acesso</label>
 
-          <input
-            type="password"
-            id="senhaGestor"
-            name="senhaGestor"
-            [(ngModel)]="gestor.senha"
-            (ngModelChange)="erroSenha = ''"
-            placeholder="Mínimo de 8 caracteres"
-            autocomplete="new-password"
-            minlength="8"
-            required
-          />
+          <div class="campo-senha">
+            <input
+              [type]="mostrarSenha ? 'text' : 'password'"
+              id="senhaGestor"
+              name="senhaGestor"
+              [(ngModel)]="gestor.senha"
+              (ngModelChange)="erroSenha = ''"
+              placeholder="Crie uma senha"
+              autocomplete="new-password"
+              minlength="8"
+              required
+            />
+
+            <button type="button" class="btn-mostrar-senha" (click)="mostrarSenha = !mostrarSenha">
+              {{ mostrarSenha ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+
+          <!-- Requisitos da senha -->
+          <div class="requisitos-senha">
+            <p [class.requisito-valido]="senhaTamanhoValido">
+              {{ senhaTamanhoValido ? '✓' : '○' }}
+              Pelo menos 8 caracteres
+            </p>
+
+            <p [class.requisito-valido]="senhaTemMaiuscula">
+              {{ senhaTemMaiuscula ? '✓' : '○' }}
+              Uma letra maiúscula
+            </p>
+
+            <p [class.requisito-valido]="senhaTemMinuscula">
+              {{ senhaTemMinuscula ? '✓' : '○' }}
+              Uma letra minúscula
+            </p>
+
+            <p [class.requisito-valido]="senhaTemNumero">
+              {{ senhaTemNumero ? '✓' : '○' }}
+              Um número
+            </p>
+
+            <p [class.requisito-valido]="senhaTemEspecial">
+              {{ senhaTemEspecial ? '✓' : '○' }}
+              Um caractere especial
+            </p>
+          </div>
         </div>
 
         <!-- Confirmar senha -->
-        <div class="campo">
+        <div class="campo campo-completo">
           <label for="confirmarSenha">Confirmar senha</label>
 
-          <input
-            type="password"
-            id="confirmarSenha"
-            name="confirmarSenha"
-            [(ngModel)]="confirmarSenha"
-            (ngModelChange)="erroSenha = ''"
-            placeholder="Repita a senha"
-            autocomplete="new-password"
-            required
-          />
+          <div class="campo-senha">
+            <input
+              [type]="mostrarConfirmarSenha ? 'text' : 'password'"
+              id="confirmarSenha"
+              name="confirmarSenha"
+              [(ngModel)]="confirmarSenha"
+              (ngModelChange)="erroSenha = ''"
+              [class.campo-invalido]="confirmarSenha.length > 0 && !senhasIguais"
+              [class.campo-valido]="senhasIguais"
+              placeholder="Repita a senha"
+              autocomplete="new-password"
+              required
+            />
+
+            <button
+              type="button"
+              class="btn-mostrar-senha"
+              (click)="mostrarConfirmarSenha = !mostrarConfirmarSenha"
+            >
+              {{ mostrarConfirmarSenha ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+
+          <!-- Senhas diferentes -->
+          <small class="senha-invalida" *ngIf="confirmarSenha.length > 0 && !senhasIguais">
+            As senhas não coincidem.
+          </small>
+
+          <!-- Senhas iguais -->
+          <small class="senha-valida" *ngIf="senhasIguais"> ✓ As senhas coincidem. </small>
         </div>
       </div>
 
@@ -384,9 +440,11 @@
 
       <!-- Botões de navegação -->
       <div class="botoes-etapa">
-        <button type="button" class="btn-voltar" (click)="voltarEtapa()">Voltar</button>
-
-        <button type="submit" class="btn-cadastrar" [disabled]="formGestor.invalid">
+        <button
+          type="submit"
+          class="btn-cadastrar"
+          [disabled]="formGestor.invalid || !senhaValida || !senhasIguais"
+        >
           Próxima etapa
         </button>
       </div>
