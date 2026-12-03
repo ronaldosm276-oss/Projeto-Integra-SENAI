@@ -86,7 +86,7 @@ export class Login {
     if (email === 'gestor@exemplo.com' && senha === 'Gestor@123') {
       this.credenciais.senha = '';
 
-      this.router.navigate(['/gestor/usuarios']);
+      this.router.navigate(['/gestor/painel']);
 
       return;
     }
