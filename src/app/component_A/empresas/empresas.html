@@ -550,12 +550,24 @@
         <div class="botoes-etapa">
           <button type="button" class="btn-voltar" (click)="voltarEtapa()">Voltar</button>
           @if (modoAdministracao) {
-            <button type="button" class="btn-cadastrar" (click)="cadastrarEmpresa()">
+            <button
+              type="button"
+              class="btn-cadastrar"
+              (click)="cadastrarEmpresa()"
+              [disabled]="carregando"
+            >
               Cadastrar empresa
             </button>
           }
           @if (!modoAdministracao) {
-            <button type="button" class="btn-cadastrar" disabled>Solicitação em breve</button>
+            <button
+              type="button"
+              class="btn-cadastrar"
+              (click)="cadastrarEmpresa()"
+              [disabled]="carregando"
+            >
+              Enviar solicitação
+            </button>
           }
         </div>
       </div>

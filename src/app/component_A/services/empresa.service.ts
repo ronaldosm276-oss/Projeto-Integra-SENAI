@@ -1,29 +1,46 @@
-import { Injectable, inject } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { DemoDataService, type DemoCompany } from '../../shared/demo-data.service';
-import { Empresa } from '../models/empresa.model';
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { Empresa, NovaEmpresa } from '../models/empresa.model';
+import { Gestor } from '../models/gestor.model';
+import { SolicitacaoEmpresa } from '../models/solicitacao-empresa.model';
 
 @Injectable({ providedIn: 'root' })
 export class EmpresaService {
-  private readonly demoData = inject(DemoDataService);
 
+  //######################### COMENTÁRIO DE GUILHERME: #########################
+  // Utiliza a URL base definida no environment e adiciona
+  // a rota /empresas, responsável pelo gerenciamento das empresas.
+  // Exemplo: /api/empresas
+  private url = `${environment.apiUrl}/empresas`;
+
+  //######################### COMENTÁRIO DE GUILHERME: #########################
+  // Utiliza a URL base definida no environment e adiciona
+  // a rota /solicitacoes-empresa, responsável pelas solicitações de cadastro.
+  // Exemplo: /api/solicitacoes-empresa
+  private solicitacoesUrl = `${environment.apiUrl}/solicitacoes-empresa`;
+
+  constructor(private http: HttpClient) {}
   listarEmpresas(): Observable<Empresa[]> {
-    return of(this.demoData.collection('companies'));
+    return this.http.get<Empresa[]>(this.url);
   }
-
   buscarEmpresa(id: number): Observable<Empresa> {
-    return of(this.demoData.collection('companies').find((item) => item.idEmpresa === id) as Empresa);
+    return this.http.get<Empresa>(`${this.url}/${id}`);
   }
-
-  cadastrarEmpresa(empresa: Empresa): Observable<Empresa> {
-    const criada: DemoCompany = { ...empresa, idEmpresa: this.demoData.nextId('companies'), ativo: empresa.ativo ?? true, dataCadastro: empresa.dataCadastro || new Date().toISOString() };
-    this.demoData.save('companies', [...this.demoData.collection('companies'), criada]);
-    return of(criada);
+  cadastrarEmpresa(empresa: NovaEmpresa, gestor: Gestor): Observable<Empresa> {
+    return this.http.post<Empresa>(this.url, { empresa, gestor });
   }
-
   atualizarEmpresa(id: number, empresa: Empresa): Observable<Empresa> {
-    const atualizadas = this.demoData.collection('companies').map((item) => item.idEmpresa === id ? { ...item, ...empresa } : item);
-    this.demoData.save('companies', atualizadas);
-    return of(empresa);
+    return this.http.put<Empresa>(`${this.url}/${id}`, empresa);
+  }
+  solicitarCadastro(empresa: NovaEmpresa, gestor: Gestor): Observable<void> {
+    return this.http.post<void>(this.solicitacoesUrl, { empresa, gestor });
+  }
+  listarSolicitacoes(): Observable<SolicitacaoEmpresa[]> {
+    return this.http.get<SolicitacaoEmpresa[]>(this.solicitacoesUrl);
+  }
+  alterarSolicitacao(id: number, status: 'APROVADA' | 'RECUSADA'): Observable<void> {
+    return this.http.patch<void>(`${this.solicitacoesUrl}/${id}/status`, { status });
   }
 }
