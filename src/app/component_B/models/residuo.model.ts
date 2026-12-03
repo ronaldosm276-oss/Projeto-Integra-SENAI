@@ -1,29 +1,23 @@
-import type { Unidade } from './unidade.model';
+export const CLASSIFICACOES_RESIDUO = ['PERIGOSO', 'NAO_PERIGOSO', 'NAO_CLASSIFICADO'] as const;
+export type ClassificacaoResiduo = (typeof CLASSIFICACOES_RESIDUO)[number];
 
-export const TIPOS_RESIDUO = [
-  'Plástico',
-  'Papel',
-  'Metal',
-  'Vidro',
-  'Orgânico',
-  'Eletrônico',
-  'Outro',
-] as const;
+export const UNIDADES_RESIDUO = ['kg', 't', 'L', 'm3', 'unidade'] as const;
+export type UnidadeResiduo = (typeof UNIDADES_RESIDUO)[number];
 
-export type TipoResiduo = (typeof TIPOS_RESIDUO)[number];
-
+/** Campos da tabela residuos; imagens e lotes são relacionamentos separados. */
 export interface Residuo {
-  id: number;
+  idResiduo: number;
+  idUsuario: number;
+  idLocalArmazenamento: number;
   nome: string;
-  tipo: TipoResiduo;
-  quantidade: number;
-  unidade: Unidade;
-  armazenamentoId: number | null; // local escolhido para armazenar (opcional)
-  dataCadastro: string; // ISO
-  loteId: number | null; // null = ainda não está em nenhum lote
+  descricao: string;
+  classificacao: ClassificacaoResiduo;
+  unidadeMedida: UnidadeResiduo;
+  dataCadastro: string;
+  ativo: boolean;
 }
 
 export type NovoResiduo = Pick<
   Residuo,
-  'nome' | 'tipo' | 'quantidade' | 'unidade' | 'armazenamentoId'
+  'idLocalArmazenamento' | 'nome' | 'descricao' | 'classificacao' | 'unidadeMedida'
 >;

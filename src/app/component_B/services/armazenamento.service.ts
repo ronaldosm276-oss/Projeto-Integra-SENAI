@@ -1,77 +1,54 @@
-import { Service, signal } from '@angular/core';
-
+import { Service, computed, inject } from '@angular/core';
+import { DemoDataService, type DemoStorage } from '../../shared/demo-data.service';
+import { DebugSessionService } from '../../shared/debug-session.service';
 import type { Armazenamento, NovoArmazenamento } from '../models/armazenamento.model';
 
-const CHAVE = 'gestao-residuos:v2:armazenamentos';
-
-/** Métodos que podem falhar devolvem uma mensagem de erro ou null (sucesso). */
 @Service()
 export class ArmazenamentoService {
-  readonly armazenamentos = signal<Armazenamento[]>(this.carregar());
+  private readonly data = inject(DemoDataService);
+  private readonly session = inject(DebugSessionService);
+  readonly armazenamentos = computed(() => {
+    const companyId = this.session.session()?.companyId;
+    return this.data.collection('storage').filter((item) => item.idEmpresa === companyId);
+  });
 
-  /** Nome do local pelo id ("—" se não existir). */
-  nomeDe(id: number): string {
-    return this.armazenamentos().find((a) => a.id === id)?.nome ?? '—';
+  pertenceASessao(idLocal: number): boolean {
+    return this.armazenamentos().some((item) => item.idLocal === idLocal && item.ativo);
+  }
+
+  nomeDe(idLocal: number): string { return this.armazenamentos().find((item) => item.idLocal === idLocal)?.nome ?? '—'; }
+
+  adicionar(dados: NovoArmazenamento): string | null {
+    const empresaId = this.session.session()?.companyId;
+    if (!empresaId) return 'A sessão não está associada a uma empresa.';
+    const erro = this.validar(dados);
+    if (erro) return erro;
+    const novo: DemoStorage = { idLocal: this.data.nextId('storage'), idEmpresa: empresaId, ...dados, ativo: true };
+    this.data.save('storage', [...this.data.collection('storage'), novo]);
+    return null;
+  }
+
+  atualizar(idLocal: number, dados: NovoArmazenamento): string | null {
+    if (!this.armazenamentos().some((item) => item.idLocal === idLocal)) return 'Local não encontrado na empresa da sessão.';
+    const erro = this.validar(dados, idLocal);
+    if (erro) return erro;
+    this.data.save('storage', this.data.collection('storage').map((item) => item.idLocal === idLocal ? { ...item, ...dados } : item));
+    return null;
+  }
+
+  alterarAtivo(idLocal: number, ativo: boolean): void {
+    this.data.save('storage', this.data.collection('storage').map((item) => item.idLocal === idLocal ? { ...item, ativo } : item));
   }
 
   nomeExiste(nome: string, ignorarId: number | null = null): boolean {
-    const alvo = nome.trim().toLowerCase();
-    return this.armazenamentos().some(
-      (a) => a.id !== ignorarId && a.nome.trim().toLowerCase() === alvo,
-    );
+    const alvo = nome.trim().toLocaleLowerCase('pt-BR');
+    return this.armazenamentos().some((item) => item.idLocal !== ignorarId && item.nome.trim().toLocaleLowerCase('pt-BR') === alvo);
   }
 
-  adicionar(dados: NovoArmazenamento): string | null {
-    const erro = this.validar(dados, null);
-    if (erro) return erro;
-
-    const lista = this.armazenamentos();
-    const novo: Armazenamento = {
-      id: lista.reduce((max, a) => Math.max(max, a.id), 0) + 1,
-      ...dados,
-    };
-    this.persistir([...lista, novo]);
-    return null;
-  }
-
-  atualizar(id: number, dados: NovoArmazenamento): string | null {
-    if (!this.armazenamentos().some((a) => a.id === id)) return 'Local não encontrado.';
-    const erro = this.validar(dados, id);
-    if (erro) return erro;
-
-    this.persistir(this.armazenamentos().map((a) => (a.id === id ? { ...a, ...dados } : a)));
-    return null;
-  }
-
-  remover(id: number): void {
-    this.persistir(this.armazenamentos().filter((a) => a.id !== id));
-  }
-
-  private validar(dados: NovoArmazenamento, ignorarId: number | null): string | null {
-    if (dados.nome.trim().length < 2) return 'O nome deve ter ao menos 2 caracteres.';
-    if (dados.localizacao.trim().length < 3) return 'Informe a localização (ao menos 3 caracteres).';
-    if (!(dados.capacidadeKg >= 1) || dados.capacidadeKg > 1000000) {
-      return 'A capacidade deve estar entre 1 e 1000000 kg.';
-    }
+  private validar(dados: NovoArmazenamento, ignorarId: number | null = null): string | null {
+    if (!dados.nome.trim() || dados.nome.trim().length > 100) return 'O nome deve ter até 100 caracteres.';
+    if (!dados.descricao.trim() || dados.descricao.trim().length > 255) return 'A descrição deve ter até 255 caracteres.';
     if (this.nomeExiste(dados.nome, ignorarId)) return 'Já existe um local com esse nome.';
     return null;
-  }
-
-  private persistir(lista: Armazenamento[]): void {
-    this.armazenamentos.set(lista);
-    try {
-      localStorage.setItem(CHAVE, JSON.stringify(lista));
-    } catch {
-      // sem armazenamento disponível: segue só em memória
-    }
-  }
-
-  private carregar(): Armazenamento[] {
-    try {
-      const bruto = localStorage.getItem(CHAVE);
-      return bruto ? (JSON.parse(bruto) as Armazenamento[]) : [];
-    } catch {
-      return [];
-    }
   }
 }

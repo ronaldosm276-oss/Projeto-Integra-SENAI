@@ -1,24 +1,12 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-
-import { TIPOS_RESIDUO, type Residuo, type TipoResiduo } from '../models/residuo.model';
-import {
-  LISTA_UNIDADES,
-  UNIDADES,
-  formatarQuantidade,
-  type Unidade,
-} from '../models/unidade.model';
+import { DemoDataService, type DemoImage } from '../../shared/demo-data.service';
+import type { Residuo, ClassificacaoResiduo, UnidadeResiduo } from '../models/residuo.model';
+import { CLASSIFICACOES_RESIDUO, UNIDADES_RESIDUO } from '../models/residuo.model';
 import { ArmazenamentoService } from '../services/armazenamento.service';
-import { AvisoService } from '../services/aviso.service';
-import { LoteService } from '../services/lote.service';
 import { ResiduoService } from '../services/residuo.service';
-import { quantidadeCompativelComUnidade, textoMinimo } from '../validadores';
 
-/**
- * ABA RESÍDUOS
- * Cadastrar, editar, consultar (busca e filtros) e remover resíduos.
- */
 @Component({
   imports: [ReactiveFormsModule, DatePipe],
   selector: 'app-residuos',
@@ -26,129 +14,112 @@ import { quantidadeCompativelComUnidade, textoMinimo } from '../validadores';
   templateUrl: './residuos.html',
 })
 export class Residuos {
-  // ===== BLOCO 1: dependências =====
   private readonly fb = inject(FormBuilder);
+  private readonly data = inject(DemoDataService);
   private readonly residuoService = inject(ResiduoService);
   private readonly armazenamentoService = inject(ArmazenamentoService);
-  private readonly loteService = inject(LoteService);
-  private readonly avisoService = inject(AvisoService);
+  private readonly residuoEditando = signal<Residuo | null>(null);
+  private readonly rawResiduos = this.residuoService.residuos;
 
-  // ===== BLOCO 2: dados para o template =====
-  protected readonly tipos = TIPOS_RESIDUO;
-  protected readonly unidades = LISTA_UNIDADES;
-  protected readonly infoUnidade = UNIDADES;
-  protected readonly residuos = this.residuoService.residuos;
-  protected readonly armazenamentos = this.armazenamentoService.armazenamentos;
-  protected readonly lotes = this.loteService.lotes;
+  protected readonly editandoId = computed(() => this.residuoEditando()?.idResiduo ?? null);
+  protected readonly residuosVisiveis = computed(() => {
+    const filtro = this.filtroAtivo();
+    return this.rawResiduos().filter((item) => filtro === 'todos' || (filtro === 'ativos' ? item.ativo : !item.ativo));
+  });
+  protected readonly locaisAtivos = computed(() => this.armazenamentoService.armazenamentos().filter((item) => item.ativo));
+  protected readonly classificacoes = CLASSIFICACOES_RESIDUO;
+  protected readonly unidades = UNIDADES_RESIDUO;
+  protected readonly nomesClassificacao: Record<ClassificacaoResiduo, string> = {
+    PERIGOSO: 'Perigoso', NAO_PERIGOSO: 'Não perigoso', NAO_CLASSIFICADO: 'Não classificado',
+  };
+  protected readonly filtroAtivo = signal<'ativos' | 'inativos' | 'todos'>('ativos');
+  protected readonly arquivoFoto = signal<File | null>(null);
+  protected readonly fotoPreview = signal<string | null>(null);
+  protected readonly erroFoto = signal('');
+  protected readonly aviso = signal('');
 
-  // ===== BLOCO 3: estado da tela =====
-  protected readonly residuoEditandoId = signal<number | null>(null);
-  protected readonly termo = signal('');
-  protected readonly filtroTipo = signal('');
-  protected readonly filtroSituacao = signal('todos');
-
-  // ===== BLOCO 4: formulário de cadastro/edição =====
-  protected readonly formResiduo = this.fb.nonNullable.group(
-    {
-      nome: this.fb.nonNullable.control('', [
-        Validators.required,
-        textoMinimo(2),
-        Validators.maxLength(60),
-      ]),
-      tipo: this.fb.nonNullable.control<TipoResiduo>(TIPOS_RESIDUO[0], Validators.required),
-      quantidade: this.fb.nonNullable.control(0, [
-        Validators.required,
-        Validators.min(0.01),
-        Validators.max(100000),
-      ]),
-      unidade: this.fb.nonNullable.control<Unidade>('kg', Validators.required),
-      armazenamentoId: new FormControl<number | null>(null),
-    },
-    { validators: [quantidadeCompativelComUnidade] },
-  );
-
-  // ===== BLOCO 5: consulta (lista filtrada) =====
-  protected readonly residuosFiltrados = computed(() => {
-    const termo = this.termo().trim().toLowerCase();
-    const tipo = this.filtroTipo();
-    const situacao = this.filtroSituacao();
-    return this.residuos().filter(
-      (r) =>
-        (!termo || r.nome.toLowerCase().includes(termo)) &&
-        (!tipo || r.tipo === tipo) &&
-        (situacao === 'todos' ||
-          (situacao === 'disponiveis' ? r.loteId === null : r.loteId !== null)),
-    );
+  protected readonly form = this.fb.group({
+    nome: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(150)]),
+    descricao: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(255)]),
+    classificacao: this.fb.nonNullable.control<ClassificacaoResiduo>('NAO_CLASSIFICADO', Validators.required),
+    unidadeMedida: this.fb.nonNullable.control<UnidadeResiduo>('kg', Validators.required),
+    idLocalArmazenamento: new FormControl<number | null>(null, Validators.required),
   });
 
-  protected limparFiltros(): void {
-    this.termo.set('');
-    this.filtroTipo.set('');
-    this.filtroSituacao.set('todos');
-  }
-
-  // ===== BLOCO 6: ações (cadastrar, editar, remover) =====
-  protected salvarResiduo(): void {
-    if (this.formResiduo.invalid) {
-      this.formResiduo.markAllAsTouched();
+  protected selecionarFoto(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    this.erroFoto.set('');
+    this.arquivoFoto.set(file);
+    this.fotoPreview.set(null);
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      this.arquivoFoto.set(null);
+      this.erroFoto.set('Selecione um arquivo de imagem.');
       return;
     }
-    const { nome, tipo, quantidade, unidade, armazenamentoId } = this.formResiduo.getRawValue();
-    const dados = { nome: nome.trim(), tipo, quantidade, unidade, armazenamentoId };
-    const id = this.residuoEditandoId();
-
-    const erro =
-      id === null ? this.residuoService.adicionar(dados) : this.residuoService.atualizar(id, dados);
-    this.avisoService.mostrar(erro, id === null ? 'Resíduo cadastrado.' : 'Resíduo atualizado.');
-    if (!erro) this.cancelarEdicao();
+    const reader = new FileReader();
+    reader.onload = () => this.fotoPreview.set(String(reader.result));
+    reader.onerror = () => this.erroFoto.set('Não foi possível ler a imagem selecionada.');
+    reader.readAsDataURL(file);
   }
 
-  protected editarResiduo(r: Residuo): void {
-    if (r.loteId !== null) return;
-    this.residuoEditandoId.set(r.id);
-    this.formResiduo.setValue({
-      nome: r.nome,
-      tipo: r.tipo,
-      quantidade: r.quantidade,
-      unidade: r.unidade,
-      armazenamentoId: r.armazenamentoId,
-    });
-    this.avisoService.limpar();
-  }
-
-  protected cancelarEdicao(): void {
-    this.residuoEditandoId.set(null);
-    this.formResiduo.reset({
-      nome: '',
-      tipo: TIPOS_RESIDUO[0],
-      quantidade: 0,
-      unidade: 'kg',
-      armazenamentoId: null,
-    });
-  }
-
-  protected removerResiduo(r: Residuo): void {
-    if (!confirm(`Remover o resíduo "${r.nome}"?`)) return;
-    const erro = this.residuoService.remover(r.id);
-    this.avisoService.mostrar(erro, 'Resíduo removido.');
-    if (!erro && this.residuoEditandoId() === r.id) this.cancelarEdicao();
-  }
-
-  // ===== BLOCO 7: textos exibidos na tabela =====
-  protected quantidadeTexto(r: Residuo): string {
-    return formatarQuantidade(r.quantidade, r.unidade);
-  }
-
-  protected codigoDoLote(id: number | null): string {
-    return this.lotes().find((l) => l.id === id)?.codigo ?? '';
-  }
-
-  /** Resíduo em lote mostra o local do lote; senão, o local que ele escolheu. */
-  protected localDoResiduo(r: Residuo): string {
-    if (r.loteId !== null) {
-      const lote = this.lotes().find((l) => l.id === r.loteId);
-      return lote ? this.armazenamentoService.nomeDe(lote.armazenamentoId) : '—';
+  protected async salvar(): Promise<void> {
+    this.aviso.set('');
+    this.form.markAllAsTouched();
+    const editing = this.residuoEditando();
+    const imageFile = this.arquivoFoto();
+    if (this.form.invalid || (!editing && !imageFile) || this.erroFoto()) {
+      if (!editing && !imageFile && !this.erroFoto()) this.erroFoto.set('Anexe uma fotografia para cadastrar o resíduo.');
+      return;
     }
-    return r.armazenamentoId !== null ? this.armazenamentoService.nomeDe(r.armazenamentoId) : '—';
+    const { nome, descricao, classificacao, unidadeMedida, idLocalArmazenamento } = this.form.getRawValue();
+    if (idLocalArmazenamento === null) return;
+    const dados = { nome: nome.trim(), descricao: descricao.trim(), classificacao, unidadeMedida, idLocalArmazenamento };
+    let imagem: DemoImage | undefined;
+    if (imageFile) imagem = await this.criarRegistroImagem(imageFile, editing?.idResiduo ?? null);
+    const erro = editing
+      ? this.residuoService.atualizar(editing.idResiduo, dados, imagem)
+      : imagem ? this.residuoService.adicionar(dados, imagem) : 'Fotografia obrigatória.';
+    if (erro) { this.aviso.set(erro); return; }
+    if (imagem && this.fotoPreview()) this.data.saveImagePreview(imagem.idImagem, this.fotoPreview()!);
+    this.aviso.set(editing ? 'Resíduo atualizado neste navegador.' : 'Resíduo cadastrado neste navegador.');
+    this.cancelarEdicao(false);
+  }
+
+  protected editar(residuo: Residuo): void {
+    this.residuoEditando.set(residuo);
+    this.form.setValue({ nome: residuo.nome, descricao: residuo.descricao, classificacao: residuo.classificacao,
+      unidadeMedida: residuo.unidadeMedida, idLocalArmazenamento: residuo.idLocalArmazenamento });
+    const first = this.imagemDoResiduo(residuo.idResiduo);
+    this.fotoPreview.set(first ? this.preview(first.idImagem) : null);
+    this.arquivoFoto.set(null);
+    this.erroFoto.set('');
+  }
+
+  protected cancelarEdicao(limparAviso = true): void {
+    this.residuoEditando.set(null);
+    this.form.reset({ nome: '', descricao: '', classificacao: 'NAO_CLASSIFICADO', unidadeMedida: 'kg', idLocalArmazenamento: null });
+    this.arquivoFoto.set(null);
+    this.fotoPreview.set(null);
+    this.erroFoto.set('');
+    if (limparAviso) this.aviso.set('');
+  }
+
+  protected alternarAtivo(residuo: Residuo): void {
+    const erro = this.residuoService.alterarAtivo(residuo.idResiduo, !residuo.ativo);
+    this.aviso.set(erro ?? (residuo.ativo ? 'Resíduo desativado.' : 'Resíduo reativado.'));
+  }
+
+  protected imagemDoResiduo(idResiduo: number) { return this.residuoService.imagensDoResiduo(idResiduo)[0]; }
+  protected preview(idImagem: number): string | null { return this.data.imagePreview(idImagem); }
+  protected nomeLocal(idLocal: number): string { return this.armazenamentoService.nomeDe(idLocal); }
+
+  private async criarRegistroImagem(file: File, idResiduo: number | null): Promise<DemoImage> {
+    const idImagem = this.data.nextId('images');
+    const dataUrl = this.fotoPreview() ?? '';
+    const size = dataUrl ? Math.floor((dataUrl.split(',')[1]?.length ?? 0) * 3 / 4) : file.size;
+    return { idImagem, idResiduo, idLote: null, caminhoRelativo: `/demo/images/${idImagem}`,
+      nomeOriginal: file.name, tipoConteudo: file.type, tamanhoBytes: size, ordem: idResiduo === null ? 0 : this.residuoService.imagensDoResiduo(idResiduo).length,
+      dataUpload: new Date().toISOString() };
   }
 }

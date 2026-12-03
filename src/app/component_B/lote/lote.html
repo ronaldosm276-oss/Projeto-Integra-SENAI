@@ -1,111 +1,26 @@
-<!-- ===== BLOCO 1: Formar lote ===== -->
-<section class="painel">
-  <h2>Formar lote</h2>
-
-  @if (armazenamentos().length === 0) {
-    <p class="vazio">
-      Cadastre um local de armazenamento antes de formar lotes.
-      <a class="link link--neutro" routerLink="../armazenamentos">Ir para Armazenamentos</a>
-    </p>
-  } @else if (disponiveis().length === 0) {
-    <p class="vazio">Não há resíduos disponíveis. Cadastre resíduos na aba Resíduos.</p>
-  } @else {
-    <!-- passo 1: marcar os resíduos -->
-    <p class="contagem">Marque os resíduos que entram no lote:</p>
-    <div class="selecao">
-      @for (r of disponiveis(); track r.id) {
-        <label class="item">
-          <input
-            type="checkbox"
-            [checked]="selecionados().includes(r.id)"
-            (change)="alternar(r.id)"
-          />
-          <span>{{ r.nome }}</span>
-          <small>{{ r.tipo }} · {{ quantidadeTexto(r) }}</small>
-        </label>
-      }
-    </div>
-
-    <!-- passo 2: escolher o local e formar -->
-    <div class="acao-lote">
-      <label class="campo-local">
-        Local de armazenamento
-        <select [formControl]="localDoLote">
-          <option [ngValue]="null" disabled>Selecione…</option>
-          @for (a of armazenamentos(); track a.id) {
-            <option [ngValue]="a.id">{{ a.nome }} (livre: {{ livre(a) }} kg)</option>
-          }
-        </select>
+<section class="panel">
+  <header class="section-heading"><div><h1>{{ editandoId() === null ? 'Cadastrar lote de resíduo' : 'Editar lote' }}</h1><p>Um registro em <code>lotes_residuos</code> pertence a um resíduo e guarda quantidade inicial, data e situação de reaproveitamento.</p></div></header>
+  @if (residuos().length === 0) { <p class="empty">Cadastre um resíduo ativo antes de criar o lote.</p> } @else {
+    <form class="lot-form" [formGroup]="form" (ngSubmit)="salvar()">
+      <label>Resíduo <select formControlName="idResiduo"><option [ngValue]="null">Selecione</option>@for (item of residuos(); track item.idResiduo) { <option [ngValue]="item.idResiduo">{{ item.nome }}</option> }</select></label>
+      <label>Quantidade inicial <input type="number" min="0.01" step="0.01" formControlName="quantidadeInicial" />
+        @if (form.controls.quantidadeInicial.touched && form.controls.quantidadeInicial.invalid) { <small>Informe uma quantidade positiva (DECIMAL(10,2)).</small> }
       </label>
-      <span>{{ selecionados().length }} selecionado(s) · {{ totalSelecionado() }}</span>
-      <button
-        type="button"
-        class="btn"
-        [disabled]="selecionados().length === 0 || localDoLote.invalid"
-        (click)="formarLote()"
-      >
-        Formar lote
-      </button>
-    </div>
+      <label>Data de geração <input type="date" formControlName="dataGeracao" /></label>
+      <label>Status de reaproveitamento <select formControlName="statusReaproveitamento">@for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }</select></label>
+      @if (aviso()) { <p role="status" class="wide">{{ aviso() }}</p> }
+      <div class="actions wide"><button class="primary" type="submit">{{ editandoId() === null ? 'Cadastrar lote' : 'Salvar alterações' }}</button>@if (editandoId() !== null) { <button class="secondary" type="button" (click)="cancelar()">Cancelar</button> }</div>
+    </form>
   }
 </section>
 
-<!-- ===== BLOCO 2: Lotes formados ===== -->
-<section class="painel">
-  <h2>Lotes formados</h2>
-
-  @if (lotes().length === 0) {
-    <p class="vazio">Nenhum lote formado ainda.</p>
-  } @else {
-    <div class="lotes">
-      @for (l of lotes(); track l.id) {
-        <article class="lote">
-          <header>
-            <h3>{{ l.codigo }}</h3>
-            <small>{{ l.dataCriacao | date: 'dd/MM/yyyy HH:mm' }}</small>
-          </header>
-
-          @if (loteEditandoId() === l.id) {
-            <!-- modo edição: local e status -->
-            <form class="form-lote" [formGroup]="formLote" (ngSubmit)="salvarLote(l.id)">
-              <label>
-                Local
-                <select formControlName="armazenamentoId">
-                  @for (a of armazenamentos(); track a.id) {
-                    <option [ngValue]="a.id">{{ a.nome }}</option>
-                  }
-                </select>
-              </label>
-              <label>
-                Status
-                <select formControlName="status">
-                  @for (s of statusLote; track s) {
-                    <option [value]="s">{{ s }}</option>
-                  }
-                </select>
-              </label>
-              <div class="botoes">
-                <button type="submit" class="btn">Salvar</button>
-                <button type="button" class="btn btn--neutro" (click)="cancelarEdicaoLote()">
-                  Cancelar
-                </button>
-              </div>
-            </form>
-          } @else {
-            <!-- modo leitura -->
-            <p class="lote__peso">{{ totaisDoLote(l) }}</p>
-            <p class="lote__linha">
-              <span class="tag tag--status">{{ l.status }}</span>
-              {{ nomeArmazenamento(l.armazenamentoId) }}
-            </p>
-            <p class="lote__itens">{{ itensDoLote(l.id) }}</p>
-            <div class="botoes">
-              <button type="button" class="link link--neutro" (click)="editarLote(l)">Editar</button>
-              @if (l.status === 'Armazenado') {
-                <button type="button" class="link" (click)="desfazerLote(l)">Desfazer lote</button>
-              }
-            </div>
-          }
+<section class="panel">
+  <header class="section-heading"><div><h2>Lotes</h2><p>{{ lotes().length }} registros da empresa</p></div></header>
+  @if (lotes().length === 0) { <p class="empty">Nenhum lote cadastrado.</p> } @else {
+    <div class="lot-list">
+      @for (lote of lotes(); track lote.idLote) {
+        <article class="lot-card"><div><span class="lot-id">Lote #{{ lote.idLote }}</span><h3>{{ nomeDoLote(lote) }}</h3><p>{{ lote.quantidadeInicial | number:'1.0-2':'pt-BR' }} {{ unidadeDoLote(lote) }} · gerado {{ lote.dataGeracao | date:'dd/MM/yyyy' }}</p><span class="state">{{ lote.statusReaproveitamento }}</span></div>
+          <div class="actions"><button class="secondary" type="button" (click)="editar(lote)">Editar</button><button class="secondary" type="button" (click)="remover(lote)">Remover</button></div>
         </article>
       }
     </div>

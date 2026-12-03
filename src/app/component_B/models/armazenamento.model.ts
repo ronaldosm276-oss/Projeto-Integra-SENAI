@@ -1,8 +1,9 @@
 export interface Armazenamento {
-  id: number;
+  idLocal: number;
+  idEmpresa: number;
   nome: string;
-  localizacao: string;
-  capacidadeKg: number;
+  descricao: string;
+  ativo: boolean;
 }
 
-export type NovoArmazenamento = Omit<Armazenamento, 'id'>;
+export type NovoArmazenamento = Pick<Armazenamento, 'nome' | 'descricao'>;

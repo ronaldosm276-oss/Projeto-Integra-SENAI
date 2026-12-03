@@ -1,14 +1,13 @@
-export const STATUS_LOTE = ['Armazenado', 'Em transporte', 'Destinado'] as const;
+export const STATUS_REAPROVEITAMENTO = ['PENDENTE', 'ELEGIVEL', 'NAO_ELEGIVEL'] as const;
+export type StatusReaproveitamento = (typeof STATUS_REAPROVEITAMENTO)[number];
 
-export type StatusLote = (typeof STATUS_LOTE)[number];
-
+/** Um lote do schema pertence a um único resíduo. */
 export interface Lote {
-  id: number;
-  codigo: string; // ex.: LOTE-001
-  armazenamentoId: number;
-  status: StatusLote;
-  pesoTotalKg: number; // soma dos resíduos medidos em massa (kg, t)
-  volumeTotalL: number; // soma dos resíduos medidos em volume (L, m³)
-  unidadesTotal: number; // soma dos resíduos contados em unidades
-  dataCriacao: string; // ISO
+  idLote: number;
+  idResiduo: number;
+  quantidadeInicial: number;
+  dataGeracao: string;
+  statusReaproveitamento: StatusReaproveitamento;
 }
+
+export type NovoLote = Omit<Lote, 'idLote'>;

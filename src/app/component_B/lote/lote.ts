@@ -1,144 +1,56 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-
-import type { Armazenamento } from '../models/armazenamento.model';
-import { STATUS_LOTE, type Lote as LoteModel, type StatusLote } from '../models/lote.model';
-import type { Residuo } from '../models/residuo.model';
-import { descreverTotais, formatarQuantidade, somarTotais } from '../models/unidade.model';
-import { ArmazenamentoService } from '../services/armazenamento.service';
-import { AvisoService } from '../services/aviso.service';
+import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NovoLote, STATUS_REAPROVEITAMENTO, StatusReaproveitamento, type Lote as LoteModel } from '../models/lote.model';
 import { LoteService } from '../services/lote.service';
 import { ResiduoService } from '../services/residuo.service';
 
-/**
- * ABA LOTES
- * Formar lotes com os resíduos disponíveis, escolher o local, e controlar
- * os lotes já formados (editar local/status ou desfazer).
- */
-@Component({
-  imports: [ReactiveFormsModule, DatePipe, RouterLink],
-  selector: 'app-lote',
-  styleUrl: './lote.css',
-  templateUrl: './lote.html',
-})
+@Component({ selector: 'app-lote', imports: [ReactiveFormsModule, DatePipe, DecimalPipe], templateUrl: './lote.html', styleUrl: './lote.css' })
 export class Lote {
-  // ===== BLOCO 1: dependências =====
+  private readonly fb = inject(FormBuilder);
+  private readonly service = inject(LoteService);
   private readonly residuoService = inject(ResiduoService);
-  private readonly armazenamentoService = inject(ArmazenamentoService);
-  private readonly loteService = inject(LoteService);
-  private readonly avisoService = inject(AvisoService);
-
-  // ===== BLOCO 2: dados para o template =====
-  protected readonly statusLote = STATUS_LOTE;
-  protected readonly residuos = this.residuoService.residuos;
-  protected readonly disponiveis = this.residuoService.disponiveis;
-  protected readonly armazenamentos = this.armazenamentoService.armazenamentos;
-  protected readonly lotes = this.loteService.lotes;
-
-  // ===== BLOCO 3: estado da tela =====
-  protected readonly selecionados = signal<number[]>([]);
-  protected readonly loteEditandoId = signal<number | null>(null);
-
-  // ===== BLOCO 4: formulários =====
-  /** local escolhido ao formar um lote novo */
-  protected readonly localDoLote = new FormControl<number | null>(null, Validators.required);
-
-  /** edição de um lote existente (local e status) */
-  protected readonly formLote = new FormGroup({
-    armazenamentoId: new FormControl<number | null>(null, Validators.required),
-    status: new FormControl<StatusLote>('Armazenado', { nonNullable: true }),
+  private readonly editing = signal<number | null>(null);
+  protected readonly editandoId = this.editing;
+  protected readonly lotes = this.service.lotes;
+  protected readonly estados = STATUS_REAPROVEITAMENTO;
+  protected readonly residuos = computed(() => this.residuoService.residuos().filter((item) => item.ativo));
+  protected readonly aviso = signal('');
+  protected readonly form = this.fb.group({
+    idResiduo: new FormControl<number | null>(null, Validators.required),
+    quantidadeInicial: this.fb.nonNullable.control(0, [Validators.required, Validators.min(0.01), Validators.max(99999999.99)]),
+    dataGeracao: this.fb.nonNullable.control(new Date().toISOString().slice(0, 10), Validators.required),
+    statusReaproveitamento: this.fb.nonNullable.control<StatusReaproveitamento>('PENDENTE', Validators.required),
   });
 
-  // ===== BLOCO 5: valores calculados =====
-  protected readonly totalSelecionado = computed(() => {
-    const ids = this.selecionados();
-    return descreverTotais(somarTotais(this.disponiveis().filter((r) => ids.includes(r.id))));
-  });
-
-  // ===== BLOCO 6: formar lote =====
-  protected alternar(id: number): void {
-    this.selecionados.update((ids) =>
-      ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id],
-    );
-    this.sugerirLocal();
+  protected salvar(): void {
+    this.form.markAllAsTouched();
+    if (this.form.invalid) return;
+    const { idResiduo, ...other } = this.form.getRawValue();
+    if (idResiduo === null) return;
+    const dados: NovoLote = { idResiduo, ...other };
+    const erro = this.editandoId() === null ? this.service.criar(dados) : this.service.atualizar(this.editandoId()!, dados);
+    this.aviso.set(erro ?? 'Lote salvo neste navegador.');
+    if (!erro) this.cancelar(false);
   }
 
-  /** Se todos os resíduos marcados escolheram o mesmo local, sugere esse local para o lote. */
-  private sugerirLocal(): void {
-    if (this.localDoLote.value !== null) return;
-    const ids = this.selecionados();
-    const locais = new Set(
-      this.disponiveis()
-        .filter((r) => ids.includes(r.id))
-        .map((r) => r.armazenamentoId),
-    );
-    const [unico] = locais;
-    if (locais.size === 1 && unico !== null && unico !== undefined) {
-      this.localDoLote.setValue(unico);
-    }
+  protected editar(lote: LoteModel): void {
+    this.editing.set(lote.idLote);
+    this.form.setValue({ idResiduo: lote.idResiduo, quantidadeInicial: lote.quantidadeInicial, dataGeracao: lote.dataGeracao, statusReaproveitamento: lote.statusReaproveitamento });
   }
 
-  protected formarLote(): void {
-    const erro = this.loteService.criar(this.selecionados(), this.localDoLote.value);
-    this.avisoService.mostrar(erro, 'Lote formado com sucesso.');
-    if (!erro) {
-      this.selecionados.set([]);
-      this.localDoLote.reset();
-    }
+  protected remover(lote: LoteModel): void {
+    if (!window.confirm(`Remover o lote ${lote.idLote}?`)) return;
+    this.aviso.set(this.service.remover(lote.idLote) ?? 'Lote removido.');
   }
 
-  // ===== BLOCO 7: controlar lotes existentes =====
-  protected editarLote(l: LoteModel): void {
-    this.loteEditandoId.set(l.id);
-    this.formLote.setValue({ armazenamentoId: l.armazenamentoId, status: l.status });
-    this.avisoService.limpar();
-  }
+  protected residuoDoLote(lote: LoteModel) { return this.service.residuoDoLote(lote); }
+  protected unidadeDoLote(lote: LoteModel): string { return this.residuoDoLote(lote)?.unidadeMedida ?? ''; }
+  protected nomeDoLote(lote: LoteModel): string { return this.residuoDoLote(lote)?.nome ?? 'Resíduo indisponível'; }
 
-  protected cancelarEdicaoLote(): void {
-    this.loteEditandoId.set(null);
-  }
-
-  protected salvarLote(id: number): void {
-    const { armazenamentoId, status } = this.formLote.getRawValue();
-    if (armazenamentoId === null) return;
-    const erro = this.loteService.atualizar(id, { armazenamentoId, status });
-    this.avisoService.mostrar(erro, 'Lote atualizado.');
-    if (!erro) this.cancelarEdicaoLote();
-  }
-
-  protected desfazerLote(l: LoteModel): void {
-    if (!confirm(`Desfazer o ${l.codigo}? Os resíduos voltam a ficar disponíveis.`)) return;
-    const erro = this.loteService.excluir(l.id);
-    this.avisoService.mostrar(erro, 'Lote desfeito.');
-  }
-
-  // ===== BLOCO 8: textos exibidos =====
-  protected quantidadeTexto(r: Residuo): string {
-    return formatarQuantidade(r.quantidade, r.unidade);
-  }
-
-  protected livre(a: Armazenamento): number {
-    return this.loteService.livreKg(a);
-  }
-
-  protected nomeArmazenamento(id: number): string {
-    return this.armazenamentoService.nomeDe(id);
-  }
-
-  protected totaisDoLote(l: LoteModel): string {
-    return descreverTotais({
-      massaKg: l.pesoTotalKg,
-      volumeL: l.volumeTotalL,
-      unidades: l.unidadesTotal,
-    });
-  }
-
-  protected itensDoLote(id: number): string {
-    return this.residuos()
-      .filter((r) => r.loteId === id)
-      .map((r) => r.nome)
-      .join(', ');
+  protected cancelar(limparAviso = true): void {
+    this.editing.set(null);
+    this.form.reset({ idResiduo: null, quantidadeInicial: 0, dataGeracao: new Date().toISOString().slice(0, 10), statusReaproveitamento: 'PENDENTE' });
+    if (limparAviso) this.aviso.set('');
   }
 }
