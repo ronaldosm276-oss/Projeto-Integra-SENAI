@@ -1,14 +1,22 @@
 ﻿import { Routes } from '@angular/router';
-import { routesA } from './component_A/a.routes';
-import { routesB } from './component_B/b.routes';
-import { routesC } from './component_C/c.routes';
-import { routesD } from './component_D/d.routes';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'marketplace' },
-  ...routesA,
-  ...routesB,
-  ...routesC,
-  ...routesD,
+  {
+    path: '',
+    loadChildren: () => import('./component_A/a.routes').then((module) => module.routesA),
+  },
+  {
+    path: '',
+    loadChildren: () => import('./component_B/b.routes').then((module) => module.routesB),
+  },
+  {
+    path: '',
+    loadChildren: () => import('./component_C/c.routes').then((module) => module.routesC),
+  },
+  {
+    path: '',
+    loadChildren: () => import('./component_D/d.routes').then((module) => module.routesD),
+  },
   { path: '**', redirectTo: 'marketplace' },
 ];

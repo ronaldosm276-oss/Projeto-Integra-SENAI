@@ -1,0 +1,345 @@
+
+:host {
+    display: block;
+
+    --verde: #246346;
+    --verde-claro: #e5f0e9;
+    --texto: #1f2937;
+    --secundario: #64748b;
+    --borda: #e2e8e5;
+}
+
+
+.negociacoes-container {
+    padding: 28px;
+    color: var(--texto);
+    font-family: Arial, sans-serif;
+}
+
+
+.titulo h1 {
+    font-size: 28px;
+    margin: 0 0 8px;
+    color: var(--verde);
+}
+
+.titulo p {
+    color: var(--secundario);
+    margin: 0 0 28px;
+}
+
+
+.indicadores {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.card span {
+    color: var(--secundario);
+    font-size: 14px;
+}
+
+.card h2 {
+    margin: 12px 0 0;
+    color: var(--verde);
+    font-size: 30px;
+}
+
+
+.abas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    border-bottom: 1px solid var(--borda);
+    margin-bottom: 20px;
+}
+
+.abas button {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 12px 8px;
+    color: var(--secundario);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.abas button.ativa {
+    color: var(--verde);
+    border-bottom-color: var(--verde);
+    font-weight: bold;
+}
+
+
+.pesquisa {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px 16px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    margin-bottom: 24px;
+    box-sizing: border-box;
+    outline-color: var(--verde);
+    font-size: 14px;
+}
+
+
+.lista-negociacoes {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+
+.negociacao-card {
+    background: white;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 24px;
+    transition: box-shadow 0.2s;
+}
+
+.negociacao-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+
+.negociacao-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.identificacao h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    color: var(--texto);
+}
+
+.identificacao p {
+    margin: 0;
+    color: var(--secundario);
+    font-size: 14px;
+}
+
+
+.negociacao-info {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    padding: 20px 0;
+    border-top: 1px solid var(--borda);
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-wrap: anywhere;
+}
+
+.info-item span {
+    font-size: 13px;
+    color: var(--secundario);
+}
+
+.info-item strong {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+
+.status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.pendente {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.aceita {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.concluida {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.recusada,
+.cancelada {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+
+.negociacao-footer {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.negociacao-footer:has(button) {
+    border-top: 1px solid var(--borda);
+    padding-top: 16px;
+}
+
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.aceitar,
+.recusar {
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: opacity 0.2s;
+}
+
+.aceitar {
+    background: var(--verde);
+    border: 1px solid var(--verde);
+    color: white;
+}
+
+.recusar {
+    background: transparent;
+    border: 1px solid #dc2626;
+    color: #dc2626;
+}
+
+button:hover:not(:disabled) {
+    opacity: 0.8;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+.vazio {
+    background: white;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 50px 20px;
+    text-align: center;
+    color: var(--secundario);
+}
+
+
+.mensagem-erro {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 14px;
+    color: #991b1b;
+    margin-bottom: 16px;
+}
+
+
+@media (max-width: 900px) {
+    .negociacao-info {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+
+    .negociacoes-container {
+        padding: 16px;
+    }
+
+    .indicadores {
+        grid-template-columns: 1fr;
+    }
+
+    .negociacao-card {
+        padding: 16px;
+    }
+
+    .negociacao-info {
+        grid-template-columns: 1fr;
+    }
+
+    .negociacao-header {
+        flex-wrap: wrap;
+    }
+
+    .acoes {
+        width: 100%;
+    }
+
+    .acoes button {
+        flex: 1;
+    }
+
+    .botao-detalhes {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 18px;
+        border: 1px solid var(--borda);
+        border-radius: 8px;
+        color: var(--verde);
+        background: white;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: background 0.2s;
+    }
+
+    .botao-detalhes:hover {
+        background: var(--verde-claro);
+    }
+
+    /* Botão de acesso às mensagens */
+
+.botao-mensagens {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 10px 18px;
+
+    background: var(--verde-claro);
+    color: var(--verde);
+
+    border: 1px solid var(--verde);
+    border-radius: 8px;
+
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+
+    transition: background 0.2s;
+}
+
+.botao-mensagens:hover {
+    background: var(--verde);
+    color: white;
+}
+}
