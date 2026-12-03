@@ -1,3 +1,5 @@
+import { Imagem } from './imagem.model';
+
 export const CLASSIFICACOES_RESIDUO = ['PERIGOSO', 'NAO_PERIGOSO', 'NAO_CLASSIFICADO'] as const;
 export type ClassificacaoResiduo = (typeof CLASSIFICACOES_RESIDUO)[number];
 
@@ -15,6 +17,7 @@ export interface Residuo {
   unidadeMedida: UnidadeResiduo;
   dataCadastro: string;
   ativo: boolean;
+  imagens?: Imagem[];
 }
 
 export type NovoResiduo = Pick<

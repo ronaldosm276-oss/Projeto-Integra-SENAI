@@ -1,58 +1,40 @@
-import { Service, computed, inject } from '@angular/core';
-import type { DemoImage, DemoWaste } from '../../shared/demo-data.service';
-import { DemoDataService } from '../../shared/demo-data.service';
-import { DebugSessionService } from '../../shared/debug-session.service';
-import type { NovoResiduo, Residuo } from '../models/residuo.model';
-import { ArmazenamentoService } from './armazenamento.service';
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { Residuo, NovoResiduo } from '../models/residuo.model';
 
-@Service()
+@Injectable({ providedIn: 'root' })
 export class ResiduoService {
-  private readonly data = inject(DemoDataService);
-  private readonly session = inject(DebugSessionService);
-  private readonly armazenamentos = inject(ArmazenamentoService);
 
-  readonly residuos = computed(() => {
-    const companyId = this.session.session()?.companyId;
-    return companyId === null || companyId === undefined ? [] : this.data.wastesForCompany(companyId);
-  });
+  //######################### COMENTÁRIO DE GUILHERME: #########################
+  // Utiliza a URL base definida no environment e adiciona
+  // a rota /residuos, responsável pelo gerenciamento dos resíduos.
+  // Exemplo: /api/residuos
+  private url = `${environment.apiUrl}/residuos`;
 
-  imagensDoResiduo(idResiduo: number): DemoImage[] {
-    return this.data.collection('images').filter((image) => image.idResiduo === idResiduo);
+  constructor(private http: HttpClient) {}
+  listar(): Observable<Residuo[]> {
+    return this.http.get<Residuo[]>(this.url);
   }
-
-  adicionar(dados: NovoResiduo, imagem: DemoImage): string | null {
-    const userId = this.session.session()?.userId;
-    if (!userId || !this.data.collection('users').some((user) => user.idUsuario === userId)) return 'A sessão não corresponde a um usuário demonstrativo.';
-    const erro = this.validar(dados);
-    if (erro) return erro;
-    const idResiduo = this.data.nextId('wastes');
-    const novo: DemoWaste = { idResiduo, idUsuario: userId, ...dados, dataCadastro: new Date().toISOString(), ativo: true };
-    this.data.save('wastes', [...this.data.collection('wastes'), novo]);
-    this.data.save('images', [...this.data.collection('images'), { ...imagem, idResiduo, idLote: null }]);
-    return null;
+  adicionar(dados: NovoResiduo, foto: File): Observable<Residuo> {
+    return this.http.post<Residuo>(this.url, this.formulario(dados, foto));
   }
-
-  atualizar(idResiduo: number, dados: NovoResiduo, imagem?: DemoImage): string | null {
-    const atual = this.residuos().find((item) => item.idResiduo === idResiduo);
-    if (!atual) return 'Resíduo não encontrado na empresa da sessão.';
-    const erro = this.validar(dados);
-    if (erro) return erro;
-    this.data.save('wastes', this.data.collection('wastes').map((item) => item.idResiduo === idResiduo ? { ...item, ...dados } : item));
-    if (imagem) this.data.save('images', [...this.data.collection('images'), { ...imagem, idResiduo, idLote: null }]);
-    return null;
+  atualizar(id: number, dados: NovoResiduo, foto?: File): Observable<Residuo> {
+    return this.http.put<Residuo>(`${this.url}/${id}`, this.formulario(dados, foto));
   }
-
-  /** O schema conserva o registro e marca `ativo`; não há exclusão em cascata. */
-  alterarAtivo(idResiduo: number, ativo: boolean): string | null {
-    if (!this.residuos().some((item) => item.idResiduo === idResiduo)) return 'Resíduo não encontrado na empresa da sessão.';
-    this.data.save('wastes', this.data.collection('wastes').map((item) => item.idResiduo === idResiduo ? { ...item, ativo } : item));
-    return null;
+  alterarAtivo(id: number, ativo: boolean): Observable<void> {
+    return this.http.patch<void>(`${this.url}/${id}/status`, { ativo });
   }
-
-  private validar(dados: NovoResiduo): string | null {
-    if (dados.nome.trim().length < 1 || dados.nome.trim().length > 150) return 'O nome deve ter até 150 caracteres.';
-    if (dados.descricao.trim().length < 1 || dados.descricao.trim().length > 255) return 'A descrição deve ter até 255 caracteres.';
-    if (!this.armazenamentos.pertenceASessao(dados.idLocalArmazenamento)) return 'Selecione um local ativo da empresa desta sessão.';
-    return null;
+  // O arquivo é enviado à API; o servidor registra a imagem e devolve sua URL.
+  private formulario(dados: NovoResiduo, foto?: File): FormData {
+    const form = new FormData();
+    form.append('nome', dados.nome);
+    form.append('descricao', dados.descricao);
+    form.append('classificacao', dados.classificacao);
+    form.append('unidadeMedida', dados.unidadeMedida);
+    form.append('idLocalArmazenamento', String(dados.idLocalArmazenamento));
+    if (foto) form.append('foto', foto);
+    return form;
   }
 }

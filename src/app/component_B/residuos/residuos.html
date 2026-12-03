@@ -1,59 +1,135 @@
 <section class="page panel">
   <header class="section-heading">
-    <div><h1>{{ editandoId() ? 'Editar resíduo' : 'Cadastrar resíduo' }}</h1><p>Anexe uma fotografia do resíduo para cadastrá-lo.</p></div>
+    <div>
+      <h1>{{ editandoId() ? 'Editar resíduo' : 'Cadastrar resíduo' }}</h1>
+      <p>Anexe uma fotografia do resíduo para cadastrá-lo.</p>
+    </div>
   </header>
 
   <form class="form-grid waste-form" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
-    <label>Nome <input type="text" formControlName="nome" maxlength="150" autocomplete="off" />
-      @if (form.controls.nome.touched && form.controls.nome.invalid) { <small class="error">Informe o nome (até 150 caracteres).</small> }
+    <label
+      >Nome <input type="text" formControlName="nome" maxlength="150" autocomplete="off" />
+      @if (form.controls.nome.touched && form.controls.nome.invalid) {
+        <small class="error">Informe o nome (até 150 caracteres).</small>
+      }
     </label>
-    <label class="wide">Descrição <textarea formControlName="descricao" maxlength="255" rows="3"></textarea>
-      @if (form.controls.descricao.touched && form.controls.descricao.invalid) { <small class="error">Informe a descrição (até 255 caracteres).</small> }
+    <label class="wide"
+      >Descrição <textarea formControlName="descricao" maxlength="255" rows="3"></textarea>
+      @if (form.controls.descricao.touched && form.controls.descricao.invalid) {
+        <small class="error">Informe a descrição (até 255 caracteres).</small>
+      }
     </label>
-    <label>Classificação <select formControlName="classificacao">
-      @for (value of classificacoes; track value) { <option [value]="value">{{ nomesClassificacao[value] }}</option> }
-    </select></label>
-    <label>Unidade de medida <select formControlName="unidadeMedida">
-      @for (value of unidades; track value) { <option [value]="value">{{ value }}</option> }
-    </select></label>
-    <label class="wide">Local de armazenamento <select formControlName="idLocalArmazenamento">
-      <option [ngValue]="null">Selecione o local</option>
-      @for (local of locaisAtivos(); track local.idLocal) { <option [ngValue]="local.idLocal">{{ local.nome }}</option> }
-    </select></label>
+    <label
+      >Classificação
+      <select formControlName="classificacao">
+        @for (value of classificacoes; track value) {
+          <option [value]="value">{{ nomesClassificacao[value] }}</option>
+        }
+      </select></label
+    >
+    <label
+      >Unidade de medida
+      <select formControlName="unidadeMedida">
+        @for (value of unidades; track value) {
+          <option [value]="value">{{ value }}</option>
+        }
+      </select></label
+    >
+    <label class="wide"
+      >Local de armazenamento
+      <select formControlName="idLocalArmazenamento">
+        <option [ngValue]="null">Selecione o local</option>
+        @for (local of locaisAtivos(); track local.idLocal) {
+          <option [ngValue]="local.idLocal">{{ local.nome }}</option>
+        }
+      </select></label
+    >
 
-    <label class="wide">Fotografia do resíduo
-      <label class="photo-action" for="residuo-foto">Tirar foto</label><input id="residuo-foto" class="photo-input" type="file" accept="image/*" capture="environment" (change)="selecionarFoto($event)" [required]="!editandoId()" />
+    <label class="wide"
+      >Fotografia do resíduo <label class="photo-action" for="residuo-foto">Tirar foto</label
+      ><input
+        id="residuo-foto"
+        class="photo-input"
+        type="file"
+        accept="image/*"
+        capture="environment"
+        (change)="selecionarFoto($event)"
+        [required]="!editandoId()"
+      />
       <small>A fotografia selecionada aparece como prévia abaixo.</small>
     </label>
-    @if (fotoPreview()) { <img class="photo-preview" [src]="fotoPreview()" alt="Prévia da fotografia selecionada" /> }
-    @if (erroFoto()) { <p class="error wide" role="alert">{{ erroFoto() }}</p> }
-    @if (aviso()) { <p class="notice wide" role="status">{{ aviso() }}</p> }
+    @if (fotoPreview()) {
+      <img class="photo-preview" [src]="fotoPreview()" alt="Prévia da fotografia selecionada" />
+    }
+    @if (erroFoto()) {
+      <p class="error wide" role="alert">{{ erroFoto() }}</p>
+    }
+    @if (aviso()) {
+      <p class="notice wide" role="status">{{ aviso() }}</p>
+    }
 
     <div class="form-actions wide">
-      <button class="primary" type="submit" [disabled]="!editandoId() && !arquivoFoto()">{{ editandoId() ? 'Salvar alterações' : 'Cadastrar resíduo' }}</button>
-      @if (editandoId()) { <button type="button" class="secondary" (click)="cancelarEdicao()">Cancelar</button> }
+      <button class="primary" type="submit" [disabled]="!editandoId() && !arquivoFoto()">
+        {{ editandoId() ? 'Salvar alterações' : 'Cadastrar resíduo' }}
+      </button>
+      @if (editandoId()) {
+        <button type="button" class="secondary" (click)="cancelarEdicao()">Cancelar</button>
+      }
     </div>
   </form>
 </section>
 
 <section class="page panel">
-  <header class="section-heading"><div><h2>Resíduos da empresa</h2><p>Resíduos cadastrados para sua empresa.</p></div>
-    <select aria-label="Filtrar situação" [value]="filtroAtivo()" (change)="filtroAtivo.set($any($event.target).value)">
-      <option value="ativos">Ativos</option><option value="todos">Todos</option><option value="inativos">Inativos</option>
+  <header class="section-heading">
+    <div>
+      <h2>Resíduos da empresa</h2>
+      <p>Resíduos cadastrados para sua empresa.</p>
+    </div>
+    <select
+      aria-label="Filtrar situação"
+      [value]="filtroAtivo()"
+      (change)="filtroAtivo.set($any($event.target).value)"
+    >
+      <option value="ativos">Ativos</option>
+      <option value="todos">Todos</option>
+      <option value="inativos">Inativos</option>
     </select>
   </header>
-  @if (residuosVisiveis().length === 0) { <p class="empty">Nenhum resíduo encontrado.</p> } @else {
+  @if (residuosVisiveis().length === 0) {
+    <p class="empty">Nenhum resíduo encontrado.</p>
+  } @else {
     <div class="waste-list">
       @for (residuo of residuosVisiveis(); track residuo.idResiduo) {
         <article class="card waste-card">
           @if (imagemDoResiduo(residuo.idResiduo); as image) {
-            @if (preview(image.idImagem); as src) { <img class="waste-photo" [src]="src" [alt]="'Fotografia de ' + residuo.nome" /> }
+            @if (image.url; as src) {
+              <img class="waste-photo" [src]="src" [alt]="'Fotografia de ' + residuo.nome" />
+            }
           }
           <div class="waste-content">
-            <div class="waste-title"><h3>{{ residuo.nome }}</h3><span class="badge" [class.badge--inactive]="!residuo.ativo">{{ residuo.ativo ? 'Ativo' : 'Inativo' }}</span></div>
+            <div class="waste-title">
+              <h3>{{ residuo.nome }}</h3>
+              <span class="badge" [class.badge--inactive]="!residuo.ativo">{{
+                residuo.ativo ? 'Ativo' : 'Inativo'
+              }}</span>
+            </div>
             <p>{{ residuo.descricao }}</p>
-            <dl><dt>Classificação</dt><dd>{{ nomesClassificacao[residuo.classificacao] }}</dd><dt>Unidade</dt><dd>{{ residuo.unidadeMedida }}</dd><dt>Local</dt><dd>{{ nomeLocal(residuo.idLocalArmazenamento) }}</dd><dt>Cadastro</dt><dd>{{ residuo.dataCadastro | date:'dd/MM/yyyy' }}</dd></dl>
-            <div class="row-actions"><button type="button" class="secondary" (click)="editar(residuo)">Editar</button><button type="button" class="secondary" (click)="alternarAtivo(residuo)">{{ residuo.ativo ? 'Desativar' : 'Reativar' }}</button></div>
+            <dl>
+              <dt>Classificação</dt>
+              <dd>{{ nomesClassificacao[residuo.classificacao] }}</dd>
+              <dt>Unidade</dt>
+              <dd>{{ residuo.unidadeMedida }}</dd>
+              <dt>Local</dt>
+              <dd>{{ nomeLocal(residuo.idLocalArmazenamento) }}</dd>
+              <dt>Cadastro</dt>
+              <dd>{{ residuo.dataCadastro | date: 'dd/MM/yyyy' }}</dd>
+            </dl>
+            <div class="row-actions">
+              <button type="button" class="secondary" (click)="editar(residuo)">Editar</button
+              ><button type="button" class="secondary" (click)="alternarAtivo(residuo)">
+                {{ residuo.ativo ? 'Desativar' : 'Reativar' }}
+              </button>
+            </div>
           </div>
         </article>
       }
