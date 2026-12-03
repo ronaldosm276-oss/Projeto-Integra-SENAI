@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DemoDataService, type DemoUser } from '../../shared/demo-data.service';
+import { DebugSessionService } from '../../shared/debug-session.service';
 
 import { Usuario, UsuarioCadastro } from '../models/usuario.model';
 
@@ -24,31 +26,14 @@ export class Usuarios {
   mostrarSenha = false;
   mostrarConfirmarSenha = false;
 
-  // Dados fictícios para testar o frontend
-  usuarios: Usuario[] = [
-    {
-      idUsuario: 1,
-      idEmpresa: 1,
-      nome: 'João Silva',
-      cpf: '00000000000',
-      email: 'joao@exemplo.com',
-      telefone: '79999990000',
-      cargo: 'Gestor',
-      dataCadastro: '2026-12-02',
-      ativo: true,
-    },
-    {
-      idUsuario: 2,
-      idEmpresa: 1,
-      nome: 'Maria Santos',
-      cpf: '00000000001',
-      email: 'maria@exemplo.com',
-      telefone: '79999990001',
-      cargo: 'Funcionário',
-      dataCadastro: '2026-12-02',
-      ativo: true,
-    },
-  ];
+  usuarios: Usuario[] = [];
+
+  constructor(
+    private readonly demoData: DemoDataService,
+    private readonly session: DebugSessionService,
+  ) {
+    this.usuarios = this.listarUsuariosVisiveis();
+  }
 
   formulario: UsuarioCadastro = this.formularioVazio();
 
@@ -325,6 +310,8 @@ export class Usuarios {
       this.mensagemSucesso = 'Usuário cadastrado na simulação.';
     }
 
+    this.persistirUsuarios();
+
     this.cancelar();
   }
 
@@ -367,9 +354,31 @@ export class Usuarios {
     }
 
     usuario.ativo = !usuario.ativo;
+    this.persistirUsuarios();
 
     this.mensagemSucesso = usuario.ativo
       ? 'Usuário ativado na simulação.'
       : 'Usuário desativado na simulação.';
+  }
+
+  private listarUsuariosVisiveis(): Usuario[] {
+    const sessao = this.session.session();
+    const registros = this.demoData.collection('users').filter((u) =>
+      sessao?.cargo === 'ADMINISTRADOR' || u.idEmpresa === (sessao?.companyId ?? 1));
+    return registros.map((u) => ({ ...u, idEmpresa: u.idEmpresa ?? 0 } as Usuario));
+  }
+
+  private persistirUsuarios(): void {
+    const atuais = this.demoData.collection('users');
+    const sessao = this.session.session();
+    const ids = new Set(this.usuarios.map((u) => u.idUsuario));
+    const preservados = atuais.filter((u) => !ids.has(u.idUsuario));
+    const atualizados = this.usuarios.map((u) => ({
+      ...atuais.find((anterior) => anterior.idUsuario === u.idUsuario),
+      ...u,
+      idEmpresa: u.idEmpresa || sessao?.companyId || 1,
+      cargo: u.cargo.toUpperCase() as DemoUser['cargo'],
+    } as DemoUser));
+    this.demoData.save('users', [...preservados, ...atualizados]);
   }
 }

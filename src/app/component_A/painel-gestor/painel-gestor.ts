@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet } from '@angular/router';
+import { DemoDataService } from '../../shared/demo-data.service';
+import { DebugSessionService } from '../../shared/debug-session.service';
 
 interface ItemMenu {
   nome: string;
@@ -37,18 +39,20 @@ interface Atividade {
 })
 export class PainelGestor {
   private readonly router = inject(Router);
+  private readonly demoData = inject(DemoDataService);
+  private readonly session = inject(DebugSessionService);
 
   // ==========================================
   // INFORMAÇÕES DO GESTOR
   // Dados fictícios para demonstração
   // ==========================================
 
-  gestor = {
-    nome: 'Gestor',
-    email: 'gestor@exemplo.com',
-    cargo: 'Gestor',
-    empresa: 'Empresa demonstrativa',
-  };
+  get gestor() {
+    const sessao = this.session.session();
+    const usuario = this.demoData.collection('users').find((item) => item.idUsuario === sessao?.userId);
+    const empresa = this.demoData.collection('companies').find((item) => item.idEmpresa === sessao?.companyId);
+    return { nome: usuario?.nome ?? 'Visitante', email: usuario?.email ?? '', cargo: sessao?.cargo ?? 'Sem sessão', empresa: empresa?.nomeFantasia ?? 'Escopo administrativo global' };
+  }
 
   // ==========================================
   // CONTROLE DA INTERFACE
@@ -107,97 +111,60 @@ export class PainelGestor {
   // INDICADORES DO DASHBOARD
   // ==========================================
 
-  indicadores: Indicador[] = [
-    {
-      titulo: 'Usuários ativos',
-      valor: '2',
-      descricao: 'Usuários com acesso habilitado',
-      icone: 'usuarios',
-      cor: 'verde',
-    },
-    {
-      titulo: 'Resíduos cadastrados',
-      valor: '12',
-      descricao: 'Materiais registrados',
-      icone: 'residuos',
-      cor: 'azul',
-    },
-    {
-      titulo: 'Negociações em andamento',
-      valor: '4',
-      descricao: 'Operações em acompanhamento',
-      icone: 'negociacoes',
-      cor: 'laranja',
-    },
-    {
-      titulo: 'Material reaproveitado',
-      valor: '850 kg',
-      descricao: 'Total de material reaproveitado',
-      icone: 'folha',
-      cor: 'verde',
-    },
-  ];
+  get indicadores(): Indicador[] {
+    const companyId = this.escopoEmpresa;
+    const todos = this.session.session()?.cargo === 'ADMINISTRADOR';
+    const usuarios = this.demoData.collection('users').filter((item) => (todos || item.idEmpresa === companyId) && item.ativo);
+    const companies = todos ? this.demoData.collection('companies').map((item) => item.idEmpresa) : [companyId ?? -1];
+    const residuos = companies.flatMap((id) => this.demoData.wastesForCompany(id));
+    const anuncios = this.demoData.collection('listings').filter((item) => todos || companies.includes(this.demoData.companyForListing(item)?.idEmpresa ?? -1));
+    const destinos = this.demoData.collection('destinations').filter((item) => todos || item.id_empresa_remetente === companyId || item.id_empresa_destinataria === companyId);
+    return [
+      { titulo: 'Usuários ativos', valor: String(usuarios.length), descricao: 'Usuários com acesso habilitado', icone: 'usuarios', cor: 'verde' },
+      { titulo: 'Resíduos cadastrados', valor: String(residuos.length), descricao: 'Materiais registrados', icone: 'residuos', cor: 'azul' },
+      { titulo: 'Anúncios ativos', valor: String(anuncios.filter((item) => item.status === 'ATIVO').length), descricao: 'Anúncios registrados', icone: 'negociacoes', cor: 'laranja' },
+      { titulo: 'Destinações registradas', valor: String(destinos.length), descricao: 'Registros de destinação', icone: 'folha', cor: 'verde' },
+    ];
+  }
 
   // ==========================================
   // DADOS DO GRÁFICO
   // ==========================================
 
-  movimentacoes: Movimentacao[] = [
-    { mes: 'Jul', quantidade: 120 },
-    { mes: 'Ago', quantidade: 180 },
-    { mes: 'Set', quantidade: 150 },
-    { mes: 'Out', quantidade: 240 },
-    { mes: 'Nov', quantidade: 210 },
-    { mes: 'Dez', quantidade: 300 },
-  ];
+  get movimentacoes(): Movimentacao[] {
+    const companyId = this.escopoEmpresa;
+    const todos = this.session.session()?.cargo === 'ADMINISTRADOR';
+    const companies = todos ? this.demoData.collection('companies').map((item) => item.idEmpresa) : [companyId ?? -1];
+    const residuos = companies.flatMap((id) => this.demoData.wastesForCompany(id));
+    const labels = ['Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    return labels.map((mes, index) => ({ mes, quantidade: residuos.filter((item) => new Date(item.dataCadastro).getMonth() === ((6 + index) % 12)).length }));
+  }
 
   // ==========================================
   // ATIVIDADES RECENTES
   // ==========================================
 
-  atividades: Atividade[] = [
-    {
-      titulo: 'Novo usuário cadastrado',
-      descricao: 'Um colaborador foi adicionado à empresa.',
-      horario: 'Há 10 minutos',
-      tipo: 'usuario',
-    },
-    {
-      titulo: 'Novo resíduo registrado',
-      descricao: 'Um material foi adicionado ao sistema.',
-      horario: 'Há 35 minutos',
-      tipo: 'residuo',
-    },
-    {
-      titulo: 'Negociação iniciada',
-      descricao: 'Uma nova negociação foi registrada.',
-      horario: 'Há 2 horas',
-      tipo: 'negociacao',
-    },
-    {
-      titulo: 'Informações atualizadas',
-      descricao: 'Os dados da empresa foram atualizados.',
-      horario: 'Há 3 horas',
-      tipo: 'empresa',
-    },
-  ];
+  get atividades(): Atividade[] {
+    const companyId = this.escopoEmpresa;
+    const todos = this.session.session()?.cargo === 'ADMINISTRADOR';
+    const usuarios = this.demoData.collection('users').filter((item) => todos || item.idEmpresa === companyId);
+    const companies = todos ? this.demoData.collection('companies').map((item) => item.idEmpresa) : [companyId ?? -1];
+    const residuos = companies.flatMap((id) => this.demoData.wastesForCompany(id));
+    const anuncios = this.demoData.collection('listings').filter((item) => todos || companies.includes(this.demoData.companyForListing(item)?.idEmpresa ?? -1));
+    return [
+      ...usuarios.slice(-1).map((item) => ({ titulo: 'Usuário demonstrativo', descricao: `${item.nome} · ${item.cargo}`, horario: item.dataCadastro ?? '', tipo: 'usuario' })),
+      ...residuos.slice(-1).map((item) => ({ titulo: 'Resíduo registrado', descricao: item.nome, horario: item.dataCadastro, tipo: 'residuo' })),
+      ...anuncios.slice(-2).map((item) => ({ titulo: 'Anúncio registrado', descricao: item.titulo, horario: item.dataPublicacao, tipo: 'negociacao' })),
+    ];
+  }
 
   // ==========================================
   // NOTIFICAÇÕES
   // ==========================================
 
-  notificacoes = [
-    {
-      titulo: 'Bem-vindo à plataforma!',
-      descricao: 'Seu painel administrativo está disponível.',
-      lida: false,
-    },
-    {
-      titulo: 'Gerenciamento de usuários',
-      descricao: 'Você pode cadastrar novos colaboradores.',
-      lida: false,
-    },
-  ];
+  notificacoes: { titulo: string; descricao: string; lida: boolean }[] = [];
+
+  private get escopoEmpresa(): number | null { return this.session.session()?.companyId ?? null; }
 
   // ==========================================
   // PROPRIEDADES CALCULADAS

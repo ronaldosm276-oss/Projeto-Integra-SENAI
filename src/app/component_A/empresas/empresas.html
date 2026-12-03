@@ -1,9 +1,22 @@
 <div class="cadastro-container">
   <div class="cadastro-card">
     <div class="cabecalho">
-      <h1>Cadastro de empresa</h1>
-      <p>Solicite a participação da sua empresa na plataforma.</p>
+      <h1>Empresas</h1>
+      <p>Empresas do ambiente demonstrativo e cadastro de uma nova participante.</p>
     </div>
+
+    <section class="empresas-demo" aria-label="Empresas cadastradas" *ngIf="modoAdministracao">
+      <h2>Empresas cadastradas</h2>
+        <p>Lista local para o perfil de administração; não é consultada no banco.</p>
+      @for (empresa of empresasRegistradas; track empresa.idEmpresa) {
+        <article class="empresa-demo-row">
+          <strong>{{ empresa.nomeFantasia }}</strong>
+          <span>{{ empresa.cidade }} · {{ empresa.estado }}</span>
+          <span>{{ empresa.ativo ? 'Ativa' : 'Inativa' }}</span>
+          <button type="button" (click)="alternarAtivo(empresa)">{{ empresa.ativo ? 'Desativar' : 'Ativar' }}</button>
+        </article>
+      }
+    </section>
 
     <!-- INDICADORES DAS ETAPAS -->
     <div class="etapas">
@@ -257,6 +270,8 @@
       >
         Próxima etapa
       </button>
+      <button *ngIf="modoAdministracao" type="button" class="btn-cadastrar" (click)="cadastrarEmpresaAdmin()">Cadastrar empresa neste navegador</button>
+      <p *ngIf="modoAdministracao" class="descricao-etapa">A administração demonstra apenas os campos da tabela Empresa e fica salva neste navegador até a API existir.</p>
     </form>
 
     <!-- ===================================== -->
@@ -586,8 +601,7 @@
         <p>Após o envio, sua solicitação será analisada pelos administradores da plataforma.</p>
 
         <p>
-          O acesso do gestor será liberado somente após a aprovação da empresa e a confirmação do
-          e-mail.
+          O banco atual não possui estado de solicitação nem endpoint de aprovação. Esta tela não envia nem grava solicitações.
         </p>
       </div>
 
@@ -604,8 +618,7 @@
       <div class="botoes-etapa">
         <button type="button" class="btn-voltar" (click)="voltarEtapa()">Voltar</button>
 
-        <!-- Habilitar após implementar o envio -->
-        <button type="button" class="btn-cadastrar" disabled>Enviar solicitação</button>
+        <button type="button" class="btn-cadastrar" disabled>Envio indisponível até a API oferecer a aprovação de empresas</button>
       </div>
     </div>
   </div>

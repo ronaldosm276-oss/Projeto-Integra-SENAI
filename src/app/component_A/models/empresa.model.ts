@@ -1,7 +1,7 @@
 export interface Empresa {
     idEmpresa?: number;
     razaoSocial: string;
-    nomeFantasia: string;
+    nomeFantasia: string | null;
     cnpj: string;
     email: string;
     telefone: string;
@@ -11,4 +11,6 @@ export interface Empresa {
     bairro: string;
     cidade: string;
     estado: string;
+    dataCadastro: string;
+    ativo: boolean;
   }

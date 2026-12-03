@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { Gestor } from '../models/gestor.model';
 import { Empresa } from '../models/empresa.model';
 import { EmpresaService } from '../services/empresa.service';
@@ -16,6 +17,34 @@ import { EmpresaService } from '../services/empresa.service';
 export class Empresas {
   private readonly empresaService = inject(EmpresaService);
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  empresasRegistradas: Empresa[] = [];
+
+  get modoAdministracao(): boolean { return this.router.url.split('?')[0] === '/cadastro-empresa'; }
+
+  constructor() { this.carregarEmpresas(); }
+
+  private carregarEmpresas(): void {
+    this.empresaService.listarEmpresas().subscribe((empresas) => this.empresasRegistradas = empresas);
+  }
+
+  alternarAtivo(empresa: Empresa): void {
+    if (!this.modoAdministracao || !empresa.idEmpresa) return;
+    this.empresaService.atualizarEmpresa(empresa.idEmpresa, { ...empresa, ativo: !empresa.ativo }).subscribe(() => this.carregarEmpresas());
+  }
+
+  cadastrarEmpresaAdmin(): void {
+    if (!this.modoAdministracao || !this.validarCnpj()) return;
+    const required = [this.empresa.razaoSocial, this.empresa.nomeFantasia, this.empresa.email, this.empresa.telefone, this.empresa.cep, this.empresa.logradouro, this.empresa.numero, this.empresa.bairro, this.empresa.cidade, this.empresa.estado];
+    if (required.some((value) => !value?.trim())) { this.mensagemErro = 'Preencha todos os campos obrigatórios da empresa.'; return; }
+    const nova: Empresa = { ...this.empresa, cnpj: this.empresa.cnpj.replace(/\D/g, ''), cep: this.empresa.cep.replace(/\D/g, ''), dataCadastro: new Date().toISOString(), ativo: true };
+    this.empresaService.cadastrarEmpresa(nova).subscribe(() => {
+      this.carregarEmpresas();
+      this.mensagemSucesso = 'Empresa cadastrada neste navegador. Nenhuma solicitação de aprovação foi criada.';
+      this.empresa = this.formularioVazio();
+      this.mensagemErro = '';
+    });
+  }
 
   // Controle de mensagens e carregamento
   buscandoCep = false;
@@ -154,6 +183,8 @@ export class Empresas {
       bairro: '',
       cidade: '',
       estado: '',
+      dataCadastro: '',
+      ativo: true,
     };
   }
 
@@ -362,78 +393,7 @@ export class Empresas {
   // ==========================================
 
   cadastrarEmpresa(): void {
-    if (this.carregando || this.buscandoCep) {
-      return;
-    }
-
-    if (!this.validarCnpj()) {
-      this.etapaAtual = 1;
-      return;
-    }
-
-    if (!this.validarCpfGestor()) {
-      this.etapaAtual = 2;
-      return;
-    }
-
-    this.erroSenha = '';
-
-    if (!this.senhaValida) {
-      this.erroSenha = 'A senha não atende aos requisitos de segurança.';
-      this.etapaAtual = 2;
-      return;
-    }
-
-    if (!this.senhasIguais) {
-      this.erroSenha = 'As senhas não coincidem.';
-      this.etapaAtual = 2;
-      return;
-    }
-
-    this.carregando = true;
     this.mensagemSucesso = '';
-    this.mensagemErro = '';
-
-    const dados: Empresa = {
-      ...this.empresa,
-      cnpj: this.empresa.cnpj.replace(/\D/g, ''),
-      cep: this.empresa.cep.replace(/\D/g, ''),
-    };
-
-    this.empresaService.cadastrarEmpresa(dados).subscribe({
-      next: () => {
-        this.mensagemSucesso = 'Empresa cadastrada com sucesso!';
-
-        this.empresa = this.formularioVazio();
-
-        this.gestor = {
-          nome: '',
-          cpf: '',
-          cargo: '',
-          email: '',
-          telefone: '',
-          senha: '',
-        };
-
-        this.confirmarSenha = '';
-        this.mostrarSenha = false;
-        this.mostrarConfirmarSenha = false;
-
-        this.erroCep = '';
-        this.erroCnpj = '';
-        this.erroCpf = '';
-        this.erroSenha = '';
-
-        this.etapaAtual = 1;
-        this.carregando = false;
-      },
-
-      error: (erro) => {
-        console.error('Erro ao cadastrar empresa:', erro);
-
-        this.mensagemErro = 'Não foi possível cadastrar a empresa.';
-        this.carregando = false;
-      },
-    });
+    this.mensagemErro = 'O envio da solicitação aguarda os campos e endpoints de aprovação na API. Nenhum dado foi enviado ou salvo.';
   }
 }
