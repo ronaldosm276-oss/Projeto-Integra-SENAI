@@ -1,5 +1,5 @@
-﻿import { Routes } from '@angular/router';
-import { debugSessionGuard } from '../shared/session.guard';
+import { Routes } from '@angular/router';
+import { sessionGuard } from '../shared/session.guard';
 import { Assinaturas } from './assinaturas/assinaturas';
 import { Empresas } from './empresas/empresas';
 import { EmpresasAdmin } from './empresas-admin/empresas-admin';
@@ -12,7 +12,7 @@ export const routesA: Routes = [
   { path: 'gestor/painel/usuarios', pathMatch: 'full', redirectTo: 'gestor/usuarios' },
   {
     path: 'admin',
-    canActivate: [debugSessionGuard],
+    canActivate: [sessionGuard],
     data: { roles: ['ADMINISTRADOR'] },
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'painel' },
@@ -25,7 +25,7 @@ export const routesA: Routes = [
   },
   {
     path: 'gestor',
-    canActivate: [debugSessionGuard],
+    canActivate: [sessionGuard],
     data: { roles: ['GESTOR'] },
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'painel' },
