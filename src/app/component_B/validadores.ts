@@ -1,6 +1,5 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
-
 /** Exige um mínimo de caracteres ignorando espaços no começo e no fim. */
 export function textoMinimo(min: number): ValidatorFn {
   return (controle: AbstractControl): ValidationErrors | null => {
