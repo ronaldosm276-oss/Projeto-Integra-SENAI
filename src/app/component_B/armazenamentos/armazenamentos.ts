@@ -19,20 +19,20 @@ import { nomeUnico, textoMinimo } from '../validadores';
   templateUrl: './armazenamentos.html',
 })
 export class Armazenamentos {
-  // ===== dependências =====
+  // ===== BLOCO 1: dependências =====
   private readonly fb = inject(FormBuilder);
   private readonly armazenamentoService = inject(ArmazenamentoService);
   private readonly residuoService = inject(ResiduoService);
   private readonly loteService = inject(LoteService);
   private readonly avisoService = inject(AvisoService);
 
-  // ===== Dados para o template =====
+  // ===== BLOCO 2: dados para o template =====
   protected readonly armazenamentos = this.armazenamentoService.armazenamentos;
 
-  // =====  estado da tela =====
+  // ===== BLOCO 3: estado da tela =====
   protected readonly armazenamentoEditandoId = signal<number | null>(null);
 
-  // ===== formulário de cadastro/edição =====
+  // ===== BLOCO 4: formulário de cadastro/edição =====
   protected readonly formArmazenamento = this.fb.nonNullable.group({
     nome: this.fb.nonNullable.control('', [
       Validators.required,
@@ -54,7 +54,7 @@ export class Armazenamentos {
     ]),
   });
 
-  // ===== ações (cadastrar, editar, remover) =====
+  // ===== BLOCO 5: ações (cadastrar, editar, remover) =====
   protected salvarArmazenamento(): void {
     if (this.formArmazenamento.invalid) {
       this.formArmazenamento.markAllAsTouched();
@@ -113,7 +113,7 @@ export class Armazenamentos {
     this.avisoService.mostrar(null, 'Local removido.');
   }
 
-  // ===== ocupação (barra e textos da tabela) =====
+  // ===== BLOCO 6: ocupação (barra e textos da tabela) =====
   protected ocupacao(id: number): number {
     return this.loteService.ocupacaoKg(id);
   }

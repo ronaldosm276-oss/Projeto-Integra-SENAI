@@ -1,45 +1,50 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 
 import { descreverTotais, somarTotais } from '../models/unidade.model';
-import { Armazenamentos } from '../armazenamentos/armazenamentos';
-import { Lote } from '../lote/lote';
-import { Residuos } from '../residuos/residuos';
 import { ArmazenamentoService } from '../services/armazenamento.service';
 import { AvisoService } from '../services/aviso.service';
 import { LoteService } from '../services/lote.service';
 import { ResiduoService } from '../services/residuo.service';
 
-type Aba = 'residuos' | 'armazenamentos' | 'lotes';
-
 /**
  * PÁGINA PRINCIPAL (casca)
  * Só cuida do que é comum às três abas: título, cartões de resumo,
- * menu de abas e a mensagem de aviso. O conteúdo de cada aba fica em
- * seu próprio componente: Residuos, Armazenamentos e Lote.
+ * menu de abas e a mensagem de aviso. O conteúdo de cada aba é uma
+ * ROTA FILHA, mostrada no <router-outlet />:
+ *   /gestao-residuos/residuos        → Residuos
+ *   /gestao-residuos/armazenamentos  → Armazenamentos
+ *   /gestao-residuos/lotes           → Lote
  */
 @Component({
-  imports: [Residuos, Armazenamentos, Lote],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   selector: 'app-pagina-gestao',
   styleUrl: './pagina-gestao.css',
   templateUrl: './pagina-gestao.html',
 })
 export class PaginaGestao {
-  // ===== Dados (vêm dos services) =====
+  // ===== BLOCO 1: dados (vêm dos services) =====
   private readonly avisoService = inject(AvisoService);
   protected readonly residuos = inject(ResiduoService).residuos;
   protected readonly armazenamentos = inject(ArmazenamentoService).armazenamentos;
   protected readonly lotes = inject(LoteService).lotes;
 
-  // ===== estado da tela =====
-  protected readonly aba = signal<Aba>('residuos');
+  // ===== BLOCO 2: estado da tela =====
   protected readonly aviso = this.avisoService.aviso;
 
-  // ===== valores calculados =====
+  // ===== BLOCO 3: valores calculados =====
   protected readonly totalGeral = computed(() => descreverTotais(somarTotais(this.residuos())));
 
-  // ===== Ações =====
-  protected trocarAba(aba: Aba): void {
-    this.aba.set(aba);
-    this.avisoService.limpar();
+  // ===== BLOCO 4: reações =====
+  constructor() {
+    // some a mensagem de aviso sempre que a pessoa vai para outra aba
+    inject(Router)
+      .events.pipe(
+        filter((evento) => evento instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.avisoService.limpar());
   }
 }

@@ -4,8 +4,24 @@
 
 import { Routes } from '@angular/router';
 
+import { Armazenamentos } from './armazenamentos/armazenamentos';
+import { Lote } from './lote/lote';
 import { PaginaGestao } from './pagina-gestao/pagina-gestao';
+import { Residuos } from './residuos/residuos';
 
 export const routesB: Routes = [
-  { path: 'gestao', component: PaginaGestao },
+  {
+    // página pai: título, cartões de resumo, abas e aviso
+    path: 'gestao-residuos',
+    component: PaginaGestao,
+    children: [
+      // abrir /gestao-residuos leva para a primeira aba
+      { path: '', redirectTo: 'residuos', pathMatch: 'full' },
+
+      // uma rota para cada aba (aparecem dentro do <router-outlet /> da página pai)
+      { path: 'residuos', component: Residuos },
+      { path: 'armazenamentos', component: Armazenamentos },
+      { path: 'lotes', component: Lote },
+    ],
+  },
 ];

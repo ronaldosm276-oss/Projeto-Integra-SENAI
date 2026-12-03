@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { PaginaGestao } from './pagina-gestao';
 
 describe('PaginaGestao', () => {
@@ -8,6 +9,7 @@ describe('PaginaGestao', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [PaginaGestao],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PaginaGestao);

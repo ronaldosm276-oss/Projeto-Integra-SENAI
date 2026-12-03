@@ -5,14 +5,12 @@
   @if (armazenamentos().length === 0) {
     <p class="vazio">
       Cadastre um local de armazenamento antes de formar lotes.
-      <button type="button" class="link link--neutro" (click)="irParaAba.emit('armazenamentos')">
-        Ir para Armazenamentos
-      </button>
+      <a class="link link--neutro" routerLink="../armazenamentos">Ir para Armazenamentos</a>
     </p>
   } @else if (disponiveis().length === 0) {
     <p class="vazio">Não há resíduos disponíveis. Cadastre resíduos na aba Resíduos.</p>
   } @else {
-    <!-- Marcar os resíduos -->
+    <!-- passo 1: marcar os resíduos -->
     <p class="contagem">Marque os resíduos que entram no lote:</p>
     <div class="selecao">
       @for (r of disponiveis(); track r.id) {
@@ -28,7 +26,7 @@
       }
     </div>
 
-    <!-- Escolher o local e formar -->
+    <!-- passo 2: escolher o local e formar -->
     <div class="acao-lote">
       <label class="campo-local">
         Local de armazenamento
@@ -52,7 +50,7 @@
   }
 </section>
 
-<!-- ===== Lotes formados ===== -->
+<!-- ===== BLOCO 2: Lotes formados ===== -->
 <section class="painel">
   <h2>Lotes formados</h2>
 

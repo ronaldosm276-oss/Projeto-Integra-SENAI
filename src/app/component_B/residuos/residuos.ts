@@ -26,14 +26,14 @@ import { quantidadeCompativelComUnidade, textoMinimo } from '../validadores';
   templateUrl: './residuos.html',
 })
 export class Residuos {
-  // ===== Dependências =====
+  // ===== BLOCO 1: dependências =====
   private readonly fb = inject(FormBuilder);
   private readonly residuoService = inject(ResiduoService);
   private readonly armazenamentoService = inject(ArmazenamentoService);
   private readonly loteService = inject(LoteService);
   private readonly avisoService = inject(AvisoService);
 
-  // ===== Dados para o template =====
+  // ===== BLOCO 2: dados para o template =====
   protected readonly tipos = TIPOS_RESIDUO;
   protected readonly unidades = LISTA_UNIDADES;
   protected readonly infoUnidade = UNIDADES;
@@ -41,13 +41,13 @@ export class Residuos {
   protected readonly armazenamentos = this.armazenamentoService.armazenamentos;
   protected readonly lotes = this.loteService.lotes;
 
-  // ===== estado da tela =====
+  // ===== BLOCO 3: estado da tela =====
   protected readonly residuoEditandoId = signal<number | null>(null);
   protected readonly termo = signal('');
   protected readonly filtroTipo = signal('');
   protected readonly filtroSituacao = signal('todos');
 
-  // ===== formulário de cadastro/edição =====
+  // ===== BLOCO 4: formulário de cadastro/edição =====
   protected readonly formResiduo = this.fb.nonNullable.group(
     {
       nome: this.fb.nonNullable.control('', [
@@ -67,7 +67,7 @@ export class Residuos {
     { validators: [quantidadeCompativelComUnidade] },
   );
 
-  // ===== consulta (lista filtrada) =====
+  // ===== BLOCO 5: consulta (lista filtrada) =====
   protected readonly residuosFiltrados = computed(() => {
     const termo = this.termo().trim().toLowerCase();
     const tipo = this.filtroTipo();
@@ -87,7 +87,7 @@ export class Residuos {
     this.filtroSituacao.set('todos');
   }
 
-  // ===== Ações (cadastrar, editar, remover) =====
+  // ===== BLOCO 6: ações (cadastrar, editar, remover) =====
   protected salvarResiduo(): void {
     if (this.formResiduo.invalid) {
       this.formResiduo.markAllAsTouched();
@@ -134,7 +134,7 @@ export class Residuos {
     if (!erro && this.residuoEditandoId() === r.id) this.cancelarEdicao();
   }
 
-  // ===== textos exibidos na tabela =====
+  // ===== BLOCO 7: textos exibidos na tabela =====
   protected quantidadeTexto(r: Residuo): string {
     return formatarQuantidade(r.quantidade, r.unidade);
   }

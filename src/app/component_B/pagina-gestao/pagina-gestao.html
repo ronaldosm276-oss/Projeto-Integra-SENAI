@@ -1,11 +1,11 @@
 <main class="gestao">
-  <!-- ===== Cabeçalho ===== -->
+  <!-- ===== BLOCO 1: Cabeçalho ===== -->
   <header class="gestao__topo">
     <h1>Gestão de Resíduos</h1>
     <p>Cadastre resíduos, controle os locais de armazenamento e forme lotes.</p>
   </header>
 
-  <!-- ===== Cartões de resumo ===== -->
+  <!-- ===== BLOCO 2: Cartões de resumo ===== -->
   <section class="resumo" aria-label="Resumo">
     <article class="card">
       <strong>{{ residuos().length }}</strong>
@@ -25,38 +25,18 @@
     </article>
   </section>
 
-  <!-- =====  Menu de abas ===== -->
+  <!-- ===== BLOCO 3: Menu de abas (cada link é uma rota) ===== -->
   <nav class="abas" aria-label="Seções">
-    <button type="button" [class.ativa]="aba() === 'residuos'" (click)="trocarAba('residuos')">
-      Resíduos
-    </button>
-    <button
-      type="button"
-      [class.ativa]="aba() === 'armazenamentos'"
-      (click)="trocarAba('armazenamentos')"
-    >
-      Armazenamentos
-    </button>
-    <button type="button" [class.ativa]="aba() === 'lotes'" (click)="trocarAba('lotes')">
-      Lotes
-    </button>
+    <a routerLink="residuos" routerLinkActive="ativa">Resíduos</a>
+    <a routerLink="armazenamentos" routerLinkActive="ativa">Armazenamentos</a>
+    <a routerLink="lotes" routerLinkActive="ativa">Lotes</a>
   </nav>
 
-  <!-- =====  Mensagem de aviso (sucesso ou erro) ===== -->
+  <!-- ===== BLOCO 4: Mensagem de aviso (sucesso ou erro) ===== -->
   @if (aviso(); as a) {
     <div class="aviso" [class.aviso--erro]="a.tipo === 'erro'" role="alert">{{ a.texto }}</div>
   }
 
-  <!-- ===== Conteúdo da aba escolhida ===== -->
-  @switch (aba()) {
-    @case ('residuos') {
-      <app-residuos />
-    }
-    @case ('armazenamentos') {
-      <app-armazenamentos />
-    }
-    @case ('lotes') {
-      <app-lote (irParaAba)="trocarAba($event)" />
-    }
-  }
+  <!-- ===== BLOCO 5: Conteúdo da aba (a rota filha aparece aqui) ===== -->
+  <router-outlet />
 </main>

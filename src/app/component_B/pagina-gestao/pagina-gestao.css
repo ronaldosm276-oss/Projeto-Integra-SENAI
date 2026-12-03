@@ -41,27 +41,24 @@
   color: #1b5e20;
 }
 
-/* ---------- abas ---------- */
+/* ---------- abas (links das rotas) ---------- */
 .abas {
   display: flex;
   gap: 0.5rem;
   margin-bottom: 1rem;
   border-bottom: 2px solid #c8e6c9;
 }
-.abas button {
+.abas a {
   padding: 0.6rem 1.2rem;
-  border: 0;
   border-radius: 8px 8px 0 0;
-  background: none;
   color: #2e7d32;
-  font: inherit;
   font-weight: 600;
-  cursor: pointer;
+  text-decoration: none;
 }
-.abas button:hover {
+.abas a:hover {
   background: #f1f8f2;
 }
-.abas button.ativa {
+.abas a.ativa {
   background: #2e7d32;
   color: #fff;
 }

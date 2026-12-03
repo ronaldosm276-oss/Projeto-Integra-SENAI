@@ -1,10 +1,12 @@
 @import '../estilos-comuns.css';
 
+/* Estilos só da aba Armazenamentos */
 
 .form--armazenamento {
   grid-template-columns: 1.5fr 2fr 1fr auto;
 }
 
+/* barra de ocupação do local */
 .barra {
   height: 8px;
   margin-bottom: 0.25rem;
