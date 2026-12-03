@@ -1,3 +1,5 @@
+import { Residuo } from './residuo.model';
+
 export const STATUS_REAPROVEITAMENTO = ['PENDENTE', 'ELEGIVEL', 'NAO_ELEGIVEL'] as const;
 export type StatusReaproveitamento = (typeof STATUS_REAPROVEITAMENTO)[number];
 
@@ -11,3 +13,10 @@ export interface Lote {
 }
 
 export type NovoLote = Omit<Lote, 'idLote'>;
+
+// Resposta da API com o saldo calculado pelo servidor.
+export interface LoteDetalhado extends Lote {
+  residuo?: Residuo;
+  saldo: number;
+  quantidadeLivre: number;
+}
