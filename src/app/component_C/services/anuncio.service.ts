@@ -68,7 +68,9 @@ export class AnuncioService {
 
   /** ATIVO <-> PAUSADO; qualquer um -> ENCERRADO (final). */
   alterarStatus(idAnuncio: number, status: Anuncio['status']): string | null {
-    const companyId = this.session.session()?.companyId;
+    const sessao = this.session.session();
+    if (sessao?.cargo !== 'GESTOR') return 'Somente o gestor pode alterar anúncios.';
+    const companyId = sessao.companyId;
     const anuncio = this.data.collection('listings').find((item) => item.idAnuncio === idAnuncio);
     if (!anuncio || companyId === null || companyId === undefined || this.data.companyForListing(anuncio)?.idEmpresa !== companyId) {
       return 'Anúncio não encontrado na sua empresa.';

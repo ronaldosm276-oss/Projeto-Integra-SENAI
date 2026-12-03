@@ -19,6 +19,7 @@ export class ArmazenamentoService {
   nomeDe(idLocal: number): string { return this.armazenamentos().find((item) => item.idLocal === idLocal)?.nome ?? '—'; }
 
   adicionar(dados: NovoArmazenamento): string | null {
+    if (this.session.session()?.cargo !== 'GESTOR') return 'Somente o gestor pode cadastrar locais de armazenamento.';
     const empresaId = this.session.session()?.companyId;
     if (!empresaId) return 'A sessão não está associada a uma empresa.';
     const erro = this.validar(dados);
@@ -29,6 +30,7 @@ export class ArmazenamentoService {
   }
 
   atualizar(idLocal: number, dados: NovoArmazenamento): string | null {
+    if (this.session.session()?.cargo !== 'GESTOR') return 'Somente o gestor pode alterar locais de armazenamento.';
     if (!this.armazenamentos().some((item) => item.idLocal === idLocal)) return 'Local não encontrado na empresa da sessão.';
     const erro = this.validar(dados, idLocal);
     if (erro) return erro;
@@ -36,8 +38,11 @@ export class ArmazenamentoService {
     return null;
   }
 
-  alterarAtivo(idLocal: number, ativo: boolean): void {
+  alterarAtivo(idLocal: number, ativo: boolean): string | null {
+    if (this.session.session()?.cargo !== 'GESTOR') return 'Somente o gestor pode alterar locais de armazenamento.';
+    if (!this.armazenamentos().some((item) => item.idLocal === idLocal)) return 'Local não encontrado na empresa da sessão.';
     this.data.save('storage', this.data.collection('storage').map((item) => item.idLocal === idLocal ? { ...item, ativo } : item));
+    return null;
   }
 
   nomeExiste(nome: string, ignorarId: number | null = null): boolean {

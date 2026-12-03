@@ -45,6 +45,7 @@ export class Lote {
   }
 
   protected residuoDoLote(lote: LoteModel) { return this.service.residuoDoLote(lote); }
+  protected saldoDoLote(lote: LoteModel): number { return this.service.saldo(lote); }
   protected unidadeDoLote(lote: LoteModel): string { return this.residuoDoLote(lote)?.unidadeMedida ?? ''; }
   protected nomeDoLote(lote: LoteModel): string { return this.residuoDoLote(lote)?.nome ?? 'Resíduo indisponível'; }
 

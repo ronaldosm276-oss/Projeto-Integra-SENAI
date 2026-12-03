@@ -1,6 +1,6 @@
 
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -10,13 +10,15 @@ import { DebugSessionService } from '../../shared/debug-session.service';
 
 @Component({
     selector: 'app-negociacoes',
-    imports: [CommonModule, FormsModule, RouterLink],
+    imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink],
     templateUrl: './negociacoes.html',
     styleUrl: './negociacoes.css'
 })
 export class Negociacoes implements OnInit {
 
-    negociacoes: NegociacaoDetalhada[] = [];
+    private readonly negociacoesState = signal<NegociacaoDetalhada[]>([]);
+    get negociacoes(): NegociacaoDetalhada[] { return this.negociacoesState(); }
+    set negociacoes(value: NegociacaoDetalhada[]) { this.negociacoesState.set(value); }
 
     // Obter o ID da empresa pelo serviço de autenticação.
     empresaAtual: number | null = null;
@@ -45,10 +47,6 @@ export class Negociacoes implements OnInit {
     // Carrega as negociações retornadas pela API.
     carregarNegociacoes(): void {
 
-        if (!this.negociacaoService.modoDemonstrativoAtivo()) {
-            return;
-        }
-
         this.carregando = true;
         this.dadosCarregados = false;
         this.erro = '';
@@ -60,15 +58,11 @@ export class Negociacoes implements OnInit {
                 this.dadosCarregados = true;
             },
 
-            error: () => {
-                this.erro = 'Não foi possível carregar as negociações.';
+                error: (erro: Error) => {
+                    this.erro = erro.message || 'Não foi possível carregar as negociações.';
                 this.carregando = false;
             }
         });
-    }
-
-    get modoDemonstrativoAtivo(): boolean {
-        return this.negociacaoService.modoDemonstrativoAtivo();
     }
 
     // Altera a aba de visualização.
@@ -197,7 +191,7 @@ export class Negociacoes implements OnInit {
     // Envia a alteração de status ao backend.
     private atualizarStatus(id: number, status: 'PENDENTE' | 'ACEITA' | 'RECUSADA' | 'CONCLUIDA' | 'CANCELADA'): void {
 
-        if (!this.modoDemonstrativoAtivo || this.atualizando) {
+        if (this.atualizando) {
             return;
         }
 
@@ -214,8 +208,8 @@ export class Negociacoes implements OnInit {
                     this.carregarNegociacoes();
                 },
 
-                error: () => {
-                    this.erro = 'Não foi possível alterar a negociação.';
+                error: (erro: Error) => {
+                    this.erro = erro.message || 'Não foi possível alterar a negociação.';
                     this.atualizando = false;
                 }
             });

@@ -19,8 +19,8 @@
   @if (lotes().length === 0) { <p class="empty">Nenhum lote cadastrado.</p> } @else {
     <div class="card-list lot-list">
       @for (lote of lotes(); track lote.idLote) {
-        <article class="card lot-card"><div><span class="lot-id">Lote #{{ lote.idLote }}</span><h3>{{ nomeDoLote(lote) }}</h3><p>{{ lote.quantidadeInicial | number:'1.0-2':'pt-BR' }} {{ unidadeDoLote(lote) }} · gerado {{ lote.dataGeracao | date:'dd/MM/yyyy' }}</p><span class="state">{{ lote.statusReaproveitamento }}</span></div>
-          <div class="actions"><button class="secondary" type="button" (click)="editar(lote)">Editar</button><button class="secondary" type="button" (click)="remover(lote)">Remover</button></div>
+        <article class="card lot-card"><div><span class="lot-id">Lote #{{ lote.idLote }}</span><h3>{{ nomeDoLote(lote) }}</h3><p>Inicial: {{ lote.quantidadeInicial | number:'1.0-2':'pt-BR' }} {{ unidadeDoLote(lote) }} · Disponível: {{ saldoDoLote(lote) | number:'1.0-2':'pt-BR' }} {{ unidadeDoLote(lote) }}</p><p>Gerado {{ lote.dataGeracao | date:'dd/MM/yyyy' }}</p><span class="badge" [class.badge--pending]="lote.statusReaproveitamento === 'PENDENTE'">{{ lote.statusReaproveitamento }}</span></div>
+          <div class="actions"><button class="secondary" type="button" (click)="editar(lote)">Editar</button><button class="danger" type="button" (click)="remover(lote)">Remover</button></div>
         </article>
       }
     </div>

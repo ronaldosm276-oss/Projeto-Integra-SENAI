@@ -48,7 +48,7 @@
             <button
                 type="button"
                 class="atualizar"
-                [disabled]="!modoDemonstrativoAtivo || carregando || enviando"
+                [disabled]="carregando || enviando"
                 (click)="carregarMensagens()">
 
                 Atualizar
@@ -71,18 +71,6 @@
                     <h3>Conversa indisponível</h3>
 
                     <p>Não foi possível identificar a negociação.</p>
-
-                </div>
-
-            } @else if (!modoDemonstrativoAtivo) {
-
-                <div class="estado-vazio">
-
-                    <h3>Mensagens da negociação</h3>
-
-                    <p>
-                        Este conteúdo estará disponível em breve.
-                    </p>
 
                 </div>
 

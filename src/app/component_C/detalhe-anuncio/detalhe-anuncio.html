@@ -12,7 +12,30 @@
         <dt>Preço</dt><dd>{{ item.preco | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</dd>
         <dt>Lote</dt><dd>{{ lote()?.idLote ?? '—' }}</dd>
         <dt>Publicado</dt><dd>{{ item.dataPublicacao | date:'dd/MM/yyyy' }}</dd>
-      </dl><p>Solicitações estarão disponíveis em breve.</p>
+      </dl>
+      @if (podeSolicitar) {
+        <section class="request-panel">
+          <h2>Solicitar negociação</h2>
+          <p>Disponível: {{ disponivel | number:'1.0-2':'pt-BR' }} {{ residuo()?.unidadeMedida || '' }}</p>
+          <form [formGroup]="pedidoForm" (ngSubmit)="solicitarNegociacao()">
+            <label>Quantidade solicitada<input type="number" formControlName="quantidade" min="0.01" step="0.01" [max]="disponivel" required></label>
+            <label>Valor proposto (opcional)<input type="number" formControlName="valor" min="0" step="0.01"></label>
+            <label>Forma de pagamento (opcional)<select formControlName="forma"><option [ngValue]="null">A combinar</option>@for (forma of formasPagamento; track forma) { <option [ngValue]="forma">{{ forma }}</option> }</select></label>
+            @if (erroNegociacao()) { <p class="request-error" role="alert">{{ erroNegociacao() }}</p> }
+            <button class="request-button" type="submit" [disabled]="pedidoForm.invalid">Enviar solicitação</button>
+          </form>
+        </section>
+      } @else if (!sessaoAtual) {
+        <p><a routerLink="/login">Entre como gestor para solicitar uma negociação.</a></p>
+      } @else if (sessaoAtual.cargo !== 'GESTOR') {
+        <p>Solicitações de negociação são feitas por gestores.</p>
+      } @else if (empresa()?.idEmpresa === sessaoAtual.companyId) {
+        <p>Sua empresa não pode negociar com o próprio anúncio.</p>
+      } @else if (disponivel <= 0) {
+        <p>Não há quantidade disponível neste anúncio.</p>
+      } @else {
+        <p>Este anúncio não está disponível para novas negociações.</p>
+      }
     </article>
   } @else { <h1>Anúncio não encontrado</h1><p>Não há anúncio cadastrado com este identificador.</p> }
 </section></main>

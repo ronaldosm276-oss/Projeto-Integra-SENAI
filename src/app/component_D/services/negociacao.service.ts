@@ -20,9 +20,6 @@ export class NegociacaoService {
   private readonly data = inject(DemoDataService);
   private readonly session = inject(DebugSessionService);
 
-  /** Legado: as telas ainda consultam isso. Remover na Etapa 8. */
-  modoDemonstrativoAtivo(): boolean { return true; }
-
   listar(): Observable<NegociacaoDetalhada[]> {
     return of(this.visiveis().map((row) => this.detalhar(row)));
   }

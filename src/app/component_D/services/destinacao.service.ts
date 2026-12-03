@@ -11,9 +11,6 @@ export class DestinacaoService {
   private readonly data = inject(DemoDataService);
   private readonly session = inject(DebugSessionService);
 
-  /** Legado: as telas ainda consultam isso. Remover na Etapa 8. */
-  modoDemonstrativoAtivo(): boolean { return true; }
-
   listar(): Observable<DestinacaoDetalhada[]> {
     return of(this.visiveis().map((row) => this.detalhar(row)));
   }
@@ -31,6 +28,7 @@ export class DestinacaoService {
   registrar(dados: Omit<Destinacao, 'id_destinacao'>, idsNegociacoes: number[]): Observable<Destinacao> {
     const sessao = this.session.session();
     if (!sessao) return this.falha('Sessão encerrada.');
+    if (sessao.cargo !== 'GESTOR') return this.falha('Somente o gestor pode registrar uma destinação.');
     if (dados.id_empresa_remetente === dados.id_empresa_destinataria) return this.falha('Remetente e destinatária devem ser empresas diferentes.');
     if (sessao.companyId !== null && ![dados.id_empresa_remetente, dados.id_empresa_destinataria].includes(sessao.companyId)) {
       return this.falha('Sua empresa precisa participar da destinação.');

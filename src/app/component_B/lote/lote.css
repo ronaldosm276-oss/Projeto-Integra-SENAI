@@ -1,1 +1,11 @@
 :host { display:block; }
+.section-heading h1,.section-heading h2 { margin:0; color:var(--rc-green-950); }
+.section-heading p { margin:.4rem 0 0; color:var(--rc-muted); }
+.lot-form label { display:grid; gap:7px; color:var(--rc-text); font-size:.9rem; font-weight:650; }
+.lot-list { display:grid; gap:var(--rc-space-2); }
+.lot-card { display:flex; align-items:center; justify-content:space-between; gap:var(--rc-space-2); }
+.lot-card h3 { margin:5px 0; color:var(--rc-green-950); }
+.lot-card p { margin:7px 0; color:var(--rc-muted); line-height:1.45; }
+.lot-id { color:var(--rc-muted); font-size:.8rem; font-weight:650; }
+.lot-card .actions { flex:0 0 auto; }
+@media(max-width:600px) { .lot-card { align-items:flex-start; flex-direction:column; } }

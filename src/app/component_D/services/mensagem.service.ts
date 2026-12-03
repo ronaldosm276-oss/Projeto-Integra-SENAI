@@ -11,9 +11,6 @@ export class MensagemService {
   private readonly data = inject(DemoDataService);
   private readonly session = inject(DebugSessionService);
 
-  /** Legado: as telas ainda consultam isso. Remover na Etapa 8. */
-  modoDemonstrativoAtivo(): boolean { return true; }
-
   listarPorNegociacao(idNegociacao: number): Observable<MensagemDetalhada[]> {
     if (!this.participa(idNegociacao)) return this.falha('Negociação não encontrada.');
     const users = this.data.collection('users');

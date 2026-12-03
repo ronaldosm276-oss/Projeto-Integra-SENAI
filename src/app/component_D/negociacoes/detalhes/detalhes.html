@@ -41,7 +41,7 @@
 
                 <span
                     class="status"
-                    [ngClass]="n.status.toLowerCase()">
+                    [class]="'status ' + n.status.toLowerCase()">
 
                     {{ n.status }}
 
@@ -161,10 +161,47 @@
 
         </section>
 
-        <!-- Exibir os lotes envolvidos na negociação. -->
+        <section class="card">
+            <h2>Itens e lotes</h2>
+            @if (itens.length) {
+                <div class="itens-negociacao">
+                    @for (item of itens; track item.id_item) {
+                        <article class="item-negociacao"><strong>{{ nomeDoLote(item.id_lote) }}</strong><span>{{ item.quantidade | number:'1.0-2':'pt-BR' }} {{ n.unidade_medida }}</span></article>
+                    }
+                </div>
+            } @else { <p>Nenhum item relacionado.</p> }
+        </section>
 
-        <!-- Adicionar as ações disponíveis de acordo
-             com a empresa autenticada e o status. -->
+        @if (podeEditarPagamento && participa) {
+            <section class="card">
+                <h2>Valor e pagamento</h2>
+                <p>Registre os termos combinados entre as empresas.</p>
+                <div class="form-pagamento">
+                    <label>Valor negociado<input type="number" min="0" step="0.01" name="valorPagamento" [(ngModel)]="valorPagamento"></label>
+                    <label>Forma de pagamento<select name="formaPagamento" [(ngModel)]="formaPagamento"><option [ngValue]="null">A combinar</option>@for (forma of formasPagamento; track forma) { <option [ngValue]="forma">{{ forma }}</option> }</select></label>
+                    <button type="button" class="botao-acao" [disabled]="salvando" (click)="salvarPagamento()">Salvar pagamento</button>
+                </div>
+                @if (erroAcao) { <p class="mensagem-erro" role="alert">{{ erroAcao }}</p> }
+            </section>
+        }
+
+        @if ((n.status === 'PENDENTE' || n.status === 'ACEITA') && participa) {
+            <section class="card acoes-status">
+                <h2>Ações da negociação</h2>
+                @if (erroAcao) { <p class="mensagem-erro" role="alert">{{ erroAcao }}</p> }
+                @if (n.status === 'PENDENTE' && minhaEmpresaEhAnunciante) {
+                    <button type="button" class="botao-acao" [disabled]="salvando" (click)="atualizarStatus('ACEITA')">Aceitar</button>
+                    <button type="button" class="botao-secundario" [disabled]="salvando" (click)="atualizarStatus('RECUSADA')">Recusar</button>
+                }
+                @if (n.status === 'PENDENTE' && !minhaEmpresaEhAnunciante) {
+                    <button type="button" class="botao-secundario" [disabled]="salvando" (click)="atualizarStatus('CANCELADA')">Cancelar solicitação</button>
+                }
+                @if (n.status === 'ACEITA') {
+                    @if (minhaEmpresaEhAnunciante) { <button type="button" class="botao-acao" [disabled]="salvando" (click)="atualizarStatus('CONCLUIDA')">Concluir negociação</button> }
+                    <button type="button" class="botao-secundario" [disabled]="salvando" (click)="atualizarStatus('CANCELADA')">Cancelar negociação</button>
+                }
+            </section>
+        }
 
     }
 

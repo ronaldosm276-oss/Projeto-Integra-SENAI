@@ -12,7 +12,7 @@ export const routesB: Routes = [
     children: [
       { path: '', redirectTo: 'residuos', pathMatch: 'full' },
       { path: 'residuos', component: Residuos, canActivate: [debugSessionGuard], data: { roles: ['GESTOR', 'OPERADOR'] } },
-      { path: 'armazenamentos', component: Armazenamentos, canActivate: [debugSessionGuard], data: { roles: ['GESTOR'] } },
+      { path: 'armazenamentos', component: Armazenamentos, canActivate: [debugSessionGuard], data: { roles: ['GESTOR', 'OPERADOR'] } },
       { path: 'lotes', component: Lote, canActivate: [debugSessionGuard], data: { roles: ['GESTOR'] } },
     ],
   },

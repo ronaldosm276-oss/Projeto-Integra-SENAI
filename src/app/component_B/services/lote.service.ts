@@ -24,6 +24,9 @@ export class LoteService {
 
   atualizar(idLote: number, dados: NovoLote): string | null {
     if (!this.lotes().some((item) => item.idLote === idLote)) return 'Lote não encontrado na empresa da sessão.';
+    const companyId = this.session.session()?.companyId;
+    const residuos = companyId ? this.data.wastesForCompany(companyId) : [];
+    if (!residuos.some((item) => item.idResiduo === dados.idResiduo && item.ativo)) return 'Selecione um resíduo ativo da empresa.';
     const erro = this.validar(dados);
     if (erro) return erro;
     this.data.save('batches', this.data.collection('batches').map((item) => item.idLote === idLote ? { ...item, ...dados } : item));
@@ -41,6 +44,8 @@ export class LoteService {
   }
 
   residuoDoLote(lote: Lote) { return this.data.collection('wastes').find((item) => item.idResiduo === lote.idResiduo); }
+
+  saldo(lote: Lote): number { return this.data.saldoDoLote(lote.idLote); }
 
   private validar(dados: NovoLote): string | null {
     if (!Number.isFinite(dados.quantidadeInicial) || dados.quantidadeInicial <= 0 || dados.quantidadeInicial > 99999999.99) return 'Informe uma quantidade positiva dentro do limite do schema.';

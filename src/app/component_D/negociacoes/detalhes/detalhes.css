@@ -101,6 +101,24 @@
     overflow-wrap: anywhere;
 }
 
+.itens-negociacao { display:grid; gap:10px; }
+.item-negociacao { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px; border:1px solid var(--borda); border-radius:8px; }
+.form-pagamento { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-items:end; }
+.form-pagamento label { display:grid; gap:7px; color:var(--secundario); font-size:13px; }
+.form-pagamento input,.form-pagamento select { min-height:40px; padding:8px 10px; border:1px solid var(--borda); border-radius:7px; font:inherit; }
+.botao-acao,.botao-secundario { min-height:40px; padding:0 14px; border:1px solid var(--verde); border-radius:7px; color:#fff; background:var(--verde); font:inherit; font-weight:600; cursor:pointer; }
+.botao-secundario { color:var(--texto); background:#fff; border-color:var(--borda); }
+.botao-acao:disabled,.botao-secundario:disabled { opacity:.6; cursor:wait; }
+.acoes-status { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.acoes-status h2 { width:100%; }
+.mensagem-erro { color:#b42318; }
+.conversa { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+.conversa h2 { margin:0 0 8px; }
+.conversa p { margin:0; color:var(--secundario); font-size:14px; }
+.botao-mensagens { display:inline-flex; justify-content:center; align-items:center; padding:12px 18px; background:var(--verde); color:white; border-radius:8px; text-decoration:none; font-size:14px; font-weight:500; transition:opacity .2s; }
+.botao-mensagens:hover { opacity:.8; }
+@media(max-width:600px){.form-pagamento{grid-template-columns:1fr}.item-negociacao{align-items:flex-start;flex-direction:column}}
+
 .info-item span {
     color: var(--secundario);
     font-size: 13px;

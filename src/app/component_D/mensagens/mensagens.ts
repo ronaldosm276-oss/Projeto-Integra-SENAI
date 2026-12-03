@@ -1,7 +1,7 @@
 
-import { Component, OnInit, ViewChild, ElementRef, AfterViewChecked} from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, AfterViewChecked, signal } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -14,7 +14,7 @@ import { DebugSessionService } from '../../shared/debug-session.service';
 
 @Component({
   selector: 'app-mensagens',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [DatePipe, FormsModule, RouterLink],
   templateUrl: './mensagens.html',
   styleUrl: './mensagens.css'
 })
@@ -23,7 +23,9 @@ export class Mensagens implements OnInit, AfterViewChecked {
   @ViewChild('areaMensagens')
   areaMensagens?: ElementRef<HTMLDivElement>;
 
-  mensagens: MensagemDetalhada[] = [];
+  private readonly mensagensState = signal<MensagemDetalhada[]>([]);
+  get mensagens(): MensagemDetalhada[] { return this.mensagensState(); }
+  set mensagens(value: MensagemDetalhada[]) { this.mensagensState.set(value); }
 
   negociacao: NegociacaoDetalhada | null = null;
 
@@ -88,16 +90,11 @@ export class Mensagens implements OnInit, AfterViewChecked {
     }
   }
 
-  get modoDemonstrativoAtivo(): boolean {
-    return this.mensagemService.modoDemonstrativoAtivo();
-  }
-
   // Consulta os dados da negociação.
   carregarNegociacao(): void {
 
     if (
-      this.idNegociacao === null ||
-      !this.negociacaoService.modoDemonstrativoAtivo()
+      this.idNegociacao === null
     ) {
       return;
     }
@@ -110,8 +107,9 @@ export class Mensagens implements OnInit, AfterViewChecked {
           this.negociacao = dados;
         },
 
-        error: () => {
+        error: (erro: Error) => {
           this.negociacao = null;
+          this.erro = erro.message || 'Não foi possível carregar a negociação.';
         }
 
       });
@@ -146,7 +144,6 @@ export class Mensagens implements OnInit, AfterViewChecked {
 
     if (
       this.idNegociacao === null ||
-      !this.modoDemonstrativoAtivo ||
       this.carregando ||
       this.enviando
     ) {
@@ -172,8 +169,8 @@ export class Mensagens implements OnInit, AfterViewChecked {
           this.rolarAposAtualizacao = true;
         },
 
-        error: () => {
-          this.erro = 'Não foi possível carregar as mensagens.';
+        error: (erro: Error) => {
+          this.erro = erro.message || 'Não foi possível carregar as mensagens.';
           this.carregando = false;
         }
 
@@ -190,8 +187,7 @@ export class Mensagens implements OnInit, AfterViewChecked {
   // Verifica se o usuário pode utilizar o campo de envio.
   get podeEscrever(): boolean {
 
-    return this.modoDemonstrativoAtivo &&
-      this.usuarioAtual !== null &&
+    return this.usuarioAtual !== null &&
       this.idNegociacao !== null &&
       this.dadosCarregados &&
       !this.enviando &&
@@ -234,9 +230,9 @@ export class Mensagens implements OnInit, AfterViewChecked {
           this.rolarAposAtualizacao = true;
         },
 
-        error: () => {
+        error: (erro: Error) => {
 
-          this.erro = 'Não foi possível enviar a mensagem.';
+          this.erro = erro.message || 'Não foi possível enviar a mensagem.';
           this.enviando = false;
         }
 

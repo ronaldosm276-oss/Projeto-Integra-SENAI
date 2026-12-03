@@ -30,6 +30,14 @@
     color: var(--secundario);
 }
 
+.formulario-destinacao { margin: 0 0 28px; padding: 22px; border: 1px solid var(--borda); border-radius: 12px; background: white; }
+.formulario-destinacao h2 { margin: 0 0 16px; color: var(--verde); }
+.formulario-destinacao form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: end; }
+.formulario-destinacao label { display: grid; gap: 7px; color: var(--secundario); font-size: 13px; }
+.formulario-destinacao input, .formulario-destinacao select { min-height: 42px; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 8px; background: white; font: inherit; }
+.formulario-destinacao .partes-destinacao { grid-column: 1 / -1; margin: 0; color: var(--texto); }
+.formulario-destinacao .botao-principal { min-height: 42px; padding: 0 16px; border: 0; border-radius: 8px; color: white; background: var(--verde); font: inherit; font-weight: 600; cursor: pointer; }
+
 /* Indicadores */
 
 .indicadores {
@@ -258,7 +266,11 @@ button:disabled {
     border-radius: 8px;
     font-size: 13px;
     color: var(--verde);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s;
 }
+.vinculo:hover { background: var(--verde-claro); border-color: var(--verde); }
 
 /* Estados vazios */
 
@@ -332,4 +344,6 @@ button:disabled {
         background: var(--verde-claro);
         border-color: var(--verde);
     }
+
+    .formulario-destinacao form { grid-template-columns: 1fr; }
 }

@@ -1,4 +1,4 @@
-<section class="page panel">
+@if (!somenteLeitura) { <section class="page panel">
   <header class="section-heading"><div><h1>{{ editandoId() === null ? 'Novo local de armazenamento' : 'Editar local' }}</h1><p>Cadastre e mantenha os locais de armazenamento da empresa.</p></div></header>
   <form class="form-grid storage-form" [formGroup]="form" (ngSubmit)="salvar()">
     <label>Nome <input formControlName="nome" maxlength="100" />
@@ -11,15 +11,15 @@
     <div class="actions"><button class="primary" type="submit">{{ editandoId() === null ? 'Cadastrar local' : 'Salvar' }}</button>
       @if (editandoId() !== null) { <button class="secondary" type="button" (click)="cancelar()">Cancelar</button> }</div>
   </form>
-</section>
+</section> }
 
 <section class="page panel">
   <header class="section-heading"><div><h2>Locais cadastrados</h2><p>{{ ativos().length }} ativos de {{ locais().length }} registros</p></div></header>
   @if (locais().length === 0) { <p class="empty">Nenhum local cadastrado.</p> } @else {
     <div class="card-list storage-list">
       @for (item of locais(); track item.idLocal) {
-        <article class="card storage-card"><div><h3>{{ item.nome }}</h3><p>{{ item.descricao }}</p><span [class.inactive]="!item.ativo">{{ item.ativo ? 'Ativo' : 'Inativo' }}</span></div>
-          <div class="actions"><button class="secondary" type="button" (click)="editar(item)">Editar</button><button class="secondary" type="button" (click)="alternarAtivo(item)">{{ item.ativo ? 'Desativar' : 'Reativar' }}</button></div>
+        <article class="card storage-card"><div><h3>{{ item.nome }}</h3><p>{{ item.descricao }}</p><span class="badge" [class.badge--inactive]="!item.ativo">{{ item.ativo ? 'Ativo' : 'Inativo' }}</span></div>
+          @if (!somenteLeitura) { <div class="actions"><button class="secondary" type="button" (click)="editar(item)">Editar</button><button class="secondary" type="button" (click)="alternarAtivo(item)">{{ item.ativo ? 'Desativar' : 'Reativar' }}</button></div> }
         </article>
       }
     </div>

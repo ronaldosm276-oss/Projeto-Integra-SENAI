@@ -50,7 +50,7 @@
             @if (preview(image.idImagem); as src) { <img class="waste-photo" [src]="src" [alt]="'Fotografia de ' + residuo.nome" /> }
           }
           <div class="waste-content">
-            <div class="waste-title"><h3>{{ residuo.nome }}</h3><span [class.inactive]="!residuo.ativo">{{ residuo.ativo ? 'Ativo' : 'Inativo' }}</span></div>
+            <div class="waste-title"><h3>{{ residuo.nome }}</h3><span class="badge" [class.badge--inactive]="!residuo.ativo">{{ residuo.ativo ? 'Ativo' : 'Inativo' }}</span></div>
             <p>{{ residuo.descricao }}</p>
             <dl><dt>Classificação</dt><dd>{{ nomesClassificacao[residuo.classificacao] }}</dd><dt>Unidade</dt><dd>{{ residuo.unidadeMedida }}</dd><dt>Local</dt><dd>{{ nomeLocal(residuo.idLocalArmazenamento) }}</dd><dt>Cadastro</dt><dd>{{ residuo.dataCadastro | date:'dd/MM/yyyy' }}</dd></dl>
             <div class="row-actions"><button type="button" class="secondary" (click)="editar(residuo)">Editar</button><button type="button" class="secondary" (click)="alternarAtivo(residuo)">{{ residuo.ativo ? 'Desativar' : 'Reativar' }}</button></div>

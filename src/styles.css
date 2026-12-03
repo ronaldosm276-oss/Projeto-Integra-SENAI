@@ -29,12 +29,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .primary, .secondary { min-height: 44px; padding: 10px 16px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
 .primary { color: white; background: var(--rc-green-800); }
 .secondary { border-color: var(--rc-border); color: var(--rc-text); background: white; }
+.danger { min-height: 44px; padding: 10px 16px; border: 1px solid #f2c6c2; border-radius: 8px; color: var(--rc-danger); background: #fff; cursor: pointer; }
+.primary:disabled, .secondary:disabled, .danger:disabled { opacity: .55; cursor: not-allowed; }
 .error { color: var(--rc-danger); }
 .notice { padding: 12px; border: 1px solid var(--rc-border); border-radius: 8px; background: var(--rc-green-100); }
+.alert { padding: 12px; border: 1px solid var(--rc-border); border-radius: 8px; background: var(--rc-surface); }
+.alert--success { border-color: #b8ddc4; color: #14532d; background: var(--rc-green-100); }
+.alert--error { border-color: #f2c6c2; color: var(--rc-danger); background: #fff5f4; }
 .empty { color: var(--rc-muted); }
+.empty-state { padding: var(--rc-space-3); border: 1px dashed var(--rc-border); border-radius: var(--rc-radius); color: var(--rc-muted); text-align: center; }
 .form-actions, .actions { display: flex; flex-wrap: wrap; gap: var(--rc-space-1); }
 .inactive { opacity: .7; }
-.badge { display: inline-flex; padding: 4px 8px; border-radius: 999px; background: var(--rc-green-100); }
+.badge { display: inline-flex; width: fit-content; padding: 4px 9px; border-radius: 999px; color: var(--rc-green-950); background: var(--rc-green-100); font-size: .8rem; font-weight: 650; }
+.badge--inactive { color: #475569; background: #eef1f3; }
+.badge--pending { color: #854d0e; background: #fef3c7; }
 .card-list { display: grid; gap: var(--rc-space-2); }
 .table-wrap { overflow-x: auto; }
 input:not([type="checkbox"]):not([type="radio"]), textarea, select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--rc-border); border-radius: 8px; color: var(--rc-text); background: var(--rc-surface); }

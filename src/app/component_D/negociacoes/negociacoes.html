@@ -57,13 +57,7 @@
 
     <section class="lista-negociacoes">
 
-        @if (!modoDemonstrativoAtivo) {
-
-        <div class="vazio">
-            <p>Este conteúdo estará disponível em breve.</p>
-        </div>
-
-        } @else if (carregando) {
+        @if (carregando) {
 
         <div class="vazio">
             <p>Carregando negociações...</p>
@@ -72,7 +66,7 @@
         } @else if (!dadosCarregados) {
 
         <div class="vazio">
-            <p>Não foi possível consultar os registros.</p>
+            <p>{{ erro || 'Não foi possível consultar os registros.' }}</p>
 
             <button type="button" class="aceitar" (click)="carregarNegociacoes()">
                 Tentar novamente
@@ -93,7 +87,7 @@
                     <p>{{ obterEmpresa(n) || '—' }}</p>
                 </div>
 
-                <span class="status" [ngClass]="n.status.toLowerCase()">
+                <span class="status" [class]="'status ' + n.status.toLowerCase()">
                     {{ n.status }}
                 </span>
 
@@ -140,16 +134,12 @@
 
                 <div class="acoes">
 
+                    <a class="botao-detalhes" [routerLink]="['/negociacoes', n.id_negociacao]">Ver detalhes</a>
+
                     @if (
                     n.status === 'PENDENTE'
                     && recebida(n)
                     ) {
-
-                    <a class="botao-detalhes" [routerLink]="['/negociacoes', n.id_negociacao]">
-
-                        Ver detalhes
-
-                    </a>
 
                     <button type="button" class="recusar" [disabled]="atualizando" (click)="recusar(n)">
                         Recusar

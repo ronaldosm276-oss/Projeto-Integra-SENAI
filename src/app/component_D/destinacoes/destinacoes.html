@@ -9,6 +9,42 @@
 
     </header>
 
+    <section class="formulario-destinacao">
+        <h2>Registrar destinação</h2>
+        @if (negociacoesConcluidas.length > 0) {
+            <form (ngSubmit)="registrarDestinacao()">
+                <label>Negociação concluída
+                    <select name="negociacao" [(ngModel)]="idNegociacaoSelecionada" required>
+                        @for (item of negociacoesConcluidas; track item.id_negociacao) {
+                            <option [ngValue]="item.id_negociacao">#{{ item.id_negociacao }} · {{ item.titulo_anuncio }} · {{ item.empresa_anunciante }} / {{ item.empresa_solicitante }}</option>
+                        }
+                    </select>
+                </label>
+                <label>Minha empresa será
+                    <select name="direcao" [(ngModel)]="minhaEmpresaRemetente">
+                        <option [ngValue]="true">Remetente</option>
+                        <option [ngValue]="false">Destinatária</option>
+                    </select>
+                </label>
+                @if (negociacaoEscolhida) {
+                    <p class="partes-destinacao">{{ minhaEmpresaRemetente ? 'Remetente' : 'Destinatária' }}: {{ nomeEmpresa(empresaSessaoId) }} · Outra empresa: {{ minhaEmpresaRemetente ? negociacaoEscolhida.empresa_solicitante : negociacaoEscolhida.empresa_anunciante }}</p>
+                }
+                <label>Tipo de destinação
+                    <select name="tipo" [(ngModel)]="tipoNova">
+                        <option value="REUTILIZAÇÃO">Reutilização</option>
+                        <option value="RECICLAGEM">Reciclagem</option>
+                        <option value="TRATAMENTO">Tratamento</option>
+                    </select>
+                </label>
+                <label>Data da destinação<input type="date" name="data" [(ngModel)]="dataNova" required></label>
+                <button type="submit" class="botao-principal">Registrar destinação</button>
+            </form>
+        } @else {
+            <p>Não há negociações concluídas disponíveis para registrar.</p>
+        }
+        @if (mensagemFormulario) { <p role="status">{{ mensagemFormulario }}</p> }
+    </section>
+
     <!-- Indicadores -->
     <section class="indicadores">
 
@@ -80,15 +116,7 @@
     <!-- Listagem das destinações -->
     <section class="lista-destinacoes">
 
-        @if (!modoDemonstrativoAtivo) {
-
-        <div class="vazio">
-            <p>
-                Este conteúdo estará disponível em breve.
-            </p>
-        </div>
-
-        } @else if (carregando) {
+        @if (carregando) {
 
         <div class="vazio">
             <p>Carregando destinações...</p>

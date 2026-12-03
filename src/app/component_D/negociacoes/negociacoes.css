@@ -260,6 +260,37 @@ button:disabled {
     margin-bottom: 16px;
 }
 
+.botao-detalhes {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    color: var(--verde);
+    background: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+.botao-detalhes:hover { background: var(--verde-claro); }
+.botao-mensagens {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    background: var(--verde-claro);
+    color: var(--verde);
+    border: 1px solid var(--verde);
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+.botao-mensagens:hover { background: var(--verde); color: white; }
+
 
 @media (max-width: 900px) {
     .negociacao-info {
