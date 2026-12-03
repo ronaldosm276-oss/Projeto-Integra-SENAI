@@ -37,7 +37,7 @@ export class Destinacoes implements OnInit {
     // Consulta as destinações cadastradas.
     carregarDestinacoes(): void {
 
-        if (!this.destinacaoService.apiConfigurada()) {
+        if (!this.destinacaoService.modoDemonstrativoAtivo()) {
             return;
         }
 
@@ -61,8 +61,8 @@ export class Destinacoes implements OnInit {
         });
     }
 
-    get apiConfigurada(): boolean {
-        return this.destinacaoService.apiConfigurada();
+    get modoDemonstrativoAtivo(): boolean {
+        return this.destinacaoService.modoDemonstrativoAtivo();
     }
 
     // Total de destinações cadastradas.

@@ -57,10 +57,10 @@
 
     <section class="lista-negociacoes">
 
-        @if (!apiConfigurada) {
+        @if (!modoDemonstrativoAtivo) {
 
         <div class="vazio">
-            <p>Não foi possível consultar as negociações no momento.</p>
+            <p>A integração com a API ainda não está disponível.</p>
         </div>
 
         } @else if (carregando) {
@@ -141,7 +141,7 @@
                 <div class="acoes">
 
                     @if (
-                    n.status === 'Pendente'
+                    n.status === 'PENDENTE'
                     && recebida(n)
                     ) {
 
@@ -160,7 +160,7 @@
                     </button>
 
                     } @else if (
-                    n.status === 'Pendente'
+                    n.status === 'PENDENTE'
                     && enviada(n)
                     ) {
 

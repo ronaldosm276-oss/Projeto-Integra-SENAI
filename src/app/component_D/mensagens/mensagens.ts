@@ -10,6 +10,7 @@ import { NegociacaoDetalhada } from '../models/negociacao.model';
 
 import { MensagemService } from '../services/mensagem.service';
 import { NegociacaoService } from '../services/negociacao.service';
+import { DebugSessionService } from '../../shared/debug-session.service';
 
 @Component({
   selector: 'app-mensagens',
@@ -46,8 +47,12 @@ export class Mensagens implements OnInit, AfterViewChecked {
   constructor(
     private route: ActivatedRoute,
     private mensagemService: MensagemService,
-    private negociacaoService: NegociacaoService
-  ) { }
+    private negociacaoService: NegociacaoService,
+    private session: DebugSessionService
+  ) {
+    this.usuarioAtual = this.session.session()?.userId ?? null;
+    this.empresaAtual = this.session.session()?.companyId ?? null;
+  }
 
   ngOnInit(): void {
 
@@ -83,8 +88,8 @@ export class Mensagens implements OnInit, AfterViewChecked {
     }
   }
 
-  get apiConfigurada(): boolean {
-    return this.mensagemService.apiConfigurada();
+  get modoDemonstrativoAtivo(): boolean {
+    return this.mensagemService.modoDemonstrativoAtivo();
   }
 
   // Consulta os dados da negociação.
@@ -92,7 +97,7 @@ export class Mensagens implements OnInit, AfterViewChecked {
 
     if (
       this.idNegociacao === null ||
-      !this.negociacaoService.apiConfigurada()
+      !this.negociacaoService.modoDemonstrativoAtivo()
     ) {
       return;
     }
@@ -141,7 +146,7 @@ export class Mensagens implements OnInit, AfterViewChecked {
 
     if (
       this.idNegociacao === null ||
-      !this.apiConfigurada ||
+      !this.modoDemonstrativoAtivo ||
       this.carregando ||
       this.enviando
     ) {
@@ -185,7 +190,7 @@ export class Mensagens implements OnInit, AfterViewChecked {
   // Verifica se o usuário pode utilizar o campo de envio.
   get podeEscrever(): boolean {
 
-    return this.apiConfigurada &&
+    return this.modoDemonstrativoAtivo &&
       this.usuarioAtual !== null &&
       this.idNegociacao !== null &&
       this.dadosCarregados &&

@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 
 import { NegociacaoDetalhada } from '../models/negociacao.model';
 import { NegociacaoService } from '../services/negociacao.service';
+import { DebugSessionService } from '../../shared/debug-session.service';
 
 @Component({
     selector: 'app-negociacoes',
@@ -33,8 +34,9 @@ export class Negociacoes implements OnInit {
     // do banco de dados e o contrato da API.
 
     constructor(
-        private negociacaoService: NegociacaoService
-    ) {}
+        private negociacaoService: NegociacaoService,
+        private session: DebugSessionService
+    ) { this.empresaAtual = this.session.session()?.companyId ?? null; }
 
     ngOnInit(): void {
         this.carregarNegociacoes();
@@ -43,7 +45,7 @@ export class Negociacoes implements OnInit {
     // Carrega as negociações retornadas pela API.
     carregarNegociacoes(): void {
 
-        if (!this.negociacaoService.apiConfigurada()) {
+        if (!this.negociacaoService.modoDemonstrativoAtivo()) {
             return;
         }
 
@@ -65,8 +67,8 @@ export class Negociacoes implements OnInit {
         });
     }
 
-    get apiConfigurada(): boolean {
-        return this.negociacaoService.apiConfigurada();
+    get modoDemonstrativoAtivo(): boolean {
+        return this.negociacaoService.modoDemonstrativoAtivo();
     }
 
     // Altera a aba de visualização.
@@ -105,19 +107,19 @@ export class Negociacoes implements OnInit {
     // Indicadores de negociações por status.
     get pendentes(): number {
         return this.negociacoes.filter(
-            n => n.status === 'Pendente'
+            n => n.status === 'PENDENTE'
         ).length;
     }
 
     get aceitas(): number {
         return this.negociacoes.filter(
-            n => n.status === 'Aceita'
+            n => n.status === 'ACEITA'
         ).length;
     }
 
     get concluidas(): number {
         return this.negociacoes.filter(
-            n => n.status === 'Concluida'
+            n => ['CONCLUIDA', 'CONCLUIDA'].includes(n.status)
         ).length;
     }
 
@@ -136,7 +138,7 @@ export class Negociacoes implements OnInit {
 
         if (this.abaAtual === 'historico') {
             lista = lista.filter(n =>
-                ['Concluida', 'Recusada', 'Cancelada']
+                ['CONCLUIDA', 'CONCLUIDA', 'RECUSADA', 'CANCELADA']
                     .includes(n.status)
             );
         }
@@ -154,13 +156,13 @@ export class Negociacoes implements OnInit {
     aceitar(negociacao: NegociacaoDetalhada): void {
 
         if (!this.recebida(negociacao) ||
-            negociacao.status !== 'Pendente') {
+            negociacao.status !== 'PENDENTE') {
             return;
         }
 
         this.atualizarStatus(
             negociacao.id_negociacao,
-            'Aceita'
+            'ACEITA'
         );
     }
 
@@ -168,13 +170,13 @@ export class Negociacoes implements OnInit {
     recusar(negociacao: NegociacaoDetalhada): void {
 
         if (!this.recebida(negociacao) ||
-            negociacao.status !== 'Pendente') {
+            negociacao.status !== 'PENDENTE') {
             return;
         }
 
         this.atualizarStatus(
             negociacao.id_negociacao,
-            'Recusada'
+            'RECUSADA'
         );
     }
 
@@ -182,20 +184,20 @@ export class Negociacoes implements OnInit {
     cancelar(negociacao: NegociacaoDetalhada): void {
 
         if (!this.enviada(negociacao) ||
-            negociacao.status !== 'Pendente') {
+            negociacao.status !== 'PENDENTE') {
             return;
         }
 
         this.atualizarStatus(
             negociacao.id_negociacao,
-            'Cancelada'
+            'CANCELADA'
         );
     }
 
     // Envia a alteração de status ao backend.
-    private atualizarStatus(id: number, status: string): void {
+    private atualizarStatus(id: number, status: 'PENDENTE' | 'ACEITA' | 'RECUSADA' | 'CONCLUIDA' | 'CANCELADA'): void {
 
-        if (!this.apiConfigurada || this.atualizando) {
+        if (!this.modoDemonstrativoAtivo || this.atualizando) {
             return;
         }
 

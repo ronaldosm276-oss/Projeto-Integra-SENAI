@@ -48,7 +48,7 @@
             <button
                 type="button"
                 class="atualizar"
-                [disabled]="!apiConfigurada || carregando || enviando"
+                [disabled]="!modoDemonstrativoAtivo || carregando || enviando"
                 (click)="carregarMensagens()">
 
                 Atualizar
@@ -74,15 +74,14 @@
 
                 </div>
 
-            } @else if (!apiConfigurada) {
+            } @else if (!modoDemonstrativoAtivo) {
 
                 <div class="estado-vazio">
 
                     <h3>Mensagens da negociação</h3>
 
                     <p>
-                        Não foi possível consultar as mensagens
-                        no momento.
+                        A integração com a API ainda não está disponível.
                     </p>
 
                 </div>

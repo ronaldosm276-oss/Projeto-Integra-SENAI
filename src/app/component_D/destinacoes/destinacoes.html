@@ -80,12 +80,11 @@
     <!-- Listagem das destinações -->
     <section class="lista-destinacoes">
 
-        @if (!apiConfigurada) {
+        @if (!modoDemonstrativoAtivo) {
 
         <div class="vazio">
             <p>
-                Não foi possível consultar as destinações
-                no momento.
+                A integração com a API ainda não está disponível.
             </p>
         </div>
 

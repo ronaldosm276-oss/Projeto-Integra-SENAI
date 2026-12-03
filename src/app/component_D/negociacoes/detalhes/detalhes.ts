@@ -48,7 +48,7 @@ export class Detalhes implements OnInit {
             return;
         }
 
-        if (!this.negociacaoService.apiConfigurada()) {
+        if (!this.negociacaoService.modoDemonstrativoAtivo()) {
             this.erro = 'Não foi possível consultar a negociação no momento.';
             return;
         }

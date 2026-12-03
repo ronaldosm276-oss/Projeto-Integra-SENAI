@@ -5,9 +5,9 @@ export interface Negociacao {
     quantidade_solicitada: number;
     valor_negociado: number | null;
     data_solicitacao: string;
-    data_conclusao: string | null;
-    forma_pagamento: string | null;
-    status: string;
+    data_conclusao: string;
+    forma_pagamento: 'PIX' | 'BOLETO' | 'CRÉDITO' | 'DÉBITO' | null;
+    status: 'PENDENTE' | 'ACEITA' | 'RECUSADA' | 'CONCLUIDA' | 'CANCELADA';
 }
 
 export interface NegociacaoDetalhada extends Negociacao {
