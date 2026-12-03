@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { DemoDataService, type DemoRole, type DemoSession } from './demo-data.service';
+import { HOME_BY_ROLE } from './navigation.config';
 
 export const DEMO_SESSION_KEY = 'resicontrol_demo_session';
 
@@ -26,6 +27,7 @@ export class DebugSessionService {
     this.session.set(session);
     this.writeSession(session);
     void this.router.navigateByUrl(role === 'OPERADOR' ? '/gestao-residuos/residuos' : '/gestor/painel');
+    void this.router.navigateByUrl(HOME_BY_ROLE[role]);
   }
 
   endSession(): void {

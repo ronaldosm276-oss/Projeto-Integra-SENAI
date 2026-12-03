@@ -20,7 +20,7 @@ export class Empresas {
   private readonly router = inject(Router);
   empresasRegistradas: Empresa[] = [];
 
-  get modoAdministracao(): boolean { return this.router.url.split('?')[0] === '/cadastro-empresa'; }
+ get modoAdministracao(): boolean { return this.router.url.split('?')[0] === '/admin/empresas'; }
 
   constructor() { this.carregarEmpresas(); }
 

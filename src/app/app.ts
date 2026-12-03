@@ -1,8 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DebugSessionService } from './shared/debug-session.service';
-import { NAVIGATION_BY_ROLE, PUBLIC_NAVIGATION, type NavigationItem } from './shared/navigation.config';
+import { HOME_BY_ROLE, NAVIGATION_BY_ROLE, PUBLIC_NAVIGATION, type NavigationItem } from './shared/navigation.config';
 import type { DemoRole } from './shared/demo-data.service';
+
 
 @Component({
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
@@ -21,10 +22,10 @@ export class App {
     return session ? NAVIGATION_BY_ROLE[session.cargo] : PUBLIC_NAVIGATION;
   }
 
-  protected get brandRoute(): string {
-    const role = this.auth.session()?.cargo;
-    return role === 'OPERADOR' ? '/gestao-residuos/residuos' : role ? '/gestor/painel' : '/login';
-  }
+ protected get brandRoute(): string {
+  const role = this.auth.session()?.cargo;
+  return role ? HOME_BY_ROLE[role] : '/login';
+}
 
   protected alternarSidebar(): void {
     this.sidebarCompacta = !this.sidebarCompacta;

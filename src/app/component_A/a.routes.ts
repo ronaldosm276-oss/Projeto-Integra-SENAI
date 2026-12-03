@@ -1,25 +1,35 @@
 ﻿import { Routes } from '@angular/router';
 import { debugSessionGuard } from '../shared/session.guard';
+//import { Assinaturas } from './assinaturas/assinaturas';
 import { Empresas } from './empresas/empresas';
-import { Usuarios } from './usuarios/usuarios';
+//import { PainelAdmin } from './painel-admin/painel-admin';
 import { PainelGestor } from './painel-gestor/painel-gestor';
+import { Usuarios } from './usuarios/usuarios';
 
 export const routesA: Routes = [
-  { path: 'cadastro-empresa', component: Empresas, canActivate: [debugSessionGuard], data: { roles: ['ADMINISTRADOR'] } },
-  { path: 'solicitar-empresa', component: Empresas },
+  { path: 'cadastro-empresa', pathMatch: 'full', redirectTo: 'admin/empresas' },
+  { path: 'gestor/painel/usuarios', pathMatch: 'full', redirectTo: 'gestor/usuarios' },
   {
-    path: 'gestor/painel',
-    component: PainelGestor,
+    path: 'admin',
     canActivate: [debugSessionGuard],
-    data: { roles: ['ADMINISTRADOR', 'GESTOR'] },
+    data: { roles: ['ADMINISTRADOR'] },
     children: [
-      {
-        path: 'usuarios',
-        component: Usuarios,
-        canActivate: [debugSessionGuard],
-        data: { roles: ['ADMINISTRADOR', 'GESTOR'] },
-      },
+      { path: '', pathMatch: 'full', redirectTo: 'painel' },
+     // { path: 'painel', component: PainelAdmin },
+      { path: 'empresas', component: Empresas },
+      { path: 'usuarios', component: Usuarios },
+     // { path: 'assinaturas', component: Assinaturas },
     ],
   },
-  { path: 'gestor/usuarios', redirectTo: 'gestor/painel/usuarios', pathMatch: 'full' },
+  {
+    path: 'gestor',
+    canActivate: [debugSessionGuard],
+    data: { roles: ['GESTOR'] },
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'painel' },
+      { path: 'painel', component: PainelGestor },
+      { path: 'usuarios', component: Usuarios },
+    ],
+  },
+  { path: 'solicitar-empresa', component: Empresas },
 ];
