@@ -148,3 +148,6 @@ Não iniciamos ng serve nesta tarefa. A verificação de navegação real e de r
 5. Somente após aprovação do frontend, começar a etapa de contratos e integração de APIs com a equipe.
 
 Backend/MySQL continua fora do escopo desta fase de integração frontend.
+
+ADENDO — CHECKPOINT DO SHELL (2026-12-02)
+A navegação compartilhada e os testes foram commitados localmente em `c5b0cac Adiciona navegação compartilhada`. Portanto, a observação anterior de que o shell ainda não estava commitado descreve o estado imediatamente anterior a esse commit. O checkpoint atual inclui também `docs/RESICONTROL_ARQUITETURA_FRONTEND.txt` e `src/app/app.routes.spec.ts`. Branch TesteFrontend: 46 commits alcançáveis à frente de origin/Ronaldo, contando históricos mesclados. Nenhum push foi feito.

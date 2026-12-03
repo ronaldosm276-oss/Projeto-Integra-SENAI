@@ -361,3 +361,6 @@ Validação após o shell e integração:
 Documento geral da integração: `docs/RESICONTROL_ARQUITETURA_FRONTEND.txt`. Ele complementa, sem substituir, o histórico deste contexto do Component C.
 
 Próxima etapa: executar a inspeção visual de rotas, sobreposições e responsividade com `ng serve`; corrigir o que for observado e atualizar o documento geral. A integração com backend só começa após aprovação do frontend.
+
+ADENDO — CHECKPOINT DO SHELL (2026-12-02)
+A navegação compartilhada e os testes foram commitados localmente em `c5b0cac Adiciona navegação compartilhada`. A nota anterior sobre alterações ainda não commitadas descreve o estado antes desse checkpoint. O conjunto integrado e o shell têm quatro checkpoints locais (`5a04eec`, `f7e5203`, `552273c`, `c5b0cac`). A branch permaneceu local, sem push; o `ahead 46` inclui commits herdados pelas mesclagens.
