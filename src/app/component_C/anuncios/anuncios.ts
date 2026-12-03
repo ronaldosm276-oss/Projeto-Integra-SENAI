@@ -1,4 +1,4 @@
-﻿import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { DemoDataService, type DemoBatch } from '../../shared/demo-data.service';
@@ -13,7 +13,7 @@ export class Anuncios {
     const companyId = this.session.session()?.companyId;
     return companyId === undefined || companyId === null ? [] : this.data.lotsForCompany(companyId);
   });
-  protected readonly aviso = 'A publicação aguarda o endpoint da API. O formulário não grava anúncios demonstrativos.';
+  protected readonly aviso = 'Publicação em breve.';
   protected descricaoLote(lote: DemoBatch): string {
     const waste = this.data.collection('wastes').find((item) => item.idResiduo === lote.idResiduo);
     return `Lote #${lote.idLote} · ${waste?.nome ?? 'Resíduo relacionado'} · ${lote.quantidadeInicial} ${waste?.unidadeMedida ?? ''}`;

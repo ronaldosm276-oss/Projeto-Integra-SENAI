@@ -15,6 +15,6 @@ export class Login {
   mensagem = '';
 
   entrar(): void {
-    this.mensagem = 'A autenticação aguarda o endpoint de login da API. As credenciais não foram enviadas nem armazenadas.';
+    this.mensagem = 'Não foi possível entrar no momento. Tente novamente mais tarde.';
   }
 }

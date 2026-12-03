@@ -1,15 +1,15 @@
-﻿<main class="publish-page"><section class="publish-content">
+<main class="publish-page"><section class="publish-content">
   <a class="back-link" routerLink="/marketplace">← Voltar ao marketplace</a>
   <header class="page-heading"><div><p class="eyebrow">MARKETPLACE</p><h1>Publicar anúncio</h1><p class="subtitle">Anuncie um lote registrado pela empresa.</p></div></header>
   <p class="integration-notice" role="status">{{ aviso }}</p>
   @if (lotes().length === 0) { <p class="empty-state">Não há lotes disponíveis para esta empresa nesta sessão.</p> }
   <form class="publish-form" [formGroup]="form">
     <section class="form-section">
-      <div class="section-heading"><span class="section-number">01</span><div><h2>Lote relacionado</h2><p>Cada lote do banco se relaciona a um resíduo.</p></div></div>
+      <div class="section-heading"><span class="section-number">01</span><div><h2>Lote relacionado</h2><p>Selecione o lote que deseja anunciar.</p></div></div>
       <label class="field">Lote<select id="lote" formControlName="idLote"><option [ngValue]="null">Selecione</option>@for (lote of lotes(); track lote.idLote) { <option [ngValue]="lote.idLote">{{ descricaoLote(lote) }}</option> }</select></label>
     </section>
     <section class="form-section form-grid">
-      <div class="section-heading full-width"><span class="section-number">02</span><div><h2>Dados do anúncio</h2><p>Campos existentes na tabela de anúncios.</p></div></div>
+      <div class="section-heading full-width"><span class="section-number">02</span><div><h2>Dados do anúncio</h2><p>Informe os detalhes da oferta.</p></div></div>
       <label class="field full-width">Título<input formControlName="titulo" maxlength="150"></label>
       <label class="field full-width">Descrição<textarea formControlName="descricao"></textarea></label>
       <label class="field">Quantidade ofertada<input type="number" min="0.01" step="0.01" formControlName="quantidadeOfertada"></label>
@@ -17,6 +17,6 @@
       <label class="field">Modalidade<select formControlName="modalidade"><option value="VENDA">Venda</option><option value="DOAÇÃO">Doação</option><option value="TROCA">Troca</option></select></label>
       <label class="field">Data de expiração<input type="date" formControlName="dataExpiracao"></label>
     </section>
-    <div class="form-actions"><button class="submit-button" type="button" disabled>Publicar quando a API estiver disponível</button></div>
+    <div class="form-actions"><button class="submit-button" type="button" disabled>Publicação em breve</button></div>
   </form>
 </section></main>

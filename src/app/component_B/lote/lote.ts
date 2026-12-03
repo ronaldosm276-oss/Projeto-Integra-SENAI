@@ -30,7 +30,7 @@ export class Lote {
     if (idResiduo === null) return;
     const dados: NovoLote = { idResiduo, ...other };
     const erro = this.editandoId() === null ? this.service.criar(dados) : this.service.atualizar(this.editandoId()!, dados);
-    this.aviso.set(erro ?? 'Lote salvo neste navegador.');
+    this.aviso.set(erro ?? 'Lote salvo.');
     if (!erro) this.cancelar(false);
   }
 

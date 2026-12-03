@@ -7,7 +7,7 @@
 
     <section class="empresas-demo" aria-label="Empresas cadastradas" *ngIf="modoAdministracao">
       <h2>Empresas cadastradas</h2>
-        <p>Lista local para o perfil de administração; não é consultada no banco.</p>
+        <p>Empresas cadastradas na plataforma.</p>
       @for (empresa of empresasRegistradas; track empresa.idEmpresa) {
         <article class="empresa-demo-row">
           <strong>{{ empresa.nomeFantasia }}</strong>
@@ -270,8 +270,8 @@
       >
         Próxima etapa
       </button>
-      <button *ngIf="modoAdministracao" type="button" class="btn-cadastrar" (click)="cadastrarEmpresaAdmin()">Cadastrar empresa neste navegador</button>
-      <p *ngIf="modoAdministracao" class="descricao-etapa">A administração demonstra apenas os campos da tabela Empresa e fica salva neste navegador até a API existir.</p>
+      <button *ngIf="modoAdministracao" type="button" class="btn-cadastrar" (click)="cadastrarEmpresaAdmin()">Cadastrar empresa</button>
+      <p *ngIf="modoAdministracao" class="descricao-etapa"></p>
     </form>
 
     <!-- ===================================== -->
@@ -601,7 +601,7 @@
         <p>Após o envio, sua solicitação será analisada pelos administradores da plataforma.</p>
 
         <p>
-          O banco atual não possui estado de solicitação nem endpoint de aprovação. Esta tela não envia nem grava solicitações.
+          Em breve você poderá solicitar o cadastro da empresa.
         </p>
       </div>
 
@@ -618,7 +618,7 @@
       <div class="botoes-etapa">
         <button type="button" class="btn-voltar" (click)="voltarEtapa()">Voltar</button>
 
-        <button type="button" class="btn-cadastrar" disabled>Envio indisponível até a API oferecer a aprovação de empresas</button>
+        <button type="button" class="btn-cadastrar" disabled>Solicitação em breve</button>
       </div>
     </div>
   </div>

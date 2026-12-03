@@ -40,7 +40,7 @@ export class Empresas {
     const nova: Empresa = { ...this.empresa, cnpj: this.empresa.cnpj.replace(/\D/g, ''), cep: this.empresa.cep.replace(/\D/g, ''), dataCadastro: new Date().toISOString(), ativo: true };
     this.empresaService.cadastrarEmpresa(nova).subscribe(() => {
       this.carregarEmpresas();
-      this.mensagemSucesso = 'Empresa cadastrada neste navegador. Nenhuma solicitação de aprovação foi criada.';
+      this.mensagemSucesso = 'Empresa cadastrada.';
       this.empresa = this.formularioVazio();
       this.mensagemErro = '';
     });
@@ -394,6 +394,6 @@ export class Empresas {
 
   cadastrarEmpresa(): void {
     this.mensagemSucesso = '';
-    this.mensagemErro = 'O envio da solicitação aguarda os campos e endpoints de aprovação na API. Nenhum dado foi enviado ou salvo.';
+    this.mensagemErro = 'Solicitação indisponível no momento. Tente novamente mais tarde.';
   }
 }

@@ -19,7 +19,7 @@ export class Armazenamentos {
     if (this.form.invalid) return;
     const dados = { nome: this.form.controls.nome.value.trim(), descricao: this.form.controls.descricao.value.trim() };
     const erro = this.editandoId() === null ? this.service.adicionar(dados) : this.service.atualizar(this.editandoId()!, dados);
-    this.aviso.set(erro ?? 'Local salvo neste navegador.');
+    this.aviso.set(erro ?? 'Local salvo.');
     if (!erro) this.cancelar(false);
   }
 

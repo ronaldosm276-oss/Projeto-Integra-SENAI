@@ -1,4 +1,4 @@
-﻿<main class="detail-page"><section class="detail-content">
+<main class="detail-page"><section class="detail-content">
   <a class="back-link" routerLink="/marketplace">← Voltar ao marketplace</a>
   @if (anuncio(); as item) {
     <p class="eyebrow">{{ item.modalidade }}</p><h1>{{ item.titulo }}</h1><article class="pending-card">
@@ -12,7 +12,7 @@
         <dt>Preço</dt><dd>{{ item.preco | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</dd>
         <dt>Lote</dt><dd>{{ lote()?.idLote ?? '—' }}</dd>
         <dt>Publicado</dt><dd>{{ item.dataPublicacao | date:'dd/MM/yyyy' }}</dd>
-      </dl><p>Solicitações e negociações serão habilitadas após a implementação dos endpoints da API.</p>
+      </dl><p>Solicitações estarão disponíveis em breve.</p>
     </article>
   } @else { <h1>Anúncio não encontrado</h1><p>Não há anúncio cadastrado com este identificador.</p> }
 </section></main>
