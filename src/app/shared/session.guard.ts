@@ -1,20 +1,33 @@
+
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+
 import { DebugSessionService } from './debug-session.service';
-import type { DemoRole } from './demo-data.service';
-import { HOME_BY_ROLE } from './navigation.config';
 
 export const debugSessionGuard: CanActivateFn = (route) => {
+
   const auth = inject(DebugSessionService);
   const router = inject(Router);
-  const session = auth.session();
 
-  if (!session) return router.parseUrl('/login');
+  const usuario = auth.session();
 
-  const allowedRoles = route.data['roles'] as DemoRole[] | undefined;
-  if (allowedRoles && !allowedRoles.includes(session.cargo)) {
-  return router.parseUrl(HOME_BY_ROLE[session.cargo]);
-}
+  // Se não estiver logado, encaminha para o login.
+  if (!usuario) {
+    return router.parseUrl('/login');
+  }
+
+  const cargosPermitidos = route.data['roles'];
+
+  // Se não tiver o cargo necessário,
+  // retorna para a página inicial do perfil.
+  if (cargosPermitidos && !cargosPermitidos.includes(usuario.cargo)) {
+
+    return router.parseUrl(
+      auth.paginaInicial(usuario.cargo)
+    );
+
+  }
 
   return true;
+
 };

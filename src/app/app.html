@@ -1,81 +1,149 @@
-<div class="app-shell" [class.sidebar-compacta]="sidebarCompacta" [class.menu-mobile-aberto]="menuMobileAberto" [class.operator-mobile]="auth.session()?.cargo === 'OPERADOR'" [class.operator-mobile-preview]="interfaceMobileOperador && auth.session()?.cargo === 'OPERADOR'">
-  <aside class="app-sidebar" aria-label="Navegação ResiControl">
-    <div class="sidebar-brand-row">
-      <a class="app-brand" [routerLink]="brandRoute" aria-label="ResiControl" (click)="fecharMenuMobile()">
-        <span class="brand-icon" aria-hidden="true">♻</span>
-        <span class="brand-name"><strong>ResiControl</strong><small>Gestão de resíduos</small></span>
-      </a>
-      <button class="collapse-button" type="button" aria-label="Recolher ou expandir sidebar" (click)="alternarSidebar()">‹</button>
-    </div>
 
-    <p class="sidebar-caption">{{ auth.session() ? 'AMBIENTE ' + (auth.session()?.cargo ?? '') : 'ÁREA PÚBLICA' }}</p>
+<div class="layout">
 
-    <nav class="sidebar-navigation">
-      @for (item of navigationItems; track item.label) {
-        @if (item.route) {
-          <a class="sidebar-item" [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.route === '/gestor/painel' || item.route === '/login' }" [title]="sidebarCompacta ? item.label : ''" (click)="fecharMenuMobile()">
-            <span class="item-icon" aria-hidden="true">{{ item.icon }}</span>
-            <span class="item-label">{{ item.label }}</span>
-          </a>
-        } @else if (item.restoreDemoData) {
-          <button class="sidebar-item restore-item" type="button" [title]="sidebarCompacta ? item.label : ''" (click)="restaurarDados(); fecharMenuMobile()">
-            <span class="item-icon" aria-hidden="true">{{ item.icon }}</span>
-            <span class="item-label">{{ item.label }}</span>
-          </button>
-        } @else if (item.action === 'debugProfiles') {
-          <button class="sidebar-item debug-item" type="button" [attr.aria-expanded]="debugProfilesAberto" (click)="alternarPerfisDebug()">
-            <span class="item-icon" aria-hidden="true">{{ item.icon }}</span><span class="item-label">{{ item.label }}</span>
-          </button>
-        } @else {
-          <span class="sidebar-item disabled-item" [title]="item.label + ' — em desenvolvimento'">
-            <span class="item-icon" aria-hidden="true">{{ item.icon }}</span>
-            <span class="item-label">{{ item.label }} <small>Em desenvolvimento</small></span>
-          </span>
-        }
+  <aside class="sidebar">
+
+    <h1>ResPro</h1>
+    <p>Gestão de resíduos</p>
+
+    <nav>
+
+      @if (!auth.session()) {
+
+        <a routerLink="/marketplace" routerLinkActive="active">
+          Marketplace
+        </a>
+
+        <a routerLink="/login" routerLinkActive="active">
+          Entrar
+        </a>
+
+        <a routerLink="/solicitar-empresa">
+          Cadastrar empresa
+        </a>
+
+        <hr>
+
+        <p>Perfis de teste</p>
+
+        <button (click)="auth.enterAs('GESTOR')">
+          Entrar como gestor
+        </button>
+
+        <button (click)="auth.enterAs('OPERADOR')">
+          Entrar como operador
+        </button>
+
+        <button (click)="auth.enterAs('ADMINISTRADOR')">
+          Entrar como administrador
+        </button>
+
       }
+
+      @if (auth.session()?.cargo === 'ADMINISTRADOR') {
+
+        <a routerLink="/admin/painel">
+          Visão geral
+        </a>
+
+        <a routerLink="/admin/empresas">
+          Empresas
+        </a>
+
+        <a routerLink="/admin/usuarios">
+          Usuários
+        </a>
+
+        <a routerLink="/admin/assinaturas">
+          Assinaturas
+        </a>
+
+        <a routerLink="/marketplace">
+          Marketplace
+        </a>
+
+        <button (click)="restaurarDados()">
+          Restaurar dados de teste
+        </button>
+
+      }
+
+      @if (auth.session()?.cargo === 'GESTOR') {
+
+        <a routerLink="/gestor/painel">
+          Visão geral
+        </a>
+
+        <a routerLink="/gestor/usuarios">
+          Usuários
+        </a>
+
+        <a routerLink="/gestao-residuos/residuos">
+          Resíduos
+        </a>
+
+        <a routerLink="/gestao-residuos/armazenamentos">
+          Armazenamentos
+        </a>
+
+        <a routerLink="/gestao-residuos/lotes">
+          Lotes
+        </a>
+
+        <a routerLink="/marketplace">
+          Marketplace
+        </a>
+
+        <a routerLink="/marketplace/anuncios/novo">
+          Meus anúncios
+        </a>
+
+        <a routerLink="/negociacoes">
+          Negociações
+        </a>
+
+        <a routerLink="/destinacoes">
+          Destinações
+        </a>
+
+      }
+
+      @if (auth.session()?.cargo === 'OPERADOR') {
+
+        <a routerLink="/gestao-residuos/residuos">
+          Resíduos
+        </a>
+
+        <a routerLink="/gestao-residuos/armazenamentos">
+          Armazenamentos
+        </a>
+
+      }
+
     </nav>
 
-    @if (debugProfilesAberto) {
-      <div class="debug-profile-options" aria-label="Perfis demonstrativos">
-        <button type="button" (click)="entrarPerfilDebug('OPERADOR')">Testar como Operador</button>
-        <button type="button" (click)="entrarPerfilDebug('GESTOR')">Testar como Gestor</button>
-        <button type="button" (click)="entrarPerfilDebug('ADMINISTRADOR')">Testar como Admin</button>
+    @if (auth.session(); as usuario) {
+
+      <div class="conta">
+
+        <strong>{{ usuario.name }}</strong>
+
+        <p>{{ usuario.cargo }}</p>
+
+        <a routerLink="/login">Trocar perfil</a>
+
+        <button (click)="sair()">Sair</button>
+
       </div>
+
     }
 
-    @if (auth.session(); as current) {
-      <div class="sidebar-account">
-        <div class="account-identity">
-          <span class="account-avatar">{{ current.name.slice(0, 1) }}</span>
-          <span class="account-text"><strong>{{ current.name }}</strong><small>{{ current.companyName ?? 'Escopo administrativo global' }}</small><small>{{ current.cargo }}</small></span>
-        </div>
-        <a class="account-action" routerLink="/login" (click)="fecharMenuMobile()"><span aria-hidden="true">⇄</span><span class="item-label">Trocar perfil</span></a>
-        <button class="account-action" type="button" (click)="sair(); fecharMenuMobile()"><span aria-hidden="true">↪</span><span class="item-label">Sair da conta</span></button><span class="public-note">Ambiente de demonstração</span>
-      </div>
-    } @else {
-      <div class="sidebar-account public-account"><span class="public-note">Ambiente de demonstração</span></div>
-    }
   </aside>
 
-  @if (auth.session()?.cargo === 'OPERADOR') {
-    <nav class="operator-bottom-nav" aria-label="Ações do operador"><a routerLink="/gestao-residuos/residuos"><span>♻</span>Resíduos</a><button type="button" (click)="sair()"><span>↪</span>Conta / Sair</button></nav>
-  }
-  @if (menuMobileAberto) {
-    <button class="sidebar-overlay" type="button" aria-label="Fechar navegação" (click)="fecharMenuMobile()"></button>
-  }
+  <main class="conteudo">
 
-  <main class="app-main">
-    @if (auth.session()?.cargo === 'OPERADOR') {
-      <div class="operator-view-switch">
-        <span>{{ interfaceMobileOperador ? 'Visualização mobile ativada' : 'Interface normal' }}</span>
-        <button type="button" (click)="alternarInterfaceOperador()">
-          {{ interfaceMobileOperador ? 'Voltar ao normal' : 'Ver interface mobile' }}
-        </button>
-      </div>
-    }
-    <div class="app-utility-bar">
-      <button class="mobile-menu-button" type="button" aria-label="Abrir navegação" [attr.aria-expanded]="menuMobileAberto" (click)="alternarMenuMobile()">☰</button>
-    </div>
     <router-outlet />
+
   </main>
+
 </div>
