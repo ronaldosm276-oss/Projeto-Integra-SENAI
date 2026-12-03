@@ -62,3 +62,12 @@
 }
 @media (min-width: 901px) { .sidebar-overlay { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+.operator-bottom-nav { display:none; }
+@media (max-width:900px) {
+  .operator-mobile .app-sidebar, .operator-mobile .app-utility-bar { display:none; }
+  .operator-mobile .app-main { margin-left:0; padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+  .operator-mobile .operator-bottom-nav { position:fixed; z-index:120; inset:auto 0 0; display:grid; grid-template-columns:1fr 1fr; min-height:64px; padding:8px 12px calc(8px + env(safe-area-inset-bottom)); border-top:1px solid #e2eae5; background:#fff; }
+  .operator-mobile .operator-bottom-nav a, .operator-mobile .operator-bottom-nav button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; border:0; color:#183126; background:transparent; font:inherit; text-decoration:none; }
+  .operator-mobile .operator-bottom-nav span { font-size:20px; }
+}
+@media (max-width:900px) { app-residuos .form-actions { position:sticky; bottom:68px; z-index:10; padding:10px; border:1px solid var(--rc-border); border-radius:10px; background:var(--rc-surface); } }

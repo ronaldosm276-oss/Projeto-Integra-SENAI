@@ -1,4 +1,4 @@
-<div class="app-shell" [class.sidebar-compacta]="sidebarCompacta" [class.menu-mobile-aberto]="menuMobileAberto">
+<div class="app-shell" [class.sidebar-compacta]="sidebarCompacta" [class.menu-mobile-aberto]="menuMobileAberto" [class.operator-mobile]="auth.session()?.cargo === 'OPERADOR'">
   <aside class="app-sidebar" aria-label="Navegação ResiControl">
     <div class="sidebar-brand-row">
       <a class="app-brand" [routerLink]="brandRoute" aria-label="ResiControl" (click)="fecharMenuMobile()">
@@ -50,13 +50,16 @@
           <span class="account-text"><strong>{{ current.name }}</strong><small>{{ current.companyName ?? 'Escopo administrativo global' }}</small><small>{{ current.cargo }}</small></span>
         </div>
         <a class="account-action" routerLink="/login" (click)="fecharMenuMobile()"><span aria-hidden="true">⇄</span><span class="item-label">Trocar perfil</span></a>
-        <button class="account-action" type="button" (click)="sair(); fecharMenuMobile()"><span aria-hidden="true">↪</span><span class="item-label">Sair da conta</span></button>
+        <button class="account-action" type="button" (click)="sair(); fecharMenuMobile()"><span aria-hidden="true">↪</span><span class="item-label">Sair da conta</span></button><span class="public-note">Ambiente de demonstração</span>
       </div>
     } @else {
       <div class="sidebar-account public-account"><span class="public-note">Ambiente de demonstração</span></div>
     }
   </aside>
 
+  @if (auth.session()?.cargo === 'OPERADOR') {
+    <nav class="operator-bottom-nav" aria-label="Ações do operador"><a routerLink="/gestao-residuos/residuos"><span>♻</span>Resíduos</a><button type="button" (click)="sair()"><span>↪</span>Conta / Sair</button></nav>
+  }
   @if (menuMobileAberto) {
     <button class="sidebar-overlay" type="button" aria-label="Fechar navegação" (click)="fecharMenuMobile()"></button>
   }

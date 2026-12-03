@@ -82,7 +82,7 @@ export class Residuos {
       : imagem ? this.residuoService.adicionar(dados, imagem) : 'Fotografia obrigatória.';
     if (erro) { this.aviso.set(erro); return; }
     if (imagem && this.fotoPreview()) this.data.saveImagePreview(imagem.idImagem, this.fotoPreview()!);
-    this.aviso.set(editing ? 'Resíduo atualizado neste navegador.' : 'Resíduo cadastrado neste navegador.');
+    this.aviso.set(editing ? 'Resíduo atualizado.' : 'Resíduo cadastrado.');
     this.cancelarEdicao(false);
   }
 
