@@ -23,6 +23,6 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.app-brand strong')?.textContent).toContain('ResiControl');
-    expect(compiled.querySelectorAll('.sidebar-navigation a').length).toBe(2);
+    expect(compiled.querySelectorAll('.sidebar-navigation a').length).toBe(3);
   });
 });

@@ -12,7 +12,7 @@ export const debugSessionGuard: CanActivateFn = (route) => {
 
   const allowedRoles = route.data['roles'] as DemoRole[] | undefined;
   if (allowedRoles && !allowedRoles.includes(session.cargo)) {
-    return router.parseUrl('/gestor/painel');
+    return router.parseUrl(session.cargo === 'OPERADOR' ? '/gestao-residuos/residuos' : '/gestor/painel');
   }
 
   return true;

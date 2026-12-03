@@ -52,6 +52,13 @@
     </div>
 
     <form #form="ngForm" (ngSubmit)="salvarUsuario()">
+      <div class="campo campo-completo" *ngIf="administrador">
+        <label for="empresaUsuario">Empresa</label>
+        <select id="empresaUsuario" name="empresaUsuario" [(ngModel)]="selectedEmpresaId" required>
+          <option [ngValue]="null" disabled>Selecione a empresa</option>
+          <option *ngFor="let empresa of empresas" [ngValue]="empresa.idEmpresa">{{ empresa.nomeFantasia || empresa.razaoSocial }}</option>
+        </select>
+      </div>
       <h3>Informações pessoais</h3>
 
       <div class="form-grid">

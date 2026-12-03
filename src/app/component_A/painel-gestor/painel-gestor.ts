@@ -136,8 +136,13 @@ export class PainelGestor {
     const todos = this.session.session()?.cargo === 'ADMINISTRADOR';
     const companies = todos ? this.demoData.collection('companies').map((item) => item.idEmpresa) : [companyId ?? -1];
     const residuos = companies.flatMap((id) => this.demoData.wastesForCompany(id));
-    const labels = ['Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-    return labels.map((mes, index) => ({ mes, quantidade: residuos.filter((item) => new Date(item.dataCadastro).getMonth() === ((6 + index) % 12)).length }));
+    const hoje = new Date();
+    return Array.from({ length: 6 }, (_, index) => {
+      const data = new Date(hoje.getFullYear(), hoje.getMonth() - 5 + index, 1);
+      const mes = data.toLocaleDateString('pt-BR', { month: 'short' });
+      const quantidade = residuos.filter((item) => { const cadastro = new Date(item.dataCadastro); return cadastro.getMonth() === data.getMonth() && cadastro.getFullYear() === data.getFullYear(); }).length;
+      return { mes, quantidade };
+    });
   }
 
   // ==========================================
@@ -186,6 +191,11 @@ export class PainelGestor {
 
   get maiorMovimentacao(): number {
     return Math.max(1, ...this.movimentacoes.map((item) => item.quantidade));
+  }
+
+  get escalaGrafico(): number[] {
+    const maximo = Math.max(1, this.maiorMovimentacao);
+    return Array.from(new Set([maximo, Math.ceil(maximo * .75), Math.ceil(maximo * .5), Math.ceil(maximo * .25), 0]));
   }
 
   get totalNotificacoes(): number {
@@ -316,6 +326,6 @@ export class PainelGestor {
       return;
     }
 
-    this.router.navigate(['/login']);
+    this.session.endSession();
   }
 }

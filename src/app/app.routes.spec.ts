@@ -7,6 +7,7 @@ import { routes } from './app.routes';
 import { Empresas } from './component_A/empresas/empresas';
 import { Login } from './component_A/login/login';
 import { PainelGestor } from './component_A/painel-gestor/painel-gestor';
+import { Residuos } from './component_B/residuos/residuos';
 import { PaginaGestao } from './component_B/pagina-gestao/pagina-gestao';
 import { Marketplace } from './component_C/marketplace/marketplace';
 import { Negociacoes } from './component_D/negociacoes/negociacoes';
@@ -45,10 +46,10 @@ describe('rotas e acesso demonstrativo', () => {
   it('operador acessa os módulos de resíduos', async () => {
     selecionarPerfil('OPERADOR');
     const harness = await RouterTestingHarness.create();
-    const page = await harness.navigateByUrl('/gestao-residuos/residuos', PaginaGestao);
+    const page = await harness.navigateByUrl('/gestao-residuos/residuos', Residuos);
 
-    expect(page).toBeInstanceOf(PaginaGestao);
-    expect(harness.routeNativeElement?.querySelector('app-residuos')).not.toBeNull();
+    expect(page).toBeInstanceOf(Residuos);
+    expect(harness.routeNativeElement?.querySelector('section.panel')).not.toBeNull();
   });
 
   it('administrador acessa o cadastro global de empresas', async () => {
@@ -81,12 +82,12 @@ describe('rotas e acesso demonstrativo', () => {
     expect(page).toBeInstanceOf(Login);
   });
 
-  it('manda operador de uma rota de gestor para seu painel', async () => {
+  it('manda operador de uma rota de gestor para resíduos', async () => {
     selecionarPerfil('OPERADOR');
     const harness = await RouterTestingHarness.create();
-    const page = await harness.navigateByUrl('/negociacoes', PainelGestor);
+    const page = await harness.navigateByUrl('/negociacoes', Residuos);
 
-    expect(page).toBeInstanceOf(PainelGestor);
+    expect(page).toBeInstanceOf(Residuos);
   });
 
   it('mostra 404 para uma rota desconhecida', async () => {

@@ -119,7 +119,7 @@ export class Negociacoes implements OnInit {
 
     get concluidas(): number {
         return this.negociacoes.filter(
-            n => ['CONCLUIDA', 'CONCLUIDA'].includes(n.status)
+            n => n.status === 'CONCLUIDA'
         ).length;
     }
 
@@ -138,7 +138,7 @@ export class Negociacoes implements OnInit {
 
         if (this.abaAtual === 'historico') {
             lista = lista.filter(n =>
-                ['CONCLUIDA', 'CONCLUIDA', 'RECUSADA', 'CANCELADA']
+                ['CONCLUIDA', 'RECUSADA', 'CANCELADA']
                     .includes(n.status)
             );
         }

@@ -27,6 +27,7 @@ export class Usuarios {
   mostrarConfirmarSenha = false;
 
   usuarios: Usuario[] = [];
+  selectedEmpresaId: number | null = null;
 
   constructor(
     private readonly demoData: DemoDataService,
@@ -36,6 +37,9 @@ export class Usuarios {
   }
 
   formulario: UsuarioCadastro = this.formularioVazio();
+
+  get empresas() { return this.demoData.collection('companies'); }
+  get administrador(): boolean { return this.session.session()?.cargo === 'ADMINISTRADOR'; }
 
   // ==========================================
   // INDICADORES
@@ -93,6 +97,7 @@ export class Usuarios {
 
   novoUsuario(): void {
     this.formulario = this.formularioVazio();
+    this.selectedEmpresaId = this.session.session()?.companyId ?? null;
     this.editandoId = null;
     this.mensagemErro = '';
     this.mensagemSucesso = '';
@@ -240,6 +245,12 @@ export class Usuarios {
       return;
     }
 
+    const empresaId = this.administrador ? this.selectedEmpresaId : this.session.session()?.companyId ?? null;
+    if (empresaId === null) {
+      this.mensagemErro = 'Selecione a empresa deste usuário.';
+      return;
+    }
+
     const cpfDuplicado = this.usuarios.some(
       (u) => u.cpf.replace(/\D/g, '') === cpf && u.idUsuario !== this.editandoId,
     );
@@ -282,20 +293,21 @@ export class Usuarios {
             email: email,
             telefone: telefone,
             cargo: this.formulario.cargo,
+            idEmpresa: this.administrador ? this.selectedEmpresaId ?? usuario.idEmpresa : usuario.idEmpresa,
           };
         }
 
         return usuario;
       });
 
-      this.mensagemSucesso = 'Usuário atualizado na simulação.';
+      this.mensagemSucesso = 'Usuário atualizado.';
     } else {
       // Criar novo usuário
       const novoId = Math.max(0, ...this.usuarios.map((u) => u.idUsuario ?? 0)) + 1;
 
       const novoUsuario: Usuario = {
         idUsuario: novoId,
-        idEmpresa: 1,
+        idEmpresa: empresaId!,
         nome: this.formulario.nome.trim(),
         cpf: cpf,
         email: email,
@@ -307,7 +319,7 @@ export class Usuarios {
 
       this.usuarios.push(novoUsuario);
 
-      this.mensagemSucesso = 'Usuário cadastrado na simulação.';
+      this.mensagemSucesso = 'Usuário cadastrado.';
     }
 
     this.persistirUsuarios();
@@ -321,6 +333,7 @@ export class Usuarios {
 
   editarUsuario(usuario: Usuario): void {
     this.editandoId = usuario.idUsuario ?? null;
+    this.selectedEmpresaId = usuario.idEmpresa ?? null;
 
     this.formulario = {
       nome: usuario.nome,
@@ -357,14 +370,14 @@ export class Usuarios {
     this.persistirUsuarios();
 
     this.mensagemSucesso = usuario.ativo
-      ? 'Usuário ativado na simulação.'
-      : 'Usuário desativado na simulação.';
+      ? 'Usuário ativado.'
+      : 'Usuário desativado.';
   }
 
   private listarUsuariosVisiveis(): Usuario[] {
     const sessao = this.session.session();
     const registros = this.demoData.collection('users').filter((u) =>
-      sessao?.cargo === 'ADMINISTRADOR' || u.idEmpresa === (sessao?.companyId ?? 1));
+      sessao?.cargo === 'ADMINISTRADOR' || (sessao?.companyId !== null && sessao?.companyId !== undefined && u.idEmpresa === sessao.companyId));
     return registros.map((u) => ({ ...u, idEmpresa: u.idEmpresa ?? 0 } as Usuario));
   }
 
@@ -376,7 +389,7 @@ export class Usuarios {
     const atualizados = this.usuarios.map((u) => ({
       ...atuais.find((anterior) => anterior.idUsuario === u.idUsuario),
       ...u,
-      idEmpresa: u.idEmpresa || sessao?.companyId || 1,
+      idEmpresa: u.idEmpresa ?? sessao?.companyId ?? 0,
       cargo: u.cargo.toUpperCase() as DemoUser['cargo'],
     } as DemoUser));
     this.demoData.save('users', [...preservados, ...atualizados]);
