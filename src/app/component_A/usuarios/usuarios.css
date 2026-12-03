@@ -1,0 +1,811 @@
+
+/* ==========================================
+   CONFIGURAÇÕES GERAIS
+========================================== */
+
+:host {
+    display: block;
+    min-height: 100vh;
+
+    --verde-principal: #166534;
+    --verde-escuro: #14532d;
+    --verde-claro: #dcfce7;
+    --fundo: #f4f7f5;
+    --branco: #ffffff;
+    --texto-principal: #1f2937;
+    --texto-secundario: #6b7280;
+    --borda: #e2e8e5;
+    --vermelho: #dc2626;
+
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--texto-principal);
+    background-color: var(--fundo);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  .usuarios-container {
+    max-width: 1600px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  /* ==========================================
+     CABEÇALHO
+  ========================================== */
+
+  .cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .cabecalho h1 {
+    margin: 0 0 8px;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--verde-escuro);
+  }
+
+  .cabecalho p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--texto-secundario);
+  }
+
+  /* ==========================================
+     BOTÕES
+  ========================================== */
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-primario {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--verde-principal);
+    color: var(--branco);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .btn-primario:hover:not(:disabled) {
+    background-color: var(--verde-escuro);
+    box-shadow: 0 4px 10px rgba(22, 101, 52, 0.18);
+  }
+
+  .btn-primario:disabled {
+    background-color: #a8b8ad;
+    cursor: not-allowed;
+    opacity: 0.8;
+  }
+
+  .btn-secundario {
+    padding: 12px 22px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background-color: var(--branco);
+    color: #4b5563;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .btn-secundario:hover {
+    background-color: #f3f4f6;
+  }
+
+  /* ==========================================
+     INDICADORES
+  ========================================== */
+
+  .indicadores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin-bottom: 28px;
+  }
+
+  .indicador {
+    padding: 24px;
+    border: 1px solid var(--borda);
+    border-left: 5px solid #64748b;
+    border-radius: 12px;
+    background-color: var(--branco);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s ease;
+  }
+
+  .indicador:hover {
+    transform: translateY(-3px);
+  }
+
+  .indicador span {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--texto-secundario);
+  }
+
+  .indicador strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 36px;
+    font-weight: 700;
+  }
+
+  .indicador p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--texto-secundario);
+  }
+
+  .indicador-total {
+    border-left-color: #64748b;
+  }
+
+  .indicador-total strong {
+    color: #334155;
+  }
+
+  .indicador-ativos {
+    border-left-color: #16a34a;
+  }
+
+  .indicador-ativos strong {
+    color: #16a34a;
+  }
+
+  .indicador-inativos {
+    border-left-color: #dc2626;
+  }
+
+  .indicador-inativos strong {
+    color: #dc2626;
+  }
+
+  /* ==========================================
+     MENSAGENS DE SUCESSO E ERRO
+  ========================================== */
+
+  .mensagem {
+    margin-bottom: 22px;
+    padding: 15px 18px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .mensagem.sucesso {
+    background-color: #dcfce7;
+    border-color: #bbf7d0;
+    color: #166534;
+  }
+
+  .mensagem.erro {
+    background-color: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+  }
+
+  /* ==========================================
+     CARDS
+  ========================================== */
+
+  .formulario-card,
+  .listagem-card {
+    padding: 28px;
+    margin-bottom: 28px;
+    background-color: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  }
+
+  .formulario-cabecalho,
+  .listagem-cabecalho {
+    margin-bottom: 24px;
+  }
+
+  .formulario-cabecalho h2,
+  .listagem-cabecalho h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 650;
+    color: var(--verde-escuro);
+  }
+
+  .formulario-cabecalho p,
+  .listagem-cabecalho p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--texto-secundario);
+  }
+
+  /* ==========================================
+     FORMULÁRIO
+  ========================================== */
+
+  .formulario-card h3 {
+    margin: 26px 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--borda);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--verde-principal);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .campo-completo {
+    grid-column: 1 / -1;
+  }
+
+  .campo label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  input,
+  select {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background-color: var(--branco);
+    color: var(--texto-principal);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+  }
+
+  input::placeholder {
+    color: #9ca3af;
+  }
+
+  input:focus,
+  select:focus {
+    border-color: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+  }
+
+  select {
+    cursor: pointer;
+  }
+
+  input.ng-invalid.ng-touched,
+  select.ng-invalid.ng-touched {
+    border-color: #dc2626;
+  }
+
+  .texto-auxiliar {
+    margin: 0 0 18px;
+    padding: 12px 15px;
+    background-color: #f0fdf4;
+    border-radius: 8px;
+    color: #166534;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .texto-erro {
+    font-size: 12px;
+    font-weight: 500;
+    color: #dc2626;
+  }
+
+  .texto-sucesso {
+    font-size: 12px;
+    font-weight: 500;
+    color: #16a34a;
+  }
+
+  /* ==========================================
+     CAMPOS DE SENHA
+  ========================================== */
+
+  .input-senha {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-senha input {
+    padding-right: 90px;
+  }
+
+  .btn-mostrar-senha {
+    position: absolute;
+    right: 12px;
+    padding: 5px;
+    border: none;
+    background-color: transparent;
+    color: var(--verde-principal);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .btn-mostrar-senha:hover {
+    color: var(--verde-escuro);
+    text-decoration: underline;
+  }
+
+  /* ==========================================
+     REQUISITOS DE SEGURANÇA DA SENHA
+  ========================================== */
+
+  .requisitos-senha {
+    margin-top: 22px;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background-color: #f9fafb;
+  }
+
+  .requisitos-senha h4 {
+    margin: 0 0 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  .barra-senha {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+
+  .barra-senha span {
+    flex: 1;
+    height: 7px;
+    border-radius: 5px;
+    background-color: #d1d5db;
+    transition: background-color 0.3s ease;
+  }
+
+  .barra-senha span.preenchida {
+    background-color: #16a34a;
+  }
+
+  .requisitos-senha ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .requisitos-senha li {
+    font-size: 13px;
+    color: #6b7280;
+    transition: color 0.2s ease;
+  }
+
+  .requisitos-senha li.requisito-valido {
+    color: #16a34a;
+    font-weight: 600;
+  }
+
+  /* ==========================================
+     AÇÕES DO FORMULÁRIO
+  ========================================== */
+
+  .acoes-formulario {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--borda);
+  }
+
+  /* ==========================================
+     PESQUISA E FILTROS
+  ========================================== */
+
+  .filtros {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .campo-pesquisa {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .campo-filtro {
+    width: 220px;
+    flex-shrink: 0;
+  }
+
+  .campo-pesquisa input,
+  .campo-filtro select {
+    min-height: 44px;
+    background-color: #f9fafb;
+  }
+
+  /* ==========================================
+     TABELA DE USUÁRIOS
+  ========================================== */
+
+  .tabela-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+  }
+
+  table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  thead {
+    background-color: #f0f5f1;
+  }
+
+  thead th {
+    padding: 16px 14px;
+    border-bottom: 1px solid var(--borda);
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 17px 14px;
+    border-bottom: 1px solid #edf0ee;
+    color: #4b5563;
+    font-size: 13px;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  tbody td strong {
+    color: var(--texto-principal);
+    font-weight: 600;
+  }
+
+  tbody tr {
+    transition: background-color 0.2s ease;
+  }
+
+  tbody tr:hover {
+    background-color: #f8fcf9;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* ==========================================
+     CARGO DO USUÁRIO
+  ========================================== */
+
+  .cargo {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background-color: #f1f5f9;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* ==========================================
+     STATUS DO USUÁRIO
+  ========================================== */
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .status::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+
+  .status-ativo {
+    background-color: #dcfce7;
+    color: #15803d;
+  }
+
+  .status-inativo {
+    background-color: #fee2e2;
+    color: #b91c1c;
+  }
+
+  /* ==========================================
+     BOTÕES DA TABELA
+  ========================================== */
+
+  .acoes-tabela {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-editar,
+  .btn-desativar,
+  .btn-ativar {
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .btn-editar {
+    background-color: #eff6ff;
+    border-color: #bfdbfe;
+    color: #2563eb;
+  }
+
+  .btn-editar:hover {
+    background-color: #2563eb;
+    color: #ffffff;
+  }
+
+  .btn-desativar {
+    background-color: #fef2f2;
+    border-color: #fecaca;
+    color: #dc2626;
+  }
+
+  .btn-desativar:hover {
+    background-color: #dc2626;
+    color: #ffffff;
+  }
+
+  .btn-ativar {
+    background-color: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #16a34a;
+  }
+
+  .btn-ativar:hover {
+    background-color: #16a34a;
+    color: #ffffff;
+  }
+
+  /* ==========================================
+     LISTA VAZIA
+  ========================================== */
+
+  .lista-vazia {
+    padding: 55px 20px;
+    text-align: center;
+  }
+
+  .lista-vazia h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    color: #374151;
+  }
+
+  .lista-vazia p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--texto-secundario);
+  }
+
+  /* ==========================================
+     RODAPÉ DA LISTAGEM
+  ========================================== */
+
+  .rodape-listagem {
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--texto-secundario);
+  }
+
+  /* ==========================================
+     BARRA DE ROLAGEM DA TABELA
+  ========================================== */
+
+  .tabela-container::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  .tabela-container::-webkit-scrollbar-track {
+    background-color: #f1f5f9;
+    border-radius: 8px;
+  }
+
+  .tabela-container::-webkit-scrollbar-thumb {
+    background-color: #b4c5b9;
+    border-radius: 8px;
+  }
+
+  .tabela-container::-webkit-scrollbar-thumb:hover {
+    background-color: #86a38e;
+  }
+
+  /* ==========================================
+     ACESSIBILIDADE
+  ========================================== */
+
+  button:focus-visible {
+    outline: 3px solid #86efac;
+    outline-offset: 3px;
+  }
+
+  /* ==========================================
+     RESPONSIVIDADE - TABLETS
+  ========================================== */
+
+  @media (max-width: 1024px) {
+    .usuarios-container {
+      padding: 24px;
+    }
+
+    .indicadores {
+      gap: 15px;
+    }
+
+    .indicador {
+      padding: 20px;
+    }
+
+    .formulario-card,
+    .listagem-card {
+      padding: 22px;
+    }
+
+    .cabecalho h1 {
+      font-size: 26px;
+    }
+  }
+
+  /* ==========================================
+     RESPONSIVIDADE - CELULARES
+  ========================================== */
+
+  @media (max-width: 768px) {
+    .usuarios-container {
+      padding: 16px;
+    }
+
+    .cabecalho {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 18px;
+    }
+
+    .cabecalho h1 {
+      font-size: 24px;
+    }
+
+    .cabecalho .btn-primario {
+      width: 100%;
+    }
+
+    .indicadores {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .indicador {
+      padding: 20px;
+    }
+
+    .indicador strong {
+      font-size: 30px;
+    }
+
+    .formulario-card,
+    .listagem-card {
+      padding: 18px;
+    }
+
+    .form-grid {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .requisitos-senha ul {
+      grid-template-columns: 1fr;
+    }
+
+    .filtros {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+
+    .campo-filtro {
+      width: 100%;
+    }
+
+    .acoes-formulario {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+
+    .acoes-formulario button {
+      width: 100%;
+    }
+
+    .formulario-cabecalho h2,
+    .listagem-cabecalho h2 {
+      font-size: 20px;
+    }
+  }
+
+  /* ==========================================
+     RESPONSIVIDADE - TELAS PEQUENAS
+  ========================================== */
+
+  @media (max-width: 400px) {
+    .usuarios-container {
+      padding: 10px;
+    }
+
+    .formulario-card,
+    .listagem-card {
+      padding: 14px;
+    }
+
+    .cabecalho h1 {
+      font-size: 21px;
+    }
+
+    .requisitos-senha {
+      padding: 15px;
+    }
+  }
+
+  /* Respeitar preferência por movimento reduzido */
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+
+    .indicador:hover {
+      transform: none;
+    }
+  }

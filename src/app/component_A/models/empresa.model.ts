@@ -1,0 +1,14 @@
+export interface Empresa {
+    idEmpresa?: number;
+    razaoSocial: string;
+    nomeFantasia: string;
+    cnpj: string;
+    email: string;
+    telefone: string;
+    cep: string;
+    logradouro: string;
+    numero: string;
+    bairro: string;
+    cidade: string;
+    estado: string;
+  }
