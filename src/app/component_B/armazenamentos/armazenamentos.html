@@ -1,6 +1,6 @@
-<section class="panel">
-  <header class="section-heading"><div><h1>{{ editandoId() === null ? 'Novo local de armazenamento' : 'Editar local' }}</h1><p>Campos da tabela <code>locais_armazenamento</code>.</p></div></header>
-  <form class="storage-form" [formGroup]="form" (ngSubmit)="salvar()">
+<section class="page panel">
+  <header class="section-heading"><div><h1>{{ editandoId() === null ? 'Novo local de armazenamento' : 'Editar local' }}</h1><p>Cadastre e mantenha os locais de armazenamento da empresa.</p></div></header>
+  <form class="form-grid storage-form" [formGroup]="form" (ngSubmit)="salvar()">
     <label>Nome <input formControlName="nome" maxlength="100" />
       @if (form.controls.nome.touched && form.controls.nome.invalid) { <small>Informe um nome com até 100 caracteres.</small> }
     </label>
@@ -13,12 +13,12 @@
   </form>
 </section>
 
-<section class="panel">
+<section class="page panel">
   <header class="section-heading"><div><h2>Locais cadastrados</h2><p>{{ ativos().length }} ativos de {{ locais().length }} registros</p></div></header>
   @if (locais().length === 0) { <p class="empty">Nenhum local cadastrado.</p> } @else {
-    <div class="storage-list">
+    <div class="card-list storage-list">
       @for (item of locais(); track item.idLocal) {
-        <article class="storage-card"><div><h3>{{ item.nome }}</h3><p>{{ item.descricao }}</p><span [class.inactive]="!item.ativo">{{ item.ativo ? 'Ativo' : 'Inativo' }}</span></div>
+        <article class="card storage-card"><div><h3>{{ item.nome }}</h3><p>{{ item.descricao }}</p><span [class.inactive]="!item.ativo">{{ item.ativo ? 'Ativo' : 'Inativo' }}</span></div>
           <div class="actions"><button class="secondary" type="button" (click)="editar(item)">Editar</button><button class="secondary" type="button" (click)="alternarAtivo(item)">{{ item.ativo ? 'Desativar' : 'Reativar' }}</button></div>
         </article>
       }

@@ -1,10 +1,10 @@
-<section class="panel">
+<section class="page panel">
   <header class="section-heading">
-    <div><h1>{{ editandoId() ? 'Editar resíduo' : 'Cadastrar resíduo' }}</h1><p>O registro segue os campos da tabela <code>residuos</code>. É necessário anexar uma fotografia.</p></div>
+    <div><h1>{{ editandoId() ? 'Editar resíduo' : 'Cadastrar resíduo' }}</h1><p>Anexe uma fotografia do resíduo para cadastrá-lo.</p></div>
   </header>
 
-  <form class="waste-form" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
-    <label>Nome <input formControlName="nome" maxlength="150" autocomplete="off" />
+  <form class="form-grid waste-form" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <label>Nome <input type="text" formControlName="nome" maxlength="150" autocomplete="off" />
       @if (form.controls.nome.touched && form.controls.nome.invalid) { <small class="error">Informe o nome (até 150 caracteres).</small> }
     </label>
     <label class="wide">Descrição <textarea formControlName="descricao" maxlength="255" rows="3"></textarea>
@@ -22,8 +22,8 @@
     </select></label>
 
     <label class="wide">Fotografia do resíduo
-      <input type="file" accept="image/*" (change)="selecionarFoto($event)" [required]="!editandoId()" />
-      <small>A API deverá guardar o caminho e os metadados em <code>imagens</code>. Por enquanto, a fotografia fica apenas como prévia local.</small>
+      <label class="photo-action" for="residuo-foto">Tirar foto</label><input id="residuo-foto" class="photo-input" type="file" accept="image/*" capture="environment" (change)="selecionarFoto($event)" [required]="!editandoId()" />
+      <small>A fotografia selecionada aparece como prévia abaixo.</small>
     </label>
     @if (fotoPreview()) { <img class="photo-preview" [src]="fotoPreview()" alt="Prévia da fotografia selecionada" /> }
     @if (erroFoto()) { <p class="error wide" role="alert">{{ erroFoto() }}</p> }
@@ -36,8 +36,8 @@
   </form>
 </section>
 
-<section class="panel">
-  <header class="section-heading"><div><h2>Resíduos da empresa</h2><p>O vínculo da empresa é obtido pelo usuário responsável.</p></div>
+<section class="page panel">
+  <header class="section-heading"><div><h2>Resíduos da empresa</h2><p>Resíduos cadastrados para sua empresa.</p></div>
     <select aria-label="Filtrar situação" [value]="filtroAtivo()" (change)="filtroAtivo.set($any($event.target).value)">
       <option value="ativos">Ativos</option><option value="todos">Todos</option><option value="inativos">Inativos</option>
     </select>
@@ -45,7 +45,7 @@
   @if (residuosVisiveis().length === 0) { <p class="empty">Nenhum resíduo encontrado.</p> } @else {
     <div class="waste-list">
       @for (residuo of residuosVisiveis(); track residuo.idResiduo) {
-        <article class="waste-card">
+        <article class="card waste-card">
           @if (imagemDoResiduo(residuo.idResiduo); as image) {
             @if (preview(image.idImagem); as src) { <img class="waste-photo" [src]="src" [alt]="'Fotografia de ' + residuo.nome" /> }
           }
