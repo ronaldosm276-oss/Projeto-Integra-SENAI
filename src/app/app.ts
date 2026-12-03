@@ -16,6 +16,7 @@ export class App {
   protected sidebarCompacta = false;
   protected menuMobileAberto = false;
   protected debugProfilesAberto = false;
+  protected interfaceMobileOperador = false;
 
   protected get navigationItems(): NavigationItem[] {
     const session = this.auth.session();
@@ -37,6 +38,10 @@ export class App {
 
   protected fecharMenuMobile(): void {
     this.menuMobileAberto = false;
+  }
+
+  protected alternarInterfaceOperador(): void {
+    this.interfaceMobileOperador = !this.interfaceMobileOperador;
   }
 
   protected alternarPerfisDebug(): void {
