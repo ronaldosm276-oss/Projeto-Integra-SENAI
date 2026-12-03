@@ -20,7 +20,7 @@ export class Marketplace {
     return this.anuncios().filter((item) => {
       const waste = this.data.wasteForListing(item);
       const text = `${item.titulo} ${item.descricao} ${waste?.nome ?? ''}`.toLocaleLowerCase('pt-BR');
-      return item.status === 'ATIVO' && (!term || text.includes(term)) &&
+      return this.data.anuncioVigente(item) && (!term || text.includes(term)) &&
         (this.modalidade() === 'Todas' || item.modalidade === this.modalidade()) &&
         (this.classificacao() === 'Todas' || waste?.classificacao === this.classificacao());
     });

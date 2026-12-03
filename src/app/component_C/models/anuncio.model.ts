@@ -11,3 +11,9 @@ export interface Anuncio {
   status: 'ATIVO' | 'PAUSADO' | 'ENCERRADO';
   modalidade: 'VENDA' | 'DOAÇÃO' | 'TROCA';
 }
+
+/** Dados informados pelo gestor ao publicar um anuncio. */
+export type NovoAnuncio = Pick<
+  Anuncio,
+  'idLote' | 'titulo' | 'descricao' | 'quantidadeOfertada' | 'preco' | 'dataExpiracao' | 'modalidade'
+>;

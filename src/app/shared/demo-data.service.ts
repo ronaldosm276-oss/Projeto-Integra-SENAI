@@ -9,6 +9,7 @@ import type { Destinacao } from '../component_D/models/destinacao.model';
 import type { Mensagem } from '../component_D/models/mensagem.model';
 import type { Negociacao } from '../component_D/models/negociacao.model';
 import type { ItemNegociacao } from '../component_D/models/item-negociacao.model';
+import { DEMO_IMAGE_PREVIEWS, INITIAL_DATA } from './demo-seed';
 
 export type DemoRole = 'ADMINISTRADOR' | 'GESTOR' | 'OPERADOR';
 
@@ -72,37 +73,12 @@ export const DEMO_STORAGE_KEYS: Record<keyof DemoDataset, string> = {
 
 const PREVIEW_CACHE_KEY = 'resicontrol_demo_image_previews';
 const SEED_VERSION_KEY = 'resicontrol_demo_seed_version';
-const DEMO_SEED_VERSION = '2';
-
-const INITIAL_DATA: DemoDataset = {
-  companies: [
-    { idEmpresa: 1, razaoSocial: 'EcoVerde Reciclagem Ltda.', nomeFantasia: 'EcoVerde', cnpj: '12345678000190', email: 'contato@ecoverde.demo', telefone: '11999990001', cep: '01001000', logradouro: 'Rua das Palmeiras', numero: '120', bairro: 'Centro', cidade: 'São Paulo', estado: 'SP', dataCadastro: '2026-10-01', ativo: true },
-    { idEmpresa: 2, razaoSocial: 'MetalNorte Indústria S.A.', nomeFantasia: 'MetalNorte', cnpj: '23456789000101', email: 'contato@metalnorte.demo', telefone: '31999990002', cep: '30110000', logradouro: 'Av. Industrial', numero: '800', bairro: 'Distrito Industrial', cidade: 'Belo Horizonte', estado: 'MG', dataCadastro: '2026-10-02', ativo: true },
-    { idEmpresa: 3, razaoSocial: 'Madeira Circular Comércio Ltda.', nomeFantasia: 'Madeira Circular', cnpj: '34567890000112', email: 'contato@madeiracircular.demo', telefone: '41999990003', cep: '80010000', logradouro: 'Rua das Araucárias', numero: '45', bairro: 'Rebouças', cidade: 'Curitiba', estado: 'PR', dataCadastro: '2026-10-03', ativo: true },
-  ],
-  users: [
-    { idUsuario: 1, idEmpresa: 1, nome: 'Ana Costa', cpf: '11111111111', email: 'ana@ecoverde.demo', telefone: '11988880001', cargo: 'GESTOR', ativo: true, dataCadastro: '2026-10-01' },
-    { idUsuario: 2, idEmpresa: 1, nome: 'Rafael Lima', cpf: '22222222222', email: 'rafael@ecoverde.demo', telefone: '11988880002', cargo: 'OPERADOR', ativo: true, dataCadastro: '2026-10-03' },
-    { idUsuario: 3, idEmpresa: 2, nome: 'Beatriz Souza', cpf: '33333333333', email: 'beatriz@metalnorte.demo', telefone: '31988880003', cargo: 'GESTOR', ativo: true, dataCadastro: '2026-10-04' },
-    { idUsuario: 4, idEmpresa: 2, nome: 'Caio Mendes', cpf: '44444444444', email: 'caio@metalnorte.demo', telefone: '31988880004', cargo: 'OPERADOR', ativo: true, dataCadastro: '2026-10-05' },
-    { idUsuario: 5, idEmpresa: 3, nome: 'Lia Martins', cpf: '55555555555', email: 'lia@madeiracircular.demo', telefone: '41988880005', cargo: 'GESTOR', ativo: true, dataCadastro: '2026-10-06' },
-    { idUsuario: 6, idEmpresa: 3, nome: 'Pedro Alves', cpf: '66666666666', email: 'pedro@madeiracircular.demo', telefone: '41988880006', cargo: 'OPERADOR', ativo: true, dataCadastro: '2026-10-07' },
-    { idUsuario: 99, idEmpresa: 1, nome: 'Admin ResiControl', cpf: '99999999999', email: 'admin@resicontrol.demo', telefone: '11988889999', cargo: 'ADMINISTRADOR', ativo: true, dataCadastro: '2026-10-01' },
-  ],
-  storage: [
-    { idLocal: 1, idEmpresa: 1, nome: 'Galpão de triagem', descricao: 'Armazenamento de materiais triados.', ativo: true },
-    { idLocal: 2, idEmpresa: 1, nome: 'Área de plásticos', descricao: 'Área destinada a resíduos plásticos.', ativo: true },
-    { idLocal: 3, idEmpresa: 2, nome: 'Pátio metálico', descricao: 'Armazenamento de resíduos metálicos.', ativo: true },
-    { idLocal: 4, idEmpresa: 2, nome: 'Depósito de papel', descricao: 'Armazenamento de resíduos de papel.', ativo: true },
-    { idLocal: 5, idEmpresa: 3, nome: 'Pátio de madeira', descricao: 'Armazenamento de resíduos de madeira.', ativo: true },
-  ],
-  // Não há resíduos/lotes/anúncios de exemplo sem fotografias e registros coerentes no schema.
-  wastes: [], images: [], batches: [], listings: [], negotiations: [], negotiationItems: [], messages: [], destinations: [], destinationNegotiations: [],
-};
+const DEMO_SEED_VERSION = '3';
+const SEED_IMAGE_PREFIX = '/demo/seed/images/';
 
 @Injectable({ providedIn: 'root' })
 export class DemoDataService {
-  readonly data = signal<DemoDataset>(INITIAL_DATA);
+  readonly data = signal<DemoDataset>(structuredClone(INITIAL_DATA));
 
   constructor() { this.initialize(); }
 
@@ -115,11 +91,12 @@ export class DemoDataService {
     for (const name of Object.keys(DEMO_STORAGE_KEYS) as (keyof DemoDataset)[]) {
       const key = DEMO_STORAGE_KEYS[name];
       const existing = this.safeRead<DemoDataset[typeof name]>(key);
-      const value = existing ?? INITIAL_DATA[name];
+      const value = existing ?? structuredClone(INITIAL_DATA[name]);
       if (existing === null) this.safeWrite(key, value);
       (loaded[name] as DemoDataset[typeof name]) = value;
     }
     this.data.set(loaded);
+    this.seedImagePreviews(loaded.images);
     try { localStorage.setItem(SEED_VERSION_KEY, DEMO_SEED_VERSION); } catch { /* keep in-memory mode */ }
   }
 
@@ -138,6 +115,8 @@ export class DemoDataService {
     const rows = this.collection(name) as unknown as Record<string, number>[];
     return rows.reduce((max, row) => Math.max(max, row[field] ?? 0), 0) + 1;
   }
+
+  // ---------- relacionamentos ----------
 
   companyForUser(userId: number): DemoCompany | undefined {
     const user = this.collection('users').find((item) => item.idUsuario === userId);
@@ -165,6 +144,76 @@ export class DemoDataService {
     return this.collection('wastes').find((item) => item.idResiduo === lot?.idResiduo);
   }
 
+  /** Empresa anunciante (vendedor) e solicitante (comprador) de uma negociacao. */
+  negotiationCompanies(negotiation: DemoNegotiation): { sellerId: number | null; buyerId: number } {
+    const listing = this.collection('listings').find((item) => item.idAnuncio === negotiation.id_anuncio);
+    const seller = listing ? this.companyForListing(listing) : undefined;
+    return { sellerId: seller?.idEmpresa ?? null, buyerId: negotiation.id_empresa_solicitante };
+  }
+
+  // ---------- regras de saldo e vigencia ----------
+
+  /** Data local de hoje no formato AAAA-MM-DD. */
+  hojeLocal(): string {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
+  }
+
+  arredondar(valor: number): number { return Math.round(valor * 1000) / 1000; }
+
+  /** Anuncio ATIVO e nao expirado. */
+  anuncioVigente(listing: DemoListing): boolean {
+    return listing.status === 'ATIVO' && (!listing.dataExpiracao || listing.dataExpiracao >= this.hojeLocal());
+  }
+
+  /** Saldo do lote = quantidade inicial - itens de negociacoes CONCLUIDAS. */
+  saldoDoLote(idLote: number): number {
+    const lote = this.collection('batches').find((item) => item.idLote === idLote);
+    if (!lote) return 0;
+    const concluidas = new Set(this.collection('negotiations').filter((n) => n.status === 'CONCLUIDA').map((n) => n.id_negociacao));
+    const usado = this.collection('negotiationItems')
+      .filter((item) => item.id_lote === idLote && concluidas.has(item.id_negociacao))
+      .reduce((total, item) => total + item.quantidade, 0);
+    return Math.max(0, this.arredondar(lote.quantidadeInicial - usado));
+  }
+
+  /** Quantidade ja vendida (negociacoes CONCLUIDAS) de um anuncio. */
+  quantidadeConcluidaNoAnuncio(idAnuncio: number): number {
+    const total = this.collection('negotiations')
+      .filter((n) => n.id_anuncio === idAnuncio && n.status === 'CONCLUIDA')
+      .reduce((soma, n) => soma + n.quantidade_solicitada, 0);
+    return this.arredondar(total);
+  }
+
+  /** Quantidade ja reservada (ACEITA ou CONCLUIDA) de um anuncio. */
+  quantidadeComprometidaNoAnuncio(idAnuncio: number): number {
+    const total = this.collection('negotiations')
+      .filter((n) => n.id_anuncio === idAnuncio && (n.status === 'ACEITA' || n.status === 'CONCLUIDA'))
+      .reduce((soma, n) => soma + n.quantidade_solicitada, 0);
+    return this.arredondar(total);
+  }
+
+  /** Quanto ainda pode ser solicitado em um anuncio. */
+  disponivelNoAnuncio(idAnuncio: number): number {
+    const anuncio = this.collection('listings').find((item) => item.idAnuncio === idAnuncio);
+    if (!anuncio) return 0;
+    const restanteDoAnuncio = anuncio.quantidadeOfertada - this.quantidadeComprometidaNoAnuncio(idAnuncio);
+    return Math.max(0, this.arredondar(Math.min(restanteDoAnuncio, this.saldoDoLote(anuncio.idLote))));
+  }
+
+  /** Quanto do lote ainda pode ser colocado em um NOVO anuncio. */
+  quantidadeLivreParaAnunciar(idLote: number): number {
+    const hoje = this.hojeLocal();
+    const emAberto = this.collection('listings')
+      .filter((a) => a.idLote === idLote && (a.status === 'ATIVO' || a.status === 'PAUSADO') && (!a.dataExpiracao || a.dataExpiracao >= hoje))
+      .reduce((total, a) => total + Math.max(0, a.quantidadeOfertada - this.quantidadeConcluidaNoAnuncio(a.idAnuncio)), 0);
+    return Math.max(0, this.arredondar(this.saldoDoLote(idLote) - emAberto));
+  }
+
+  // ---------- imagens ----------
+
   saveImagePreview(id: number, dataUrl: string): void {
     const previews = this.safeRead<Record<number, string>>(PREVIEW_CACHE_KEY) ?? {};
     previews[id] = dataUrl;
@@ -173,25 +222,40 @@ export class DemoDataService {
 
   imagePreview(id: number): string | null { return this.safeRead<Record<number, string>>(PREVIEW_CACHE_KEY)?.[id] ?? null; }
 
+  // ---------- reset ----------
+
   restoreSeed(): void {
     try {
       for (const key of Object.values(DEMO_STORAGE_KEYS)) localStorage.removeItem(key);
-      for (const key of Object.keys(localStorage)) if (key.startsWith('resicontrol_demo_v1_backup_')) localStorage.removeItem(key);
+      for (const key of Object.keys(localStorage)) if (/^resicontrol_demo_v\d+_backup_/.test(key)) localStorage.removeItem(key);
       localStorage.removeItem(PREVIEW_CACHE_KEY);
       localStorage.removeItem('gestao-residuos:v2:residuos');
       localStorage.removeItem('gestao-residuos:v2:armazenamentos');
       localStorage.removeItem('gestao-residuos:v2:lotes');
       localStorage.removeItem(SEED_VERSION_KEY);
     } catch { /* reset in-memory data even without storage access */ }
-    this.data.set(INITIAL_DATA);
+    this.data.set(structuredClone(INITIAL_DATA));
     this.initialize();
   }
 
+  private seedImagePreviews(images: DemoImage[]): void {
+    const previews = this.safeRead<Record<number, string>>(PREVIEW_CACHE_KEY) ?? {};
+    let alterado = false;
+    for (const image of images) {
+      if (!image.caminhoRelativo.startsWith(SEED_IMAGE_PREFIX) || previews[image.idImagem]) continue;
+      const preview = DEMO_IMAGE_PREVIEWS[image.idImagem];
+      if (preview) { previews[image.idImagem] = preview; alterado = true; }
+    }
+    if (alterado) this.safeWrite(PREVIEW_CACHE_KEY, previews);
+  }
+
+  /** Versao nova do seed: guarda os dados antigos como backup e comeca do zero. */
   private archivePreviousSeed(version: string): void {
-    if (version !== '1') return;
     for (const key of Object.values(DEMO_STORAGE_KEYS)) {
       const oldValue = localStorage.getItem(key);
-      if (oldValue !== null) localStorage.setItem(`resicontrol_demo_v1_backup_${key}`, oldValue);
+      if (oldValue !== null) {
+        try { localStorage.setItem(`resicontrol_demo_v${version}_backup_${key}`, oldValue); } catch { /* sem espaco: segue sem backup */ }
+      }
       localStorage.removeItem(key);
     }
     localStorage.removeItem(PREVIEW_CACHE_KEY);

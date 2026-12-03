@@ -1,0 +1,35 @@
+RESICONTROL - PROBLEMAS TECNICOS ENCONTRADOS
+(marcar [x] quando resolvido)
+
+FLUXOS
+[x] Services do modulo D retornavam modoDemonstrativoAtivo() = false e lancavam erro em criar/enviar/atualizarStatus/registrar (Etapa 1).
+[ ] modoDemonstrativoAtivo() ainda existe como legado (sempre true); remover das telas de D na Etapa 8.
+[ ] Publicar anuncio: botao desabilitado em component_C/anuncios (Etapa 4C).
+[ ] Nao existe acao de "solicitar negociacao" nas telas (Etapa 4C/4D).
+[ ] Login (component_A/login) so mostra mensagem de erro; entrada so pelo modo debug (Etapa 3).
+[ ] Rotas /admin/painel e /admin/assinaturas estao comentadas, mas HOME_BY_ROLE e o menu apontam para elas -> admin cai em 404 (Etapa 3).
+[ ] Solicitar empresa (3 etapas) termina em botao desabilitado (Etapa 4A).
+[ ] Detalhes da negociacao nao mostram itens/lotes (comentario pendente no HTML) (Etapa 4D).
+
+VISUAL
+[ ] Cada modulo tem CSS proprio: 3 estilos de formulario e 3 de card (Etapa 2).
+[ ] component_D: .botao-detalhes, .botao-mensagens (negociacoes.css), .conversa/.botao-mensagens (detalhes.css) e .vinculo (destinacoes.css) estao DENTRO de @media, entao no desktop ficam sem estilo.
+[ ] Icones sao simbolos de texto (Etapa 2).
+
+CODIGO
+[ ] Mistura de estilos: A e D usam *ngIf/*ngFor/CommonModule; B e C usam @if/@for e signals (Etapa 8).
+[ ] B usa @Service() e A/D usam @Injectable: padronizar.
+[ ] DebugSessionService.enterAs navega duas vezes (duas chamadas a navigateByUrl).
+[ ] Usuarios.ts mantem copia propria da lista e persiste por conta propria (Etapa 4A).
+[ ] Models: A/B/C em camelCase e D em snake_case (mapear na borda do service quando a API existir).
+[ ] Seed tinha CPFs/CNPJs invalidos (corrigido no seed v3).
+
+BANCO (alinhar com a equipe de backend)
+[ ] negociacoes.data_conclusao e NOT NULL, mas negociacao pendente nao tem data de conclusao. Deve aceitar NULL.
+[ ] Precisoes diferentes: negociacoes.quantidade_solicitada (12,3) x itens_negociacao.quantidade (10,2).
+[ ] usuarios.id_empresa e obrigatorio: o ADMINISTRADOR precisa de uma "empresa da plataforma" ou id_empresa nulo so para ele.
+[ ] Nao existe coluna de saldo do lote: o saldo e calculado (inicial - itens de negociacoes CONCLUIDAS).
+[ ] Tabela mensagens esta sem charset/collation.
+[ ] Faltam triggers/procedures: impedir auto-negociacao, validar saldo, baixar saldo ao concluir, expirar anuncios.
+[ ] Residuo aponta para um local de armazenamento e para um usuario; o schema nao garante que ambos sejam da mesma empresa.
+[ ] Campo "ativo" e bool? no C# e NOT NULL no SQL.

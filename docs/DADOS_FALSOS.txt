@@ -1,0 +1,32 @@
+RESICONTROL - DADOS FALSOS DA DEMONSTRACAO
+Tudo o que esta aqui deve ser APAGADO quando o backend for integrado.
+
+ONDE ESTAO
+- src/app/shared/demo-seed.ts  -> TODOS os dados fficticios (unico arquivo).
+- src/app/shared/demo-data.service.ts -> le o seed e grava no localStorage.
+
+COMO APAGAR NA INTEGRACAO
+1. Ligar APP_CONFIG.useApi (src/app/shared/app-config.ts) e trocar os services pela versao HTTP.
+2. Apagar demo-seed.ts e, quando nenhum service depender, demo-data.service.ts.
+3. Remover o botao "Restaurar dados demonstrativos" e o "Testar site debug" (navigation.config.ts).
+
+CONTEUDO DO SEED (versao 3)
+- 3 empresas: EcoVerde (SP), MetalNorte (MG), Madeira Circular (PR). CNPJs com digito verificador valido, mas ficticios.
+- 7 usuarios: 2 por empresa (1 GESTOR + 1 OPERADOR) e 1 ADMINISTRADOR (id 99, vinculado a empresa 1 so por limitacao do schema). CPFs ficticios validos.
+- Nenhuma senha e guardada. O acesso na demo e pelo "Testar site debug" (perfis fixos).
+- 5 locais de armazenamento.
+- 7 residuos, cada um com 1 foto (imagem SVG gerada no codigo, nao e arquivo).
+- 7 lotes.
+- 7 anuncios: 4 ativos, 1 expirado (nao aparece no marketplace), 1 pausado, 1 encerrado.
+- 5 negociacoes: PENDENTE, ACEITA, CONCLUIDA, RECUSADA e CANCELADA, com seus itens.
+- 6 mensagens (negociacoes 1, 2 e 3).
+- 1 destinacao (RECICLAGEM) vinculada a negociacao 3.
+
+CHAVES DO localStorage USADAS PELA DEMO
+resicontrol_demo_companies, _users, _storage, _wastes, _images, _batches, _listings,
+_negotiations, _negotiation_items, _messages, _destinations, _destination_negotiations,
+resicontrol_demo_image_previews, resicontrol_demo_seed_version, resicontrol_demo_session
+e backups resicontrol_demo_v<versao>_backup_*.
+
+OBSERVACAO
+Ao subir a versao do seed, os dados antigos do navegador sao salvos como backup e substituidos.
