@@ -1,30 +1,27 @@
-
-import { Component } from '@angular/core';
-import {
-  RouterLink,
-  RouterLinkActive,
-  RouterOutlet
-} from '@angular/router';
-
-import { DebugSessionService } from './shared/debug-session.service';
+import { Component, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from './component_A/services/auth.service';
 
 @Component({
   selector: 'app-root',
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
 export class App {
-
-  constructor(public auth: DebugSessionService) {}
-
-  sair(): void {
-    this.auth.endSession();
+  readonly erro = signal('');
+  constructor(public auth: AuthService) {
+    this.auth.recuperarSessao().subscribe({
+      error: () => {
+        /* Visitante sem sessão. */
+      },
+    });
   }
-
-  restaurarDados(): void {
-    if (confirm('Deseja restaurar os dados de demonstração?')) {
-      this.auth.restoreDemoEnvironment();
-    }
+  sair(): void {
+    this.auth
+      .sair()
+      .subscribe({
+        error: () => this.erro.set('Não foi possível encerrar a sessão. Tente novamente.'),
+      });
   }
 }
