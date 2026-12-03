@@ -1,28 +1,10 @@
 <div class="workspace">
-  <aside class="sidebar">
-    <a class="brand" routerLink="/marketplace" aria-label="ResiControl, página inicial">
-      <span class="brand-mark" aria-hidden="true">♻</span>
-      <span><strong>ResiControl</strong><small>Gestão inteligente</small></span>
-    </a>
-
-    <div class="nav-caption">AMBIENTE</div>
-    <nav aria-label="Navegação principal">
-      <a class="nav-item" routerLink="/marketplace" aria-current="page"><span class="nav-icon">⌂</span> Visão geral</a>
-      <a class="nav-item active" routerLink="/marketplace" aria-current="page"><span class="nav-icon">▦</span> Marketplace</a>
-      <a class="nav-item" href="#catalogo"><span class="nav-icon">♻</span> Materiais</a>
-    </nav>
-
-    <div class="sidebar-note">
-      <span class="note-icon">✳</span>
-      <strong>Economia circular</strong>
-      <p>Conectando resíduos a novas possibilidades.</p>
-    </div>
-  </aside>
-
   <main class="main-content">
     <header class="topbar">
-      <div class="breadcrumbs"><span>ResiControl</span><span class="crumb-separator">/</span><strong>Marketplace</strong></div>
-      <div class="topbar-right"><div class="avatar" aria-label="ResiControl">RC</div></div>
+      <div class="breadcrumbs">
+        <span>ResPro</span><span class="crumb-separator">/</span><strong>Marketplace</strong>
+      </div>
+      <div class="topbar-right"><div class="avatar" aria-label="ResPro">RP</div></div>
     </header>
 
     <section class="page-content">
@@ -32,71 +14,152 @@
           <h1>Marketplace</h1>
           <p class="page-subtitle">Encontre materiais e oportunidades de reaproveitamento.</p>
         </div>
-        <div class="heading-actions"><div class="listing-count"><strong>{{ anunciosFiltrados().length }}</strong><span>anúncios disponíveis</span></div><a class="publish-link" routerLink="/marketplace/anuncios/novo"><span aria-hidden="true">＋</span> Publicar anúncio</a></div>
+        <div class="heading-actions">
+          <div class="listing-count">
+            <strong>{{ anunciosFiltrados().length }}</strong
+            ><span>anúncios disponíveis</span>
+          </div>
+          <a class="publish-link" routerLink="/marketplace/anuncios/novo"
+            ><span aria-hidden="true">＋</span> Publicar anúncio</a
+          >
+        </div>
       </div>
 
       <section class="search-panel" aria-label="Pesquisa e filtros do catálogo">
-          <label class="search-box">
+        <label class="search-box">
           <span class="search-icon" aria-hidden="true">⌕</span>
-          <input type="search" placeholder="Busque pelo título ou descrição do anúncio..." [value]="pesquisa()" (input)="atualizarPesquisa($event)" />
+          <input
+            type="search"
+            placeholder="Busque pelo título ou descrição do anúncio..."
+            [value]="pesquisa()"
+            (input)="atualizarPesquisa($event)"
+          />
         </label>
         <div class="filters-row">
           <div class="filter-group">
             <label for="modalidade">Modalidade</label>
             <select id="modalidade" [value]="modalidade()" (change)="atualizarModalidade($event)">
-              <option value="Todas">Todas</option><option value="VENDA">Venda</option><option value="DOAÇÃO">Doação</option><option value="TROCA">Troca</option>
+              <option value="Todas">Todas</option>
+              <option value="VENDA">Venda</option>
+              <option value="DOAÇÃO">Doação</option>
+              <option value="TROCA">Troca</option>
             </select>
           </div>
           <div class="filter-group">
             <label for="classificacao">Classificação do resíduo</label>
-            <select id="classificacao" [value]="classificacao()" (change)="atualizarClassificacao($event)">
+            <select
+              id="classificacao"
+              [value]="classificacao()"
+              (change)="atualizarClassificacao($event)"
+            >
               <option>Todas</option>
               <option value="PERIGOSO">Perigoso</option>
               <option value="NAO_PERIGOSO">Não perigoso</option>
               <option value="NAO_CLASSIFICADO">Não classificado</option>
             </select>
           </div>
-          <button class="clear-button" type="button" (click)="limparFiltros()">Limpar filtros <span aria-hidden="true">↺</span></button>
+          <button class="clear-button" type="button" (click)="limparFiltros()">
+            Limpar filtros <span aria-hidden="true">↺</span>
+          </button>
         </div>
       </section>
 
       <div class="catalog-heading" id="catalogo">
-        <div><h2>Materiais disponíveis</h2><p>Anúncios ativos do marketplace</p></div>
+        <div>
+          <h2>Materiais disponíveis</h2>
+          <p>Anúncios ativos do marketplace</p>
+        </div>
       </div>
 
-      @if (anunciosFiltrados().length > 0) {
+      @if (carregando()) {
+        <p role="status">Carregando anúncios...</p>
+      } @else if (erro()) {
+        <p role="alert">{{ erro() }}</p>
+      } @else if (anunciosFiltrados().length > 0) {
         <section class="listing-grid" aria-label="Anúncios disponíveis">
           @for (anuncio of anunciosFiltrados(); track anuncio.idAnuncio) {
             <article class="listing-card">
               <div class="card-accent"></div>
-              @if (imagemUrl(anuncio); as foto) { <img class="listing-photo" [src]="foto" [alt]="'Fotografia de ' + (residuoDo(anuncio)?.nome ?? 'resíduo')" /> }
+              @if (imagemUrl(anuncio); as foto) {
+                <img
+                  class="listing-photo"
+                  [src]="foto"
+                  [alt]="'Fotografia de ' + (residuoDo(anuncio)?.nome ?? 'resíduo')"
+                />
+              }
               <div class="card-topline">
-                <span class="modality-badge" [class]="'modality-badge ' + classeModalidade(anuncio)">{{ anuncio.modalidade }}</span>
-                <span class="classification"><span class="classification-dot"></span>{{ residuoDo(anuncio)?.classificacao || 'Classificação indisponível' }}</span>
+                <span
+                  class="modality-badge"
+                  [class]="'modality-badge ' + classeModalidade(anuncio)"
+                  >{{ anuncio.modalidade }}</span
+                >
+                <span class="classification"
+                  ><span class="classification-dot"></span
+                  >{{ residuoDo(anuncio)?.classificacao || 'Classificação indisponível' }}</span
+                >
               </div>
-              <p class="material-name">{{ residuoDo(anuncio)?.nome || ('Lote #' + anuncio.idLote) }}</p>
+              <p class="material-name">
+                {{ residuoDo(anuncio)?.nome || 'Lote #' + anuncio.idLote }}
+              </p>
               <h3>{{ anuncio.titulo }}</h3>
               <p class="description">{{ anuncio.descricao }}</p>
-              <div class="quantity-block"><span>Quantidade ofertada</span><strong>{{ anuncio.quantidadeOfertada | number:'1.0-2':'pt-BR' }} {{ residuoDo(anuncio)?.unidadeMedida || '' }}</strong></div>
+              <div class="quantity-block">
+                <span>Quantidade ofertada</span
+                ><strong
+                  >{{ anuncio.quantidadeOfertada | number: '1.0-2' : 'pt-BR' }}
+                  {{ residuoDo(anuncio)?.unidadeMedida || '' }}</strong
+                >
+              </div>
               <div class="card-divider"></div>
               <div class="card-bottom">
-                <div class="company-info"><strong>{{ empresaDo(anuncio)?.nomeFantasia || empresaDo(anuncio)?.razaoSocial || ('Lote #' + anuncio.idLote) }}</strong><span>Publicado em {{ anuncio.dataPublicacao | date:'dd/MM/yyyy' }}</span></div>
-                <div class="price"><strong>{{ anuncio.preco | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong></div>
+                <div class="company-info">
+                  <strong>{{
+                    empresaDo(anuncio)?.nomeFantasia ||
+                      empresaDo(anuncio)?.razaoSocial ||
+                      'Lote #' + anuncio.idLote
+                  }}</strong
+                  ><span>Publicado em {{ anuncio.dataPublicacao | date: 'dd/MM/yyyy' }}</span>
+                </div>
+                <div class="price">
+                  <strong>{{
+                    anuncio.preco | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR'
+                  }}</strong>
+                </div>
               </div>
-              <a class="details-link" [routerLink]="['/marketplace/anuncio', anuncio.idAnuncio]">Ver detalhes <span aria-hidden="true">→</span></a>
+              <a class="details-link" [routerLink]="['/marketplace/anuncio', anuncio.idAnuncio]"
+                >Ver detalhes <span aria-hidden="true">→</span></a
+              >
             </article>
           }
         </section>
       } @else {
         <section class="empty-state">
           <div class="empty-icon">⌕</div>
-          <h2>{{ possuiFiltros() ? 'Nenhum anúncio corresponde aos filtros' : 'Não há anúncios disponíveis' }}</h2>
-          <p>{{ possuiFiltros() ? 'Tente ajustar a pesquisa ou os filtros.' : 'Os anúncios ativos aparecerão aqui quando estiverem disponíveis.' }}</p>
-          @if (possuiFiltros()) { <button type="button" class="primary-button" (click)="limparFiltros()">Limpar filtros</button> }
+          <h2>
+            {{
+              possuiFiltros()
+                ? 'Nenhum anúncio corresponde aos filtros'
+                : 'Não há anúncios disponíveis'
+            }}
+          </h2>
+          <p>
+            {{
+              possuiFiltros()
+                ? 'Tente ajustar a pesquisa ou os filtros.'
+                : 'Os anúncios ativos aparecerão aqui quando estiverem disponíveis.'
+            }}
+          </p>
+          @if (possuiFiltros()) {
+            <button type="button" class="primary-button" (click)="limparFiltros()">
+              Limpar filtros
+            </button>
+          }
         </section>
       }
 
-      <footer class="page-footer"><span>ResiControl · Marketplace</span><span>Construindo um futuro com menos resíduos.</span></footer>
+      <footer class="page-footer">
+        <span>ResPro · Marketplace</span><span>Construindo um futuro com menos resíduos.</span>
+      </footer>
     </section>
   </main>
 </div>
