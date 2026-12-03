@@ -1,0 +1,196 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  color: #183126;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.app-frame {
+  min-height: 100vh;
+  background: #f5f8f6;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  gap: clamp(18px, 3vw, 42px);
+  padding: 0 clamp(16px, 3vw, 42px);
+  border-bottom: 1px solid #e2eae5;
+  background: #fff;
+  box-shadow: 0 3px 14px #173d2608;
+}
+
+.app-brand {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  color: #123b29;
+  text-decoration: none;
+}
+
+.brand-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  color: #d6ffe1;
+  background: #087d42;
+  font-size: 25px;
+}
+
+.app-brand strong,
+.app-brand small {
+  display: block;
+}
+
+.app-brand strong {
+  font-size: 17px;
+  letter-spacing: -.35px;
+}
+
+.app-brand small {
+  margin-top: 2px;
+  color: #74877c;
+  font-size: 10px;
+}
+
+.primary-navigation {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.primary-navigation a {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  padding: 0 clamp(9px, 1.2vw, 16px);
+  border-radius: 8px;
+  color: #50635a;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .16s ease, background .16s ease;
+}
+
+.primary-navigation a:hover,
+.primary-navigation a.is-active {
+  color: #096b3a;
+  background: #eaf6ee;
+}
+
+.app-context {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  color: #718078;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.menu-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid #dce8df;
+  border-radius: 9px;
+  background: white;
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: #176b40;
+}
+
+.app-content {
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .app-header {
+    gap: 12px;
+  }
+
+  .app-context {
+    display: none;
+  }
+
+  .primary-navigation {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 1100px) {
+  .app-header {
+    min-height: 64px;
+    justify-content: space-between;
+    padding-inline: 14px;
+  }
+
+  .app-brand small {
+    display: none;
+  }
+
+  .app-brand strong {
+    font-size: 16px;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 22px;
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  .primary-navigation {
+    position: absolute;
+    top: calc(100% + 1px);
+    right: 10px;
+    left: 10px;
+    display: none;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 3px;
+    padding: 9px;
+    border: 1px solid #e2eae5;
+    border-radius: 0 0 12px 12px;
+    background: #fff;
+    box-shadow: 0 14px 24px #102d1b1a;
+  }
+
+  .primary-navigation.is-open {
+    display: flex;
+  }
+
+  .primary-navigation a {
+    min-height: 44px;
+    padding-inline: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}

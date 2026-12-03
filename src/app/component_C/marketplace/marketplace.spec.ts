@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Marketplace } from './marketplace';
 
 describe('Marketplace', () => {
@@ -7,7 +8,8 @@ describe('Marketplace', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Marketplace]
+      imports: [Marketplace],
+      providers: [provideRouter([])],
     })
       .compileComponents();
 

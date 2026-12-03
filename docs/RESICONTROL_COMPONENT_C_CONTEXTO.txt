@@ -318,3 +318,46 @@ Commits de preservação planejados após este registro:
 - Documentação — “Documenta estado atual do ResiControl” (este arquivo).
 
 Este checkpoint documenta configuração preparada, não conexão MySQL testada.
+
+======================================================================
+10. CHECKPOINT DE INTEGRAÇÃO FRONTEND
+Atualizado em 2026-12-02
+======================================================================
+
+Este registro complementa o diagnóstico histórico acima. Os dados das seções anteriores descrevem o checkout de Ronaldo observado naquela data e não devem ser lidos como estado atual da branch experimental.
+
+Branch atual de integração: TesteFrontend, iniciada no checkpoint atualizado de origin/Ronaldo (`ededfec`). A branch Ronaldo e as branches originais foram preservadas. Não houve push.
+
+Módulos presentes na branch experimental:
+- A: origin/nicollas — empresas, usuários, login e painel do gestor.
+- B: origin/helio — resíduos, armazenamentos e lotes.
+- C: base Ronaldo — marketplace, detalhes e publicação.
+- D: origin/Guilherme — negociações, mensagens, detalhes e destinações.
+
+Commits locais de integração:
+- `5a04eec` Integra frontend do Component A
+- `f7e5203` Integra frontend do Component B
+- `552273c` Integra frontend do Component D
+
+O `git status` após o checkpoint D indicou `TesteFrontend...origin/Ronaldo [ahead 45]`. A contagem inclui históricos trazidos pelas mesclagens e não equivale a 45 commits de integração novos. Depois desse checkpoint, foram iniciadas alterações não commitadas para o shell compartilhado, rotas, testes e documentação. Consultar `git status` antes de retomar.
+
+Rotas: `app.routes.ts` compõe A, B, C e D usando `loadChildren`; as telas C continuam lazy via `loadComponent`. A raiz e caminhos não encontrados redirecionam ao marketplace. As rotas disponíveis estão listadas em `docs/RESICONTROL_ARQUITETURA_FRONTEND.txt`.
+
+Shell: começou a implementação de navegação comum no componente raiz (`src/app/app.ts`, `app.html`, `app.css`). O menu aponta para caminhos existentes e recolhe em telas até 1100 px. Os layouts e sidebars internos de alguns módulos foram preservados e posicionados sob o cabeçalho global. A unificação visual detalhada ainda não foi validada visualmente.
+
+Serviços observados:
+- B usa localStorage para resíduos, lotes e armazenamentos; isso não é persistência MySQL.
+- A `EmpresaService` aponta a `https://localhost:7000/api/Empresa`, endereço/rota ainda não comprovados; `UsuarioService` está vazio. A tela de empresa também consulta ViaCEP.
+- D possui chamadas HttpClient, porém `apiUrl` está vazia e a própria interface sinaliza API não configurada.
+- C segue sem integração real de anúncio; catálogo sem anúncios inventados. Os services e dashboard não roteados são scaffolds.
+- O backend, banco e credenciais não foram modificados nesta fase.
+
+Validação após o shell e integração:
+- `npm.cmd run build`: passou; bundle inicial 306,36 kB, sem aviso de orçamento. As rotas de A, B e D geraram chunks lazy.
+- `npm.cmd test -- --watch=false`: 27 arquivos e 33 testes passaram. Foram ajustados testes de criação que não forneciam `provideRouter` e o teste raiz que ainda esperava o template inicial. Também foram adicionados testes de navegação para A, B, C, D, rota inicial e fallback.
+- `git diff --check`: sem erro de whitespace; foi exibido apenas aviso do Git sobre normalização LF/CRLF em `src/app/app.css`.
+- Não foi iniciado `ng serve` nem feita inspeção visual no navegador. Viewports 320, 375, 390, 430, 768, 1024 e 1366 px, zoom 125%, 150% e 200%, e ausência de overflow ainda precisam de validação visual.
+
+Documento geral da integração: `docs/RESICONTROL_ARQUITETURA_FRONTEND.txt`. Ele complementa, sem substituir, o histórico deste contexto do Component C.
+
+Próxima etapa: executar a inspeção visual de rotas, sobreposições e responsividade com `ng serve`; corrigir o que for observado e atualizar o documento geral. A integração com backend só começa após aprovação do frontend.
