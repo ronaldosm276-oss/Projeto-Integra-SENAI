@@ -17,6 +17,20 @@ import { Component } from '@angular/core';
       </section>
     </main>
   `,
-  styles: [`:host{display:block}.eyebrow{color:var(--rc-green-800);font-weight:700;letter-spacing:.08em}.panel{max-width:720px}`],
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .eyebrow {
+        color: var(--rc-green-800);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+      .panel {
+        max-width: 720px;
+      }
+    `,
+  ],
 })
 export class Assinaturas {}

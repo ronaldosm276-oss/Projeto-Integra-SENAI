@@ -5,57 +5,89 @@
       <h1>Bem-vindo, {{ gestor.nome }}!</h1>
       <p>{{ gestor.empresa }} · indicadores e atividades da sua empresa.</p>
     </div>
-    <div class="data-atual">{{ dataAtual() | date:'dd/MM/yyyy' }}</div>
+    <div class="data-atual">{{ dataAtual() | date: 'dd/MM/yyyy' }}</div>
   </header>
 
-  <section class="indicadores">
-    @for (i of indicadores; track i.titulo) {
-      <article class="indicador-card">
-        <div class="indicador-topo">
-          <span>{{ i.titulo }}</span>
-          <div class="indicador-icone" [class]="'indicador-icone ' + i.cor" aria-hidden="true">{{ i.icone }}</div>
-        </div>
-        <strong class="indicador-valor">{{ i.valor }}</strong>
-        <p>{{ i.descricao }}</p>
-      </article>
-    }
-  </section>
-
-  <section class="dashboard-grid">
-    <article class="card">
-      <div class="card-cabecalho">
-        <div><h2>Resíduos cadastrados</h2><p>Últimos seis meses.</p></div>
-      </div>
-      <div class="grafico">
-        <div class="eixo-y">@for (v of escala; track $index) { <span>{{ v }}</span> }</div>
-        <div class="grafico-corpo">
-          <div class="linhas-grafico">@for (v of escala; track $index) { <span></span> }</div>
-          <div class="barras">
-            @for (m of movimentacoes; track m.mes) {
-              <div class="coluna-grafico">
-                <div class="barra-grafico" [style.height.%]="altura(m.quantidade)" [title]="m.mes + ': ' + m.quantidade">
-                  <span class="valor-barra">{{ m.quantidade }}</span>
-                </div>
-                <span class="mes-grafico">{{ m.mes }}</span>
-              </div>
-            }
-          </div>
-        </div>
-      </div>
-    </article>
-
-    <article class="card">
-      <div class="card-cabecalho"><div><h2>Atividades recentes</h2><p>Últimas movimentações da empresa.</p></div></div>
-      <div class="atividades-lista">
-        @for (a of atividades; track $index) {
-          <div class="atividade">
-            <div class="atividade-icone usuario" aria-hidden="true">{{ a.icone }}</div>
-            <div class="atividade-texto">
-              <strong>{{ a.titulo }}</strong><p>{{ a.descricao }}</p><small>{{ a.data | date:'dd/MM/yyyy' }}</small>
+  @if (erro()) {
+    <p role="alert">{{ erro() }}</p>
+  } @else if (!dados()) {
+    <p role="status">Carregando painel...</p>
+  } @else {
+    <section class="indicadores">
+      @for (i of indicadores; track i.titulo) {
+        <article class="indicador-card">
+          <div class="indicador-topo">
+            <span>{{ i.titulo }}</span>
+            <div class="indicador-icone" [class]="'indicador-icone ' + i.cor" aria-hidden="true">
+              {{ i.icone }}
             </div>
           </div>
-        } @empty { <p class="vazio-texto">Nenhuma atividade registrada.</p> }
-      </div>
-    </article>
-  </section>
+          <strong class="indicador-valor">{{ i.valor }}</strong>
+          <p>{{ i.descricao }}</p>
+        </article>
+      }
+    </section>
+
+    <section class="dashboard-grid">
+      <article class="card">
+        <div class="card-cabecalho">
+          <div>
+            <h2>Resíduos cadastrados</h2>
+            <p>Últimos seis meses.</p>
+          </div>
+        </div>
+        <div class="grafico">
+          <div class="eixo-y">
+            @for (v of escala; track $index) {
+              <span>{{ v }}</span>
+            }
+          </div>
+          <div class="grafico-corpo">
+            <div class="linhas-grafico">
+              @for (v of escala; track $index) {
+                <span></span>
+              }
+            </div>
+            <div class="barras">
+              @for (m of movimentacoes; track m.mes) {
+                <div class="coluna-grafico">
+                  <div
+                    class="barra-grafico"
+                    [style.height.%]="altura(m.quantidade)"
+                    [title]="m.mes + ': ' + m.quantidade"
+                  >
+                    <span class="valor-barra">{{ m.quantidade }}</span>
+                  </div>
+                  <span class="mes-grafico">{{ m.mes }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-cabecalho">
+          <div>
+            <h2>Atividades recentes</h2>
+            <p>Últimas movimentações da empresa.</p>
+          </div>
+        </div>
+        <div class="atividades-lista">
+          @for (a of atividades; track $index) {
+            <div class="atividade">
+              <div class="atividade-icone usuario" aria-hidden="true">{{ a.icone }}</div>
+              <div class="atividade-texto">
+                <strong>{{ a.titulo }}</strong>
+                <p>{{ a.descricao }}</p>
+                <small>{{ a.data | date: 'dd/MM/yyyy' }}</small>
+              </div>
+            </div>
+          } @empty {
+            <p class="vazio-texto">Nenhuma atividade registrada.</p>
+          }
+        </div>
+      </article>
+    </section>
+  }
 </section>
