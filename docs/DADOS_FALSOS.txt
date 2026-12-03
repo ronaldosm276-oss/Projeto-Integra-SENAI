@@ -2,8 +2,8 @@ RESICONTROL - DADOS FALSOS DA DEMONSTRACAO
 Tudo o que esta aqui deve ser APAGADO quando o backend for integrado.
 
 ONDE ESTAO
-- src/app/shared/demo-seed.ts  -> TODOS os dados fficticios (unico arquivo).
-- src/app/shared/demo-data.service.ts -> le o seed e grava no localStorage.
+- src/app/shared/demo-seed.ts -> dados iniciais fictícios.
+- src/app/shared/demo-data.service.ts -> lê o seed e grava no localStorage; também guarda dados criados durante o uso da demonstração.
 
 COMO APAGAR NA INTEGRACAO
 1. Ligar APP_CONFIG.useApi (src/app/shared/app-config.ts) e trocar os services pela versao HTTP.
@@ -21,12 +21,21 @@ CONTEUDO DO SEED (versao 3)
 - 5 negociacoes: PENDENTE, ACEITA, CONCLUIDA, RECUSADA e CANCELADA, com seus itens.
 - 6 mensagens (negociacoes 1, 2 e 3).
 - 1 destinacao (RECICLAGEM) vinculada a negociacao 3.
+- Solicitacoes publicas de empresa ficam em `resicontrol_demo_company_requests`; os pedidos guardam dados da empresa e do gestor, nunca a senha.
 
 CHAVES DO localStorage USADAS PELA DEMO
 resicontrol_demo_companies, _users, _storage, _wastes, _images, _batches, _listings,
 _negotiations, _negotiation_items, _messages, _destinations, _destination_negotiations,
-resicontrol_demo_image_previews, resicontrol_demo_seed_version, resicontrol_demo_session
+resicontrol_demo_company_requests, resicontrol_demo_image_previews,
+resicontrol_demo_seed_version, resicontrol_demo_session,
 e backups resicontrol_demo_v<versao>_backup_*.
 
 OBSERVACAO
 Ao subir a versao do seed, os dados antigos do navegador sao salvos como backup e substituidos.
+
+REVISAO DE COBERTURA DO SEED (2026-12-03)
+- Relacionamentos verificados: cada resíduo pertence a usuário e local da mesma empresa; cada lote aponta para resíduo existente; anúncios apontam para lotes existentes; itens apontam para negociações e lotes existentes.
+- Negociações têm participantes de empresas diferentes e cobrem PENDENTE, ACEITA, CONCLUIDA, RECUSADA e CANCELADA. Mensagens pertencem a negociações e usuários participantes.
+- A destinação inicial está vinculada à negociação concluída #3 e às empresas participantes.
+- Os anúncios cobrem VENDA, DOAÇÃO, TROCA, anúncio expirado, pausado e encerrado. A quantidade concluída do anúncio #1 fica abaixo do ofertado.
+- Nenhum registro inicial foi alterado nesta revisão; DEMO_SEED_VERSION permanece 3. A coleção de pedidos públicos inicia vazia e recebe pedidos durante a demonstração.

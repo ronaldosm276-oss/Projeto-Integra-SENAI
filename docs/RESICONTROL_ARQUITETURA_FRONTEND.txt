@@ -91,6 +91,8 @@ O shell é comum, mas as telas ainda conservam layouts próprios. Em especial, M
 
 Base compartilhada iniciada:
 - Paleta institucional verde, fundo claro e superfícies brancas em styles.css e app.css.
+- Tokens reutilizáveis de cor, borda, espaçamento e raio definidos em `src/styles.css`; módulos B e C já usam parte deles nos estilos de suas telas.
+- Módulo B (resíduos, armazenamentos e lotes) iniciou a adoção de classes globais de formulário, botões, cards, badges e estados. Marketplace, publicação e detalhe de anúncio (C) usam tokens compartilhados para cores, ainda com layout e regras CSS locais.
 - Foco de teclado visível para links, botões e campos.
 - Movimento reduzido respeitado no shell.
 - Menu global recolhível até 1100 px.
@@ -151,3 +153,31 @@ Backend/MySQL continua fora do escopo desta fase de integração frontend.
 
 ADENDO — CHECKPOINT DO SHELL (2026-12-02)
 A navegação compartilhada e os testes foram commitados localmente em `c5b0cac Adiciona navegação compartilhada`. Portanto, a observação anterior de que o shell ainda não estava commitado descreve o estado imediatamente anterior a esse commit. O checkpoint atual inclui também `docs/RESICONTROL_ARQUITETURA_FRONTEND.txt` e `src/app/app.routes.spec.ts`. Branch TesteFrontend: 46 commits alcançáveis à frente de origin/Ronaldo, contando históricos mesclados. Nenhum push foi feito.
+
+======================================================================
+ADENDO — ETAPA 3, ACESSO E PAINEL ADMINISTRATIVO (2026-12-03)
+======================================================================
+
+- DebugSessionService.enterAs navega uma vez para a home de HOME_BY_ROLE.
+- Foi criado /admin/painel com contagens globais de empresas, usuários, anúncios ativos e negociações.
+- /admin/assinaturas apresenta apenas texto informativo; a gestão das assinaturas é opcional e não foi implementada.
+- A rota /admin/assinaturas é protegida para ADMINISTRADOR e está disponível no menu administrativo.
+- /admin/empresas abre a listagem com ações de ativação; o botão "Cadastrar uma nova empresa" abre /admin/empresas/nova. A confirmação cria a empresa e o gestor no armazenamento da demonstração.
+- /solicitar-empresa usa formulário separado e grava solicitação pendente em resicontrol_demo_company_requests, sem senha. /admin/empresas permite aprovar (cria empresa e gestor) ou recusar; duplicidades de CNPJ, CPF e e-mail são verificadas.
+- A lista de lotes mostra saldo disponível calculado pelo DemoDataService. Operadores acessam armazenamentos em modo de leitura; o service barra tentativas de escrita sem perfil GESTOR.
+- `/marketplace/anuncios/novo` publica anúncios com AnuncioService e também lista/gerencia ofertas da empresa. No detalhe, gestores de outra empresa abrem negociação via NegociacaoService.
+- Módulo D conectado aos services: lista e status de negociações, itens/pagamento/conclusão, chat e registro de destinação após conclusão.
+- Classes base de UI estão em `src/styles.css`; estilos desktop de ações do módulo D foram corrigidos. Migração visual e inspeção em navegador continuam pendentes.
+- Login demonstrativo procura usuário ativo pelo e-mail e abre a sessão do perfil. O campo de senha é obrigatório no formulário, mas não é validado: o seed não contém senhas. Isto não é autenticação real. Não há senha demonstrativa definida.
+- O marketplace permanece público. A solicitação pública de empresas e a aprovação/recusa administrativa foram implementadas conforme descrito neste documento.
+- `npm.cmd run build -- --no-progress` passou após as alterações de código. Não foram executados ng serve, inspeção visual nem testes nesta etapa.
+- O documento docs/SNAPSHOT_AUTOMATICO.txt não estava presente quando esta etapa começou; o estado foi verificado diretamente nos arquivos e no Git.
+
+======================================================================
+ADENDO — REVISÃO DO SEED E DESIGN SYSTEM (2026-12-03)
+======================================================================
+
+- Revisão estática do seed confirmou vínculos consistentes entre empresas, usuários, resíduos, locais, lotes, anúncios, negociações, mensagens e destinação, além da cobertura dos estados principais. Nenhum registro inicial foi alterado e `DEMO_SEED_VERSION` permanece 3.
+- Tokens compartilhados de cor e superfície foram aplicados parcialmente aos estilos do módulo B e às telas de catálogo, publicação e detalhe de anúncio do módulo C. Os layouts locais ainda não foram unificados.
+- Módulos D e A ainda aguardam migração visual. Biblioteca leve de ícones e revisão de responsividade também permanecem pendentes.
+- `npm.cmd run build -- --no-progress` passou após a migração parcial. Conforme combinado, não houve execução de testes nem inspeção visual; a conferência visual ficará com o usuário.

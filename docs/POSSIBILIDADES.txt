@@ -11,7 +11,7 @@ PRODUTO
 - Regras extras para residuo PERIGOSO (documentos, restricao de anuncio, transportador licenciado).
 - Pagamento real (hoje so registra a forma combinada).
 - Notificacoes (nova solicitacao, nova mensagem).
-- Assinaturas/planos por empresa.
+- Gestão de assinaturas/planos por empresa (opcional; a área atual só informa que a funcionalidade não foi implementada).
 - Anexos no chat e fotos extras por lote.
 - Relatorios e exportacao (PDF/CSV) de destinacoes.
 - Avaliacao entre empresas apos negociacao concluida.

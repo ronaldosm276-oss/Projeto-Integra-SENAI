@@ -4,22 +4,21 @@ RESICONTROL - PROBLEMAS TECNICOS ENCONTRADOS
 FLUXOS
 [x] Services do modulo D retornavam modoDemonstrativoAtivo() = false e lancavam erro em criar/enviar/atualizarStatus/registrar (Etapa 1).
 [ ] modoDemonstrativoAtivo() ainda existe como legado (sempre true); remover das telas de D na Etapa 8.
-[ ] Publicar anuncio: botao desabilitado em component_C/anuncios (Etapa 4C).
-[ ] Nao existe acao de "solicitar negociacao" nas telas (Etapa 4C/4D).
-[ ] Login (component_A/login) so mostra mensagem de erro; entrada so pelo modo debug (Etapa 3).
-[ ] Rotas /admin/painel e /admin/assinaturas estao comentadas, mas HOME_BY_ROLE e o menu apontam para elas -> admin cai em 404 (Etapa 3).
-[ ] Solicitar empresa (3 etapas) termina em botao desabilitado (Etapa 4A).
-[ ] Detalhes da negociacao nao mostram itens/lotes (comentario pendente no HTML) (Etapa 4D).
+[x] Publicação, gestão de anúncios da própria empresa e solicitação de negociação no detalhe estão conectadas aos services (Etapa 4C).
+[ ] Login demonstrativo localiza usuário ativo por e-mail e abre sessão, mas não valida senha; autenticação real e senha demo única seguem pendentes (Etapa 3).
+[x] `/admin/painel` criado com indicadores globais. `/admin/assinaturas` exibe texto simples; gestão de assinaturas é opcional e não implementada (Etapa 3).
+[x] Solicitação pública de empresa persiste pedido pendente; admin aprova/recusa em Empresas (Etapa 4A). O cadastro administrativo está separado. Tela de usuários usa UsuarioService com escopo por empresa e não persiste senha. Falta validação visual do CRUD.
+[x] Etapa 4D: itens/lotes e pagamentos visíveis em detalhes; ações seguem status e papel; mensagens mostram erros reais; destinação pode ser registrada a partir de negociação concluída.
 
 VISUAL
 [ ] Cada modulo tem CSS proprio: 3 estilos de formulario e 3 de card (Etapa 2).
-[ ] component_D: .botao-detalhes, .botao-mensagens (negociacoes.css), .conversa/.botao-mensagens (detalhes.css) e .vinculo (destinacoes.css) estao DENTRO de @media, entao no desktop ficam sem estilo.
+[x] Corrigidos estilos desktop de .botao-detalhes/.botao-mensagens, .conversa e .vinculo do component_D (Etapa 2).
 [ ] Icones sao simbolos de texto (Etapa 2).
 
 CODIGO
 [ ] Mistura de estilos: A e D usam *ngIf/*ngFor/CommonModule; B e C usam @if/@for e signals (Etapa 8).
 [ ] B usa @Service() e A/D usam @Injectable: padronizar.
-[ ] DebugSessionService.enterAs navega duas vezes (duas chamadas a navigateByUrl).
+[x] DebugSessionService.enterAs navega uma vez usando HOME_BY_ROLE.
 [ ] Usuarios.ts mantem copia propria da lista e persiste por conta propria (Etapa 4A).
 [ ] Models: A/B/C em camelCase e D em snake_case (mapear na borda do service quando a API existir).
 [ ] Seed tinha CPFs/CNPJs invalidos (corrigido no seed v3).
