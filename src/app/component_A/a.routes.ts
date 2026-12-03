@@ -1,41 +1,25 @@
-//############ COMENTÁRIO DE GUILHERME ############:
-// Adicione neste array as rotas dos componentes
-// desenvolvidos pela pessoa A.
-
-import { Routes } from '@angular/router';
-
+﻿import { Routes } from '@angular/router';
+import { debugSessionGuard } from '../shared/session.guard';
 import { Empresas } from './empresas/empresas';
 import { Usuarios } from './usuarios/usuarios';
-import { Login } from './login/login';
 import { PainelGestor } from './painel-gestor/painel-gestor';
 
 export const routesA: Routes = [
-  {
-    path: 'cadastro-empresa',
-    component: Empresas,
-  },
-
-  {
-    path: 'login',
-    component: Login,
-  },
-
+  { path: 'cadastro-empresa', component: Empresas, canActivate: [debugSessionGuard], data: { roles: ['ADMINISTRADOR'] } },
+  { path: 'solicitar-empresa', component: Empresas },
   {
     path: 'gestor/painel',
     component: PainelGestor,
-
+    canActivate: [debugSessionGuard],
+    data: { roles: ['ADMINISTRADOR', 'GESTOR'] },
     children: [
       {
         path: 'usuarios',
         component: Usuarios,
+        canActivate: [debugSessionGuard],
+        data: { roles: ['ADMINISTRADOR', 'GESTOR'] },
       },
     ],
   },
-
-  // Compatibilidade com a rota anterior
-  {
-    path: 'gestor/usuarios',
-    redirectTo: 'gestor/painel/usuarios',
-    pathMatch: 'full',
-  },
+  { path: 'gestor/usuarios', redirectTo: 'gestor/painel/usuarios', pathMatch: 'full' },
 ];

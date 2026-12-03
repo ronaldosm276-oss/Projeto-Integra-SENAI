@@ -1,33 +1,15 @@
-//############ COMENTÁRIO DE GUILHERME ############:
-// Adicione neste array as rotas dos componentes desenvolvidos pela pessoa D.
-// Essas rotas serão integradas automaticamente ao app.routes.ts.
-
-import { Routes } from '@angular/router';
-import { Negociacoes } from './negociacoes/negociacoes';
+﻿import { Routes } from '@angular/router';
+import { debugSessionGuard } from '../shared/session.guard';
 import { Destinacoes } from './destinacoes/destinacoes';
-import { Detalhes } from './negociacoes/detalhes/detalhes';
 import { Mensagens } from './mensagens/mensagens';
+import { Detalhes } from './negociacoes/detalhes/detalhes';
+import { Negociacoes } from './negociacoes/negociacoes';
+
+const managerOnly = ['GESTOR'];
 
 export const routesD: Routes = [
-
-     {
-        path: 'negociacoes',
-        component: Negociacoes
-    },
-
-    {
-        path: 'negociacoes/:id/mensagens',
-        component: Mensagens
-    },
-
-    {
-        path: 'negociacoes/:id',
-        component: Detalhes
-    },
-
-    {
-        path: 'destinacoes',
-        component: Destinacoes
-    },
-
+  { path: 'negociacoes', component: Negociacoes, canActivate: [debugSessionGuard], data: { roles: managerOnly } },
+  { path: 'negociacoes/:id/mensagens', component: Mensagens, canActivate: [debugSessionGuard], data: { roles: managerOnly } },
+  { path: 'negociacoes/:id', component: Detalhes, canActivate: [debugSessionGuard], data: { roles: managerOnly } },
+  { path: 'destinacoes', component: Destinacoes, canActivate: [debugSessionGuard], data: { roles: managerOnly } },
 ];

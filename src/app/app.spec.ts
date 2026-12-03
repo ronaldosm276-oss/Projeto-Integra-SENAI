@@ -4,6 +4,7 @@ import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
+    localStorage.removeItem('resicontrol_demo_session');
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter([])],
@@ -22,6 +23,6 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.app-brand strong')?.textContent).toContain('ResiControl');
-    expect(compiled.querySelectorAll('.primary-navigation a').length).toBe(7);
+    expect(compiled.querySelectorAll('.sidebar-navigation a').length).toBe(2);
   });
 });

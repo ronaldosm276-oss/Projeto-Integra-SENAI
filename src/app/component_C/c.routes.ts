@@ -1,13 +1,12 @@
-//############ COMENTÁRIO DE GUILHERME ############:
-// Adicione neste array as rotas dos componentes desenvolvidos pela pessoa C.
-// Essas rotas serão integradas automaticamente ao app.routes.ts.
-
-import { Routes } from '@angular/router';
+﻿import { Routes } from '@angular/router';
+import { debugSessionGuard } from '../shared/session.guard';
 
 export const routesC: Routes = [
   {
     path: 'marketplace/anuncios/novo',
     loadComponent: () => import('./anuncios/anuncios').then((module) => module.Anuncios),
+    canActivate: [debugSessionGuard],
+    data: { roles: ['GESTOR'] },
   },
   {
     path: 'marketplace/anuncio/:id',

@@ -4,92 +4,29 @@
   --rc-green-800: #087d42;
   --rc-green-100: #eaf6ee;
   --rc-canvas: #f5f8f6;
-  --rc-surface: #ffffff;
+  --rc-surface: #fff;
   --rc-text: #183126;
   --rc-muted: #718078;
   --rc-border: #e2eae5;
 }
 
-html,
-body {
-  min-width: 320px;
-  min-height: 100%;
-  margin: 0;
-  background: var(--rc-canvas);
-  color: var(--rc-text);
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
-}
+html, body { min-width: 320px; min-height: 100%; margin: 0; background: var(--rc-canvas); color: var(--rc-text); font-family: Inter, "Segoe UI", Arial, sans-serif; }
+*, *::before, *::after { box-sizing: border-box; }
+button, input, select, textarea { font: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #56b879; outline-offset: 2px; }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid #56b879;
-  outline-offset: 2px;
-}
-
-/* Os módulos A e C ainda mantêm áreas laterais próprias; posiciona-as
-   abaixo da navegação compartilhada enquanto preservamos seus layouts. */
-app-marketplace .workspace {
-  min-height: calc(100vh - 72px);
-}
-
-app-marketplace .sidebar {
-  top: 72px;
-  bottom: auto;
-  height: calc(100vh - 72px);
-}
-
+/* O shell raiz é dono da navegação. Os layouts herdados ficam apenas como conteúdo. */
+app-marketplace .workspace { min-height: auto; }
+app-marketplace .workspace > .sidebar { display: none; }
+app-marketplace .main-content { min-height: 100vh; margin-left: 0; }
 app-marketplace .topbar,
-app-painel-gestor .topbar {
-  top: 72px;
-}
+app-painel-gestor .topbar,
+app-anuncios .publish-topbar,
+app-detalhe-anuncio .detail-topbar { display: none; }
 
-app-painel-gestor .layout {
-  min-height: calc(100vh - 72px);
-}
-
-app-painel-gestor .sidebar {
-  top: 72px;
-  bottom: 0;
-  height: calc(100vh - 72px);
-}
-
-@media (max-width: 1100px) {
-  app-marketplace .workspace {
-    min-height: calc(100vh - 64px);
-  }
-
-  app-marketplace .sidebar {
-    top: 64px;
-    height: calc(100vh - 64px);
-  }
-
-  app-marketplace .topbar,
-  app-painel-gestor .topbar {
-    top: 64px;
-  }
-
-  app-painel-gestor .layout {
-    min-height: calc(100vh - 64px);
-  }
-
-  app-painel-gestor .sidebar {
-    top: 64px;
-    height: calc(100vh - 64px);
-  }
-}
+app-painel-gestor .layout { min-height: auto; }
+app-painel-gestor .layout > .sidebar,
+app-painel-gestor .layout > .overlay { display: none; }
+app-painel-gestor .area-principal { min-height: 100vh; margin-left: 0; }
+app-painel-gestor .btn-menu-desktop,
+app-painel-gestor .btn-menu-mobile { display: none !important; }

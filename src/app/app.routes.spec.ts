@@ -1,29 +1,49 @@
-import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { routes } from './app.routes';
 import { Empresas } from './component_A/empresas/empresas';
+import { Login } from './component_A/login/login';
+import { PainelGestor } from './component_A/painel-gestor/painel-gestor';
 import { PaginaGestao } from './component_B/pagina-gestao/pagina-gestao';
 import { Marketplace } from './component_C/marketplace/marketplace';
 import { Negociacoes } from './component_D/negociacoes/negociacoes';
+import { NotFound } from './not-found';
+import { DEMO_SESSION_KEY } from './shared/debug-session.service';
+import type { DemoRole, DemoSession } from './shared/demo-data.service';
 
-describe('rotas integradas', () => {
+const sessionFor = (cargo: DemoRole): DemoSession => ({
+  userId: cargo === 'ADMINISTRADOR' ? 99 : cargo === 'GESTOR' ? 1 : 2,
+  companyId: cargo === 'ADMINISTRADOR' ? null : 1,
+  name: cargo === 'ADMINISTRADOR' ? 'Admin ResiControl' : cargo === 'GESTOR' ? 'Ana Costa' : 'Rafael Lima',
+  companyName: cargo === 'ADMINISTRADOR' ? null : 'EcoVerde',
+  cargo,
+  scope: cargo === 'ADMINISTRADOR' ? 'global' : 'company',
+});
+
+const selecionarPerfil = (cargo: DemoRole): void => {
+  localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(sessionFor(cargo)));
+};
+
+describe('rotas e acesso demonstrativo', () => {
   beforeEach(async () => {
+    localStorage.removeItem(DEMO_SESSION_KEY);
     await TestBed.configureTestingModule({
       providers: [provideRouter(routes), provideHttpClient()],
     }).compileComponents();
   });
 
-  it('abre o marketplace pela URL direta', async () => {
+  it('abre o Marketplace público pela URL direta', async () => {
     const harness = await RouterTestingHarness.create();
     const page = await harness.navigateByUrl('/marketplace', Marketplace);
 
     expect(page).toBeInstanceOf(Marketplace);
   });
 
-  it('abre a área de resíduos dentro da gestão', async () => {
+  it('operador acessa os módulos de resíduos', async () => {
+    selecionarPerfil('OPERADOR');
     const harness = await RouterTestingHarness.create();
     const page = await harness.navigateByUrl('/gestao-residuos/residuos', PaginaGestao);
 
@@ -31,31 +51,48 @@ describe('rotas integradas', () => {
     expect(harness.routeNativeElement?.querySelector('app-residuos')).not.toBeNull();
   });
 
-  it('abre o cadastro de empresas pela URL direta', async () => {
+  it('administrador acessa o cadastro global de empresas', async () => {
+    selecionarPerfil('ADMINISTRADOR');
     const harness = await RouterTestingHarness.create();
     const page = await harness.navigateByUrl('/cadastro-empresa', Empresas);
 
     expect(page).toBeInstanceOf(Empresas);
   });
 
-  it('abre negociações pela URL direta', async () => {
+  it('gestor acessa negociações', async () => {
+    selecionarPerfil('GESTOR');
     const harness = await RouterTestingHarness.create();
     const page = await harness.navigateByUrl('/negociacoes', Negociacoes);
 
     expect(page).toBeInstanceOf(Negociacoes);
   });
 
-  it('leva o caminho inicial ao marketplace', async () => {
+  it('manda visitante para login ao abrir uma rota privada', async () => {
     const harness = await RouterTestingHarness.create();
-    const page = await harness.navigateByUrl('/', Marketplace);
+    const page = await harness.navigateByUrl('/gestao-residuos/residuos', Login);
 
-    expect(page).toBeInstanceOf(Marketplace);
+    expect(page).toBeInstanceOf(Login);
   });
 
-  it('redireciona um caminho desconhecido ao marketplace', async () => {
+  it('abre login quando a aplicação inicia sem sessão', async () => {
     const harness = await RouterTestingHarness.create();
-    const page = await harness.navigateByUrl('/caminho-inexistente', Marketplace);
+    const page = await harness.navigateByUrl('/', Login);
 
-    expect(page).toBeInstanceOf(Marketplace);
+    expect(page).toBeInstanceOf(Login);
+  });
+
+  it('manda operador de uma rota de gestor para seu painel', async () => {
+    selecionarPerfil('OPERADOR');
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/negociacoes', PainelGestor);
+
+    expect(page).toBeInstanceOf(PainelGestor);
+  });
+
+  it('mostra 404 para uma rota desconhecida', async () => {
+    const harness = await RouterTestingHarness.create();
+    const page = await harness.navigateByUrl('/caminho-inexistente', NotFound);
+
+    expect(page).toBeInstanceOf(NotFound);
   });
 });
