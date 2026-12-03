@@ -1,18 +1,18 @@
-<main class="detail-page">
-  <header class="detail-topbar">
-    <a class="brand" routerLink="/marketplace"><span class="brand-mark" aria-hidden="true">♻</span><strong>ResiControl</strong></a>
-    <span class="section-name">Marketplace <span aria-hidden="true">/</span> Detalhes</span>
-  </header>
-
-  <section class="detail-content">
-    <a class="back-link" routerLink="/marketplace"><span aria-hidden="true">←</span> Voltar ao marketplace</a>
-    <p class="eyebrow">DETALHES DO ANÚNCIO</p>
-    <h1>Anúncio #{{ idAnuncio }}</h1>
-    <div class="pending-card">
-      <div class="pending-icon" aria-hidden="true">i</div>
-      <h2>Os detalhes ainda não estão disponíveis</h2>
-      <p>O backend ainda não oferece uma consulta de anúncio por identificador. Quando esse endpoint estiver disponível, esta página poderá apresentar os dados do anúncio e do material associado.</p>
-      <a class="catalog-button" routerLink="/marketplace">Voltar ao catálogo</a>
-    </div>
-  </section>
-</main>
+﻿<main class="detail-page"><section class="detail-content">
+  <a class="back-link" routerLink="/marketplace">← Voltar ao marketplace</a>
+  @if (anuncio(); as item) {
+    <p class="eyebrow">{{ item.modalidade }}</p><h1>{{ item.titulo }}</h1><article class="pending-card">
+      @if (imagemUrl(); as foto) { <img class="waste-photo" [src]="foto" [alt]="residuo()?.nome ?? 'Foto do resíduo'"> }
+      <p>{{ item.descricao }}</p><dl>
+        <dt>Empresa</dt><dd>{{ empresa()?.nomeFantasia || empresa()?.razaoSocial || '—' }}</dd>
+        <dt>Resíduo</dt><dd>{{ residuo()?.nome || '—' }}</dd>
+        <dt>Classificação</dt><dd>{{ residuo()?.classificacao || '—' }}</dd>
+        <dt>Localização</dt><dd>{{ empresa()?.cidade || '—' }}, {{ empresa()?.estado || '' }}</dd>
+        <dt>Quantidade ofertada</dt><dd>{{ item.quantidadeOfertada | number:'1.0-2':'pt-BR' }} {{ residuo()?.unidadeMedida || '' }}</dd>
+        <dt>Preço</dt><dd>{{ item.preco | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</dd>
+        <dt>Lote</dt><dd>{{ lote()?.idLote ?? '—' }}</dd>
+        <dt>Publicado</dt><dd>{{ item.dataPublicacao | date:'dd/MM/yyyy' }}</dd>
+      </dl><p>Solicitações e negociações serão habilitadas após a implementação dos endpoints da API.</p>
+    </article>
+  } @else { <h1>Anúncio não encontrado</h1><p>Não há anúncio cadastrado com este identificador.</p> }
+</section></main>

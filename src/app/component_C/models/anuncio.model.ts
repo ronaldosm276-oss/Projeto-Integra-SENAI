@@ -8,6 +8,6 @@ export interface Anuncio {
   preco: number;
   dataPublicacao: string;
   dataExpiracao: string | null;
-  status: string;
-  modalidade: string;
+  status: 'ATIVO' | 'PAUSADO' | 'ENCERRADO';
+  modalidade: 'VENDA' | 'DOAÇÃO' | 'TROCA';
 }

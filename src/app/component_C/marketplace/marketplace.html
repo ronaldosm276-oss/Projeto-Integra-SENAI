@@ -44,18 +44,17 @@
           <div class="filter-group">
             <label for="modalidade">Modalidade</label>
             <select id="modalidade" [value]="modalidade()" (change)="atualizarModalidade($event)">
-              <option>Todas</option><option>VENDA</option><option>DOAÇÃO</option><option>TROCA</option>
+              <option value="Todas">Todas</option><option value="VENDA">Venda</option><option value="DOAÇÃO">Doação</option><option value="TROCA">Troca</option>
             </select>
           </div>
           <div class="filter-group">
             <label for="classificacao">Classificação do resíduo</label>
-            <select id="classificacao" [value]="classificacao()" (change)="atualizarClassificacao($event)" disabled title="A classificação pertence ao resíduo relacionado ao lote e depende de consulta com relacionamentos.">
+            <select id="classificacao" [value]="classificacao()" (change)="atualizarClassificacao($event)">
               <option>Todas</option>
               <option value="PERIGOSO">Perigoso</option>
               <option value="NAO_PERIGOSO">Não perigoso</option>
               <option value="NAO_CLASSIFICADO">Não classificado</option>
             </select>
-            <small class="filter-hint">Depende do resíduo associado ao lote</small>
           </div>
           <button class="clear-button" type="button" (click)="limparFiltros()">Limpar filtros <span aria-hidden="true">↺</span></button>
         </div>
@@ -70,17 +69,18 @@
           @for (anuncio of anunciosFiltrados(); track anuncio.idAnuncio) {
             <article class="listing-card">
               <div class="card-accent"></div>
+              @if (imagemUrl(anuncio); as foto) { <img class="listing-photo" [src]="foto" [alt]="'Fotografia de ' + (residuoDo(anuncio)?.nome ?? 'resíduo')" /> }
               <div class="card-topline">
                 <span class="modality-badge" [class]="'modality-badge ' + classeModalidade(anuncio)">{{ anuncio.modalidade }}</span>
-                <span class="classification"><span class="classification-dot"></span>{{ anuncio.status }}</span>
+                <span class="classification"><span class="classification-dot"></span>{{ residuoDo(anuncio)?.classificacao || 'Classificação indisponível' }}</span>
               </div>
-              <p class="material-name">Anúncio #{{ anuncio.idAnuncio }}</p>
+              <p class="material-name">{{ residuoDo(anuncio)?.nome || ('Lote #' + anuncio.idLote) }}</p>
               <h3>{{ anuncio.titulo }}</h3>
               <p class="description">{{ anuncio.descricao }}</p>
-              <div class="quantity-block"><span>Quantidade ofertada</span><strong>{{ anuncio.quantidadeOfertada | number:'1.0-2':'pt-BR' }}</strong></div>
+              <div class="quantity-block"><span>Quantidade ofertada</span><strong>{{ anuncio.quantidadeOfertada | number:'1.0-2':'pt-BR' }} {{ residuoDo(anuncio)?.unidadeMedida || '' }}</strong></div>
               <div class="card-divider"></div>
               <div class="card-bottom">
-                <div class="company-info"><strong>Lote #{{ anuncio.idLote }}</strong><span>Publicado em {{ anuncio.dataPublicacao | date:'dd/MM/yyyy' }}</span></div>
+                <div class="company-info"><strong>{{ empresaDo(anuncio)?.nomeFantasia || empresaDo(anuncio)?.razaoSocial || ('Lote #' + anuncio.idLote) }}</strong><span>Publicado em {{ anuncio.dataPublicacao | date:'dd/MM/yyyy' }}</span></div>
                 <div class="price"><strong>{{ anuncio.preco | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong></div>
               </div>
               <a class="details-link" [routerLink]="['/marketplace/anuncio', anuncio.idAnuncio]">Ver detalhes <span aria-hidden="true">→</span></a>
