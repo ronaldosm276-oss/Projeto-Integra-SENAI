@@ -1,4 +1,3 @@
-﻿
 import { Routes } from '@angular/router';
 
 import { Login } from './component_A/login/login';
@@ -10,7 +9,6 @@ import { routesC } from './component_C/c.routes';
 import { routesD } from './component_D/d.routes';
 
 export const routes: Routes = [
-
   { path: '', redirectTo: 'login', pathMatch: 'full' },
 
   { path: 'login', component: Login },
@@ -27,6 +25,5 @@ export const routes: Routes = [
 
   { path: '404', component: NotFound },
 
-  { path: '**', redirectTo: '404' }
-
+  { path: '**', redirectTo: '404' },
 ];
