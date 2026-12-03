@@ -1,33 +1,22 @@
-
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { catchError, map, of } from 'rxjs';
+import { AuthService } from '../component_A/services/auth.service';
+import { UsuarioAutenticado } from '../component_A/models/usuario-autenticado.model';
 
-import { DebugSessionService } from './debug-session.service';
-
-export const debugSessionGuard: CanActivateFn = (route) => {
-
-  const auth = inject(DebugSessionService);
+export const sessionGuard: CanActivateFn = (route) => {
+  const auth = inject(AuthService);
   const router = inject(Router);
-
-  const usuario = auth.session();
-
-  // Se não estiver logado, encaminha para o login.
-  if (!usuario) {
-    return router.parseUrl('/login');
-  }
-
-  const cargosPermitidos = route.data['roles'];
-
-  // Se não tiver o cargo necessário,
-  // retorna para a página inicial do perfil.
-  if (cargosPermitidos && !cargosPermitidos.includes(usuario.cargo)) {
-
-    return router.parseUrl(
-      auth.paginaInicial(usuario.cargo)
-    );
-
-  }
-
-  return true;
-
+  const verificar = (usuario: UsuarioAutenticado) => {
+    const cargos: string[] | undefined = route.data['roles'];
+    return !cargos || cargos.includes(usuario.cargo)
+      ? true
+      : router.parseUrl(auth.paginaInicial(usuario.cargo));
+  };
+  const usuario = auth.usuario();
+  if (usuario) return verificar(usuario);
+  return auth.recuperarSessao().pipe(
+    map(verificar),
+    catchError(() => of(router.parseUrl('/login'))),
+  );
 };
