@@ -1,9 +1,10 @@
+import { Empresa } from '../models/empresa.model';
+import { EmpresaService } from '../services/empresa.service';
 import { Component } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DemoDataService } from '../../shared/demo-data.service';
-import { DebugSessionService } from '../../shared/debug-session.service';
+import { AuthService } from '../services/auth.service';
 import { UsuarioService } from '../services/usuario.service';
 
 import { Usuario, UsuarioCadastro } from '../models/usuario.model';
@@ -23,30 +24,61 @@ export class Usuarios {
   mostrarFormulario = false;
   editandoId: number | null = null;
 
-  mensagemSucesso = '';
-  mensagemErro = '';
+  private readonly mensagemSucessoState = signal<string>('');
+  get mensagemSucesso(): string {
+    return this.mensagemSucessoState();
+  }
+  set mensagemSucesso(valor: string) {
+    this.mensagemSucessoState.set(valor);
+  }
+  private readonly mensagemErroState = signal<string>('');
+  get mensagemErro(): string {
+    return this.mensagemErroState();
+  }
+  set mensagemErro(valor: string) {
+    this.mensagemErroState.set(valor);
+  }
 
   mostrarSenha = false;
   mostrarConfirmarSenha = false;
 
   private readonly usuariosState = signal<Usuario[]>([]);
-  get usuarios(): Usuario[] { return this.usuariosState(); }
-  set usuarios(value: Usuario[]) { this.usuariosState.set(value); }
+  get usuarios(): Usuario[] {
+    return this.usuariosState();
+  }
+  set usuarios(value: Usuario[]) {
+    this.usuariosState.set(value);
+  }
   selectedEmpresaId: number | null = null;
 
   constructor(
-    private readonly demoData: DemoDataService,
-    private readonly session: DebugSessionService,
+    private readonly session: AuthService,
     usuarioService: UsuarioService,
+    private empresaService: EmpresaService,
   ) {
     this.usuarioService = usuarioService;
     this.carregarUsuarios();
+    if (this.administrador)
+      this.empresaService
+        .listarEmpresas()
+        .subscribe({
+          next: (empresas) => (this.empresas = empresas),
+          error: () => (this.mensagemErro = 'Não foi possível carregar empresas.'),
+        });
   }
 
   formulario: UsuarioCadastro = this.formularioVazio();
 
-  get empresas() { return this.demoData.collection('companies'); }
-  get administrador(): boolean { return this.session.session()?.cargo === 'ADMINISTRADOR'; }
+  private readonly empresasState = signal<Empresa[]>([]);
+  get empresas(): Empresa[] {
+    return this.empresasState();
+  }
+  set empresas(valor: Empresa[]) {
+    this.empresasState.set(valor);
+  }
+  get administrador(): boolean {
+    return this.session.usuario()?.cargo === 'ADMINISTRADOR';
+  }
 
   // ==========================================
   // INDICADORES
@@ -66,8 +98,9 @@ export class Usuarios {
 
   private carregarUsuarios(): void {
     this.usuarioService.listarUsuarios().subscribe({
-      next: (usuarios) => this.usuarios = usuarios.map((usuario) => ({ ...usuario, idEmpresa: usuario.idEmpresa ?? 0 })),
-      error: (erro: Error) => this.mensagemErro = erro.message || 'Não foi possível carregar os usuários.',
+      next: (usuarios) => (this.usuarios = usuarios),
+      error: (erro: Error) =>
+        (this.mensagemErro = erro.message || 'Não foi possível carregar os usuários.'),
     });
   }
 
@@ -111,7 +144,7 @@ export class Usuarios {
 
   novoUsuario(): void {
     this.formulario = this.formularioVazio();
-    this.selectedEmpresaId = this.session.session()?.companyId ?? null;
+    this.selectedEmpresaId = this.session.usuario()?.idEmpresa ?? null;
     this.editandoId = null;
     this.mensagemErro = '';
     this.mensagemSucesso = '';
@@ -259,23 +292,11 @@ export class Usuarios {
       return;
     }
 
-    const empresaId = this.administrador ? this.selectedEmpresaId : this.session.session()?.companyId ?? null;
+    const empresaId = this.administrador
+      ? this.selectedEmpresaId
+      : (this.session.usuario()?.idEmpresa ?? null);
     if (empresaId === null) {
       this.mensagemErro = 'Selecione a empresa deste usuário.';
-      return;
-    }
-
-    const cpfDuplicado = this.usuarioService.cpfJaCadastrado(cpf, this.editandoId);
-
-    if (cpfDuplicado) {
-      this.mensagemErro = 'Este CPF já está cadastrado.';
-      return;
-    }
-
-    const emailDuplicado = this.usuarioService.emailJaCadastrado(email, this.editandoId);
-
-    if (emailDuplicado) {
-      this.mensagemErro = 'Este e-mail já está cadastrado.';
       return;
     }
 
@@ -299,19 +320,26 @@ export class Usuarios {
       cpf,
       email,
       telefone,
+      ...(this.formulario.senha ? { senha: this.formulario.senha } : {}),
       cargo: this.formulario.cargo,
-      ativo: this.editandoId === null ? true : this.usuarios.find((item) => item.idUsuario === this.editandoId)?.ativo ?? true,
+      ativo:
+        this.editandoId === null
+          ? true
+          : (this.usuarios.find((item) => item.idUsuario === this.editandoId)?.ativo ?? true),
     };
-    const operacao = this.editandoId !== null
-      ? this.usuarioService.atualizarUsuario(usuario)
-      : this.usuarioService.cadastrarUsuario(usuario);
+    const operacao =
+      this.editandoId !== null
+        ? this.usuarioService.atualizarUsuario(usuario)
+        : this.usuarioService.cadastrarUsuario(usuario);
     operacao.subscribe({
       next: () => {
-        this.mensagemSucesso = this.editandoId !== null ? 'Usuário atualizado.' : 'Usuário cadastrado.';
+        const mensagem = this.editandoId !== null ? 'Usuário atualizado.' : 'Usuário cadastrado.';
         this.carregarUsuarios();
         this.cancelar();
+        this.mensagemSucesso = mensagem;
       },
-      error: (erro: Error) => this.mensagemErro = erro.message || 'Não foi possível salvar o usuário.',
+      error: (erro: Error) =>
+        (this.mensagemErro = erro.message || 'Não foi possível salvar o usuário.'),
     });
   }
 
@@ -354,12 +382,13 @@ export class Usuarios {
       return;
     }
 
-    this.usuarioService.alterarStatus(usuario.idUsuario!).subscribe({
+    this.usuarioService.alterarStatus(usuario.idUsuario!, !usuario.ativo).subscribe({
       next: (atualizado) => {
         this.carregarUsuarios();
         this.mensagemSucesso = atualizado.ativo ? 'Usuário ativado.' : 'Usuário desativado.';
       },
-      error: (erro: Error) => this.mensagemErro = erro.message || 'Não foi possível alterar o status.',
+      error: (erro: Error) =>
+        (this.mensagemErro = erro.message || 'Não foi possível alterar o status.'),
     });
   }
 }
