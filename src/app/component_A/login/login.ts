@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
+import { inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { DebugSessionService } from '../../shared/debug-session.service';
 
 @Component({
   selector: 'app-login',
@@ -10,11 +12,13 @@ import { RouterLink } from '@angular/router';
   styleUrl: './login.css',
 })
 export class Login {
+  private readonly session = inject(DebugSessionService);
   email = '';
   senha = '';
   mensagem = '';
 
   entrar(): void {
-    this.mensagem = 'Não foi possível entrar no momento. Tente novamente mais tarde.';
+    if (!this.email.trim() || !this.senha) { this.mensagem = 'Informe seu e-mail e senha.'; return; }
+    if (!this.session.enterWithEmail(this.email)) this.mensagem = 'E-mail não encontrado ou usuário inativo.';
   }
 }

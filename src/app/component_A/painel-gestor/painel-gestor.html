@@ -5,7 +5,7 @@
       <h1>Bem-vindo, {{ gestor.nome }}!</h1>
       <p>{{ gestor.empresa }} · indicadores e atividades da sua empresa.</p>
     </div>
-    <div class="data-atual">{{ dataAtual | date:'dd/MM/yyyy' }}</div>
+    <div class="data-atual">{{ dataAtual() | date:'dd/MM/yyyy' }}</div>
   </header>
 
   <section class="indicadores">
@@ -13,7 +13,7 @@
       <article class="indicador-card">
         <div class="indicador-topo">
           <span>{{ i.titulo }}</span>
-          <div class="indicador-icone" [ngClass]="i.cor" aria-hidden="true">{{ i.icone }}</div>
+          <div class="indicador-icone" [class]="'indicador-icone ' + i.cor" aria-hidden="true">{{ i.icone }}</div>
         </div>
         <strong class="indicador-valor">{{ i.valor }}</strong>
         <p>{{ i.descricao }}</p>

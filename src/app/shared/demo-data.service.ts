@@ -26,6 +26,13 @@ export interface DemoCompany extends Empresa { idEmpresa: number; ativo: boolean
 export type DemoUser = Omit<Usuario, 'idEmpresa' | 'cargo' | 'senha'> & {
   idUsuario: number; idEmpresa: number; cargo: DemoRole; ativo: boolean;
 };
+export interface DemoCompanyRequest {
+  idSolicitacao: number;
+  empresa: Omit<DemoCompany, 'idEmpresa'>;
+  gestor: { nome: string; cpf: string; email: string; telefone: string };
+  dataSolicitacao: string;
+  status: 'PENDENTE' | 'APROVADA' | 'RECUSADA';
+}
 export type DemoStorage = Armazenamento;
 export type DemoWaste = Residuo;
 export interface DemoImage {
@@ -43,6 +50,7 @@ export interface DemoDestinationNegotiation { id_destinacao: number; id_negociac
 
 export interface DemoDataset {
   companies: DemoCompany[];
+  companyRequests: DemoCompanyRequest[];
   users: DemoUser[];
   storage: DemoStorage[];
   wastes: DemoWaste[];
@@ -58,6 +66,7 @@ export interface DemoDataset {
 
 export const DEMO_STORAGE_KEYS: Record<keyof DemoDataset, string> = {
   companies: 'resicontrol_demo_companies',
+  companyRequests: 'resicontrol_demo_company_requests',
   users: 'resicontrol_demo_users',
   storage: 'resicontrol_demo_storage',
   wastes: 'resicontrol_demo_wastes',
@@ -109,7 +118,7 @@ export class DemoDataService {
 
   nextId<K extends keyof DemoDataset>(name: K): number {
     const idFields: Record<keyof DemoDataset, string> = {
-      companies: 'idEmpresa', users: 'idUsuario', storage: 'idLocal', wastes: 'idResiduo', images: 'idImagem', batches: 'idLote', listings: 'idAnuncio', negotiations: 'id_negociacao', negotiationItems: 'id_item', messages: 'id_mensagem', destinations: 'id_destinacao', destinationNegotiations: 'id_destinacao',
+      companies: 'idEmpresa', companyRequests: 'idSolicitacao', users: 'idUsuario', storage: 'idLocal', wastes: 'idResiduo', images: 'idImagem', batches: 'idLote', listings: 'idAnuncio', negotiations: 'id_negociacao', negotiationItems: 'id_item', messages: 'id_mensagem', destinations: 'id_destinacao', destinationNegotiations: 'id_destinacao',
     };
     const field = idFields[name];
     const rows = this.collection(name) as unknown as Record<string, number>[];

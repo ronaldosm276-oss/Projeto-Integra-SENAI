@@ -34,6 +34,7 @@ const imagem = (idImagem: number, idResiduo: number, dataUpload: string): DemoIm
 });
 
 export const INITIAL_DATA: DemoDataset = {
+  companyRequests: [],
   companies: [
     { idEmpresa: 1, razaoSocial: 'EcoVerde Reciclagem Ltda.', nomeFantasia: 'EcoVerde', cnpj: '11222333000181', email: 'contato@ecoverde.demo', telefone: '11999990001', cep: '01001000', logradouro: 'Rua das Palmeiras', numero: '120', bairro: 'Centro', cidade: 'São Paulo', estado: 'SP', dataCadastro: '2026-10-01', ativo: true },
     { idEmpresa: 2, razaoSocial: 'MetalNorte Indústria S.A.', nomeFantasia: 'MetalNorte', cnpj: '11444777000161', email: 'contato@metalnorte.demo', telefone: '31999990002', cep: '30110000', logradouro: 'Av. Industrial', numero: '800', bairro: 'Distrito Industrial', cidade: 'Belo Horizonte', estado: 'MG', dataCadastro: '2026-10-02', ativo: true },

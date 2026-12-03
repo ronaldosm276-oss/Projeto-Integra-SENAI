@@ -26,8 +26,19 @@ export class DebugSessionService {
     };
     this.session.set(session);
     this.writeSession(session);
-    void this.router.navigateByUrl(role === 'OPERADOR' ? '/gestao-residuos/residuos' : '/gestor/painel');
     void this.router.navigateByUrl(HOME_BY_ROLE[role]);
+  }
+
+  enterWithEmail(email: string): boolean {
+    const user = this.demoData.collection('users').find((item) => item.email.toLowerCase() === email.trim().toLowerCase() && item.ativo);
+    const company = user && this.demoData.collection('companies').find((item) => item.idEmpresa === user.idEmpresa);
+    if (!user || !company || !['ADMINISTRADOR', 'GESTOR', 'OPERADOR'].includes(user.cargo)) return false;
+    const role = user.cargo as DemoRole;
+    const session: DemoSession = { userId: user.idUsuario, companyId: role === 'ADMINISTRADOR' ? null : user.idEmpresa, name: user.nome, companyName: role === 'ADMINISTRADOR' ? null : company.nomeFantasia, cargo: role, scope: role === 'ADMINISTRADOR' ? 'global' : 'company' };
+    this.session.set(session);
+    this.writeSession(session);
+    void this.router.navigateByUrl(HOME_BY_ROLE[role]);
+    return true;
   }
 
   endSession(): void {

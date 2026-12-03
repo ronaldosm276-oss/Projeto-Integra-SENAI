@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
 import { DebugSessionService } from '../../shared/debug-session.service';
 import { DemoDataService } from '../../shared/demo-data.service';
 
@@ -9,14 +9,15 @@ interface Atividade { titulo: string; descricao: string; data: string; icone: st
 @Component({
   selector: 'app-painel-gestor',
   standalone: true,
-  imports: [CommonModule],
+  imports: [DatePipe],
   templateUrl: './painel-gestor.html',
   styleUrl: './painel-gestor.css',
 })
 export class PainelGestor {
   private readonly data = inject(DemoDataService);
   private readonly session = inject(DebugSessionService);
-  protected readonly dataAtual = new Date();
+  private readonly referencia = signal(new Date());
+  protected readonly dataAtual = this.referencia;
 
   private get empresaId(): number { return this.session.session()?.companyId ?? -1; }
   private get usuarios() { return this.data.collection('users').filter((u) => u.idEmpresa === this.empresaId && u.cargo !== 'ADMINISTRADOR'); }

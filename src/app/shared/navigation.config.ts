@@ -26,6 +26,7 @@ export const PUBLIC_NAVIGATION: NavigationItem[] = [
 export const NAVIGATION_BY_ROLE: Record<DemoRole, NavigationItem[]> = {
   OPERADOR: [
     { label: 'Resíduos', icon: '♻', route: '/gestao-residuos/residuos' },
+    { label: 'Armazenamentos', icon: '▣', route: '/gestao-residuos/armazenamentos' },
     DEBUG,
   ],
   GESTOR: [
@@ -34,6 +35,7 @@ export const NAVIGATION_BY_ROLE: Record<DemoRole, NavigationItem[]> = {
     { label: 'Resíduos', icon: '♻', route: '/gestao-residuos/residuos' },
     { label: 'Armazenamentos', icon: '▣', route: '/gestao-residuos/armazenamentos' },
     { label: 'Lotes', icon: '⬡', route: '/gestao-residuos/lotes' },
+    { label: 'Meus anúncios', icon: '▧', route: '/marketplace/anuncios/novo' },
     { label: 'Marketplace', icon: '▧', route: '/marketplace' },
     { label: 'Negociações', icon: '⇄', route: '/negociacoes' },
     { label: 'Destinações', icon: '⌁', route: '/destinacoes' },

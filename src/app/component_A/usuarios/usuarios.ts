@@ -1,19 +1,22 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
+import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DemoDataService, type DemoUser } from '../../shared/demo-data.service';
+import { DemoDataService } from '../../shared/demo-data.service';
 import { DebugSessionService } from '../../shared/debug-session.service';
+import { UsuarioService } from '../services/usuario.service';
 
 import { Usuario, UsuarioCadastro } from '../models/usuario.model';
 
 @Component({
   selector: 'app-usuarios',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [DatePipe, FormsModule],
   styleUrl: './usuarios.css',
   templateUrl: './usuarios.html',
 })
 export class Usuarios {
+  private readonly usuarioService: UsuarioService;
   // Controle da página
   pesquisa = '';
   filtroStatus = 'todos';
@@ -26,14 +29,18 @@ export class Usuarios {
   mostrarSenha = false;
   mostrarConfirmarSenha = false;
 
-  usuarios: Usuario[] = [];
+  private readonly usuariosState = signal<Usuario[]>([]);
+  get usuarios(): Usuario[] { return this.usuariosState(); }
+  set usuarios(value: Usuario[]) { this.usuariosState.set(value); }
   selectedEmpresaId: number | null = null;
 
   constructor(
     private readonly demoData: DemoDataService,
     private readonly session: DebugSessionService,
+    usuarioService: UsuarioService,
   ) {
-    this.usuarios = this.listarUsuariosVisiveis();
+    this.usuarioService = usuarioService;
+    this.carregarUsuarios();
   }
 
   formulario: UsuarioCadastro = this.formularioVazio();
@@ -55,6 +62,13 @@ export class Usuarios {
 
   get usuariosInativos(): number {
     return this.usuarios.filter((u) => !u.ativo).length;
+  }
+
+  private carregarUsuarios(): void {
+    this.usuarioService.listarUsuarios().subscribe({
+      next: (usuarios) => this.usuarios = usuarios.map((usuario) => ({ ...usuario, idEmpresa: usuario.idEmpresa ?? 0 })),
+      error: (erro: Error) => this.mensagemErro = erro.message || 'Não foi possível carregar os usuários.',
+    });
   }
 
   // ==========================================
@@ -251,18 +265,14 @@ export class Usuarios {
       return;
     }
 
-    const cpfDuplicado = this.usuarios.some(
-      (u) => u.cpf.replace(/\D/g, '') === cpf && u.idUsuario !== this.editandoId,
-    );
+    const cpfDuplicado = this.usuarioService.cpfJaCadastrado(cpf, this.editandoId);
 
     if (cpfDuplicado) {
       this.mensagemErro = 'Este CPF já está cadastrado.';
       return;
     }
 
-    const emailDuplicado = this.usuarios.some(
-      (u) => u.email.toLowerCase() === email && u.idUsuario !== this.editandoId,
-    );
+    const emailDuplicado = this.usuarioService.emailJaCadastrado(email, this.editandoId);
 
     if (emailDuplicado) {
       this.mensagemErro = 'Este e-mail já está cadastrado.';
@@ -282,49 +292,27 @@ export class Usuarios {
       }
     }
 
-    if (this.editandoId !== null) {
-      // Atualizar usuário existente
-      this.usuarios = this.usuarios.map((usuario) => {
-        if (usuario.idUsuario === this.editandoId) {
-          return {
-            ...usuario,
-            nome: this.formulario.nome.trim(),
-            cpf: cpf,
-            email: email,
-            telefone: telefone,
-            cargo: this.formulario.cargo,
-            idEmpresa: this.administrador ? this.selectedEmpresaId ?? usuario.idEmpresa : usuario.idEmpresa,
-          };
-        }
-
-        return usuario;
-      });
-
-      this.mensagemSucesso = 'Usuário atualizado.';
-    } else {
-      // Criar novo usuário
-      const novoId = Math.max(0, ...this.usuarios.map((u) => u.idUsuario ?? 0)) + 1;
-
-      const novoUsuario: Usuario = {
-        idUsuario: novoId,
-        idEmpresa: empresaId!,
-        nome: this.formulario.nome.trim(),
-        cpf: cpf,
-        email: email,
-        telefone: telefone,
-        cargo: this.formulario.cargo,
-        dataCadastro: new Date().toISOString(),
-        ativo: true,
-      };
-
-      this.usuarios.push(novoUsuario);
-
-      this.mensagemSucesso = 'Usuário cadastrado.';
-    }
-
-    this.persistirUsuarios();
-
-    this.cancelar();
+    const usuario: Usuario = {
+      idUsuario: this.editandoId ?? undefined,
+      idEmpresa: empresaId,
+      nome: this.formulario.nome.trim(),
+      cpf,
+      email,
+      telefone,
+      cargo: this.formulario.cargo,
+      ativo: this.editandoId === null ? true : this.usuarios.find((item) => item.idUsuario === this.editandoId)?.ativo ?? true,
+    };
+    const operacao = this.editandoId !== null
+      ? this.usuarioService.atualizarUsuario(usuario)
+      : this.usuarioService.cadastrarUsuario(usuario);
+    operacao.subscribe({
+      next: () => {
+        this.mensagemSucesso = this.editandoId !== null ? 'Usuário atualizado.' : 'Usuário cadastrado.';
+        this.carregarUsuarios();
+        this.cancelar();
+      },
+      error: (erro: Error) => this.mensagemErro = erro.message || 'Não foi possível salvar o usuário.',
+    });
   }
 
   // ==========================================
@@ -366,32 +354,12 @@ export class Usuarios {
       return;
     }
 
-    usuario.ativo = !usuario.ativo;
-    this.persistirUsuarios();
-
-    this.mensagemSucesso = usuario.ativo
-      ? 'Usuário ativado.'
-      : 'Usuário desativado.';
-  }
-
-  private listarUsuariosVisiveis(): Usuario[] {
-    const sessao = this.session.session();
-    const registros = this.demoData.collection('users').filter((u) =>
-      sessao?.cargo === 'ADMINISTRADOR' || (sessao?.companyId !== null && sessao?.companyId !== undefined && u.idEmpresa === sessao.companyId));
-    return registros.map((u) => ({ ...u, idEmpresa: u.idEmpresa ?? 0 } as Usuario));
-  }
-
-  private persistirUsuarios(): void {
-    const atuais = this.demoData.collection('users');
-    const sessao = this.session.session();
-    const ids = new Set(this.usuarios.map((u) => u.idUsuario));
-    const preservados = atuais.filter((u) => !ids.has(u.idUsuario));
-    const atualizados = this.usuarios.map((u) => ({
-      ...atuais.find((anterior) => anterior.idUsuario === u.idUsuario),
-      ...u,
-      idEmpresa: u.idEmpresa ?? sessao?.companyId ?? 0,
-      cargo: u.cargo.toUpperCase() as DemoUser['cargo'],
-    } as DemoUser));
-    this.demoData.save('users', [...preservados, ...atualizados]);
+    this.usuarioService.alterarStatus(usuario.idUsuario!).subscribe({
+      next: (atualizado) => {
+        this.carregarUsuarios();
+        this.mensagemSucesso = atualizado.ativo ? 'Usuário ativado.' : 'Usuário desativado.';
+      },
+      error: (erro: Error) => this.mensagemErro = erro.message || 'Não foi possível alterar o status.',
+    });
   }
 }

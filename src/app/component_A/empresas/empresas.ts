@@ -1,16 +1,16 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
-import { Gestor } from '../models/gestor.model';
+import { Router, RouterLink } from '@angular/router';
 import { Empresa } from '../models/empresa.model';
 import { EmpresaService } from '../services/empresa.service';
+import { DemoDataService } from '../../shared/demo-data.service';
 
 @Component({
   selector: 'app-empresas',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule, RouterLink],
   styleUrl: './empresas.css',
   templateUrl: './empresas.html',
 })
@@ -18,53 +18,45 @@ export class Empresas {
   private readonly empresaService = inject(EmpresaService);
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
-  empresasRegistradas: Empresa[] = [];
+  private readonly demoData = inject(DemoDataService);
 
- get modoAdministracao(): boolean { return this.router.url.split('?')[0] === '/admin/empresas'; }
+  private readonly etapaAtualState = signal(1);
+  private readonly buscandoCepState = signal(false);
+  private readonly carregandoState = signal(false);
+  private readonly mensagemSucessoState = signal('');
+  private readonly mensagemErroState = signal('');
 
-  constructor() { this.carregarEmpresas(); }
+  get etapaAtual(): number { return this.etapaAtualState(); }
+  set etapaAtual(value: number) { this.etapaAtualState.set(value); }
+  get buscandoCep(): boolean { return this.buscandoCepState(); }
+  set buscandoCep(value: boolean) { this.buscandoCepState.set(value); }
+  get carregando(): boolean { return this.carregandoState(); }
+  set carregando(value: boolean) { this.carregandoState.set(value); }
+  get mensagemSucesso(): string { return this.mensagemSucessoState(); }
+  set mensagemSucesso(value: string) { this.mensagemSucessoState.set(value); }
+  get mensagemErro(): string { return this.mensagemErroState(); }
+  set mensagemErro(value: string) { this.mensagemErroState.set(value); }
 
-  private carregarEmpresas(): void {
-    this.empresaService.listarEmpresas().subscribe((empresas) => this.empresasRegistradas = empresas);
+  get modoAdministracao(): boolean {
+    return this.router.url.split('?')[0] === '/admin/empresas/nova';
   }
 
-  alternarAtivo(empresa: Empresa): void {
-    if (!this.modoAdministracao || !empresa.idEmpresa) return;
-    this.empresaService.atualizarEmpresa(empresa.idEmpresa, { ...empresa, ativo: !empresa.ativo }).subscribe(() => this.carregarEmpresas());
-  }
-
-  cadastrarEmpresaAdmin(): void {
-    if (!this.modoAdministracao || !this.validarCnpj()) return;
-    const required = [this.empresa.razaoSocial, this.empresa.nomeFantasia, this.empresa.email, this.empresa.telefone, this.empresa.cep, this.empresa.logradouro, this.empresa.numero, this.empresa.bairro, this.empresa.cidade, this.empresa.estado];
-    if (required.some((value) => !value?.trim())) { this.mensagemErro = 'Preencha todos os campos obrigatórios da empresa.'; return; }
-    const nova: Empresa = { ...this.empresa, cnpj: this.empresa.cnpj.replace(/\D/g, ''), cep: this.empresa.cep.replace(/\D/g, ''), dataCadastro: new Date().toISOString(), ativo: true };
-    this.empresaService.cadastrarEmpresa(nova).subscribe(() => {
-      this.carregarEmpresas();
-      this.mensagemSucesso = 'Empresa cadastrada.';
-      this.empresa = this.formularioVazio();
-      this.mensagemErro = '';
-    });
-  }
+  constructor() {}
 
   // Controle de mensagens e carregamento
-  buscandoCep = false;
   erroCep = '';
   erroCnpj = '';
   erroCpf = '';
   erroSenha = '';
-  carregando = false;
-  mensagemSucesso = '';
-  mensagemErro = '';
 
   // Controle das etapas do cadastro
-  etapaAtual = 1;
   totalEtapas = 3;
 
   // Dados da empresa
   empresa: Empresa = this.formularioVazio();
 
   // Dados do gestor
-  gestor: Gestor = {
+  gestor = {
     nome: '',
     cpf: '',
     cargo: '',
@@ -128,6 +120,26 @@ export class Empresas {
       if (!this.validarCnpj() || this.buscandoCep) {
         return;
       }
+      const cnpj = this.empresa.cnpj.replace(/\D/g, '');
+      const empresaDuplicada = this.demoData
+        .collection('companies')
+        .some((item) => item.cnpj.replace(/\D/g, '') === cnpj);
+      const emailEmpresa = this.empresa.email.trim().toLowerCase();
+      const emailEmpresaDuplicado = this.demoData
+        .collection('companies')
+        .some((item) => item.email.trim().toLowerCase() === emailEmpresa);
+      const solicitacaoDuplicada = this.demoData
+        .collection('companyRequests')
+        .some(
+          (item) =>
+            item.status === 'PENDENTE' &&
+            (item.empresa.cnpj.replace(/\D/g, '') === cnpj ||
+              item.empresa.email.trim().toLowerCase() === emailEmpresa),
+        );
+      if (empresaDuplicada || emailEmpresaDuplicado || solicitacaoDuplicada) {
+        this.erroCnpj = 'CNPJ ou e-mail empresarial já cadastrado ou com solicitação pendente.';
+        return;
+      }
     }
 
     // Validação do gestor
@@ -137,6 +149,34 @@ export class Empresas {
 
       // Validar CPF
       if (!this.validarCpfGestor()) {
+        return;
+      }
+      const cpf = this.gestor.cpf.replace(/\D/g, '');
+      if (this.demoData.collection('users').some((user) => user.cpf.replace(/\D/g, '') === cpf)) {
+        this.erroCpf = 'Este CPF já está cadastrado.';
+        return;
+      }
+      if (
+        this.demoData
+          .collection('users')
+          .some((user) => user.email.toLowerCase() === this.gestor.email.trim().toLowerCase())
+      ) {
+        this.mensagemErro = 'Este e-mail já está cadastrado.';
+        return;
+      }
+      const solicitacoes = this.demoData
+        .collection('companyRequests')
+        .filter((item) => item.status === 'PENDENTE');
+      if (solicitacoes.some((item) => item.gestor.cpf.replace(/\D/g, '') === cpf)) {
+        this.erroCpf = 'Este CPF já está em uma solicitação pendente.';
+        return;
+      }
+      if (
+        solicitacoes.some(
+          (item) => item.gestor.email.toLowerCase() === this.gestor.email.trim().toLowerCase(),
+        )
+      ) {
+        this.mensagemErro = 'Este e-mail já está em uma solicitação pendente.';
         return;
       }
 
@@ -394,6 +434,52 @@ export class Empresas {
 
   cadastrarEmpresa(): void {
     this.mensagemSucesso = '';
-    this.mensagemErro = 'Solicitação indisponível no momento. Tente novamente mais tarde.';
+    this.mensagemErro = '';
+    const nova: Empresa = {
+      ...this.empresa,
+      cnpj: this.empresa.cnpj.replace(/\D/g, ''),
+      cep: this.empresa.cep.replace(/\D/g, ''),
+      dataCadastro: new Date().toISOString(),
+      ativo: true,
+    };
+    if (!this.modoAdministracao) {
+      const solicitacoes = this.demoData.collection('companyRequests');
+      this.demoData.save('companyRequests', [
+        ...solicitacoes,
+        {
+          idSolicitacao: this.demoData.nextId('companyRequests'),
+          empresa: { ...nova, nomeFantasia: nova.nomeFantasia || '' },
+          gestor: {
+            nome: this.gestor.nome.trim(),
+            cpf: this.gestor.cpf.replace(/\D/g, ''),
+            email: this.gestor.email.trim(),
+            telefone: this.gestor.telefone,
+          },
+          dataSolicitacao: new Date().toISOString(),
+          status: 'PENDENTE' as const,
+        },
+      ]);
+      this.mensagemSucesso = 'Solicitação enviada. Aguarde a análise do administrador.';
+      return;
+    }
+    this.empresaService.cadastrarEmpresa(nova).subscribe((criada) => {
+      const usuarios = this.demoData.collection('users');
+      this.demoData.save('users', [
+        ...usuarios,
+        {
+          idUsuario: this.demoData.nextId('users'),
+          idEmpresa: criada.idEmpresa!,
+          nome: this.gestor.nome.trim(),
+          cpf: this.gestor.cpf.replace(/\D/g, ''),
+          email: this.gestor.email.trim(),
+          telefone: this.gestor.telefone,
+          cargo: 'GESTOR',
+          ativo: true,
+          dataCadastro: new Date().toISOString(),
+        },
+      ]);
+      this.mensagemSucesso = 'Empresa e gestor cadastrados.';
+      void this.router.navigateByUrl('/admin/empresas');
+    });
   }
 }
