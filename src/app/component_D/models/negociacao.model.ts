@@ -8,7 +8,6 @@ export interface Negociacao {
   quantidade_solicitada: number;
   valor_negociado: number | null;
   data_solicitacao: string;
-  // Nula enquanto a negociacao nao for concluida (o schema ainda exige NOT NULL: ajustar no banco).
   data_conclusao: string | null;
   forma_pagamento: FormaPagamento | null;
   status: StatusNegociacao;
