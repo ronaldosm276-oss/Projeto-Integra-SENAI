@@ -1,59 +1,91 @@
-# IntegraSENAIGestaoResiduos
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.5.
+# ResPro - Sistema de Gestão de Resíduos Industriais
 
-## Development server
+## Sobre o projeto
 
-To start a local development server, run:
+O ResPro é um sistema desenvolvido como Projeto Integrador do curso de Programador Full Stack do SENAI, com o objetivo de facilitar a gestão, comercialização e destinação de resíduos industriais.
+
+A plataforma permite que empresas gerenciem seus resíduos e negociem materiais que podem ser reaproveitados por outras empresas, contribuindo para a sustentabilidade e a economia circular.
+
+## Funcionalidades
+
+- Cadastro e gerenciamento de empresas e usuários;
+- Autenticação e controle de acesso por cargo;
+- Cadastro de resíduos, lotes e locais de armazenamento;
+- Marketplace para venda, doação e troca de resíduos;
+- Gerenciamento de anúncios;
+- Negociações entre empresas;
+- Troca de mensagens durante as negociações;
+- Registro e acompanhamento de destinações;
+- Painéis administrativos e de gestão.
+
+## Tecnologias utilizadas
+
+### Front-end
+- Angular
+- TypeScript
+- HTML
+- CSS
+
+### Back-end
+- C#
+- ASP.NET Core
+- Entity Framework Core
+
+### Banco de dados
+- MySQL
+
+### Ferramentas
+- Git e GitHub
+- Visual Studio Code
+- Swagger (documentação e testes da API)
+
+## Divisão do projeto
+
+| Integrante | Módulo | Responsabilidade |
+|---|---|---|
+| Nicollas | A | Sistema e usuários |
+| Hélio | B | Gestão de resíduos |
+| Ronaldo | C | Marketplace |
+| Guilherme | D | Negociações |
+
+## Estrutura do front-end
+
+- component_A: Sistema e usuários.
+- component_B: Gestão de resíduos.
+- component_C: Marketplace.
+- component_D: Negociações.
+- shared: Recursos compartilhados entre os módulos.
+- environments: Configurações de comunicação com a API.
+
+## Como executar o front-end
+
+Instale as dependências:
+
+```bash
+npm install
+```
+
+Execute a aplicação:
 
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Acesse: http://localhost:4200
 
-## Code scaffolding
+## Integração com o back-end
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+A comunicação entre o front-end e o back-end é realizada por meio de uma API REST.
 
-```bash
-ng generate component component-name
-```
+A URL base da API é centralizada no arquivo `src/environments/environment.ts`.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+O sistema foi preparado para trabalhar com dados reais provenientes do banco de dados, sem depender de dados fictícios ou armazenamento local no navegador.
 
-```bash
-ng generate --help
-```
+## Status do projeto
 
-## Building
+Em desenvolvimento. Integração com a API e o banco de dados em andamento.
 
-To build the project run:
+---
 
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Projeto Integrador - SENAI | Programador Full Stack | 2026
