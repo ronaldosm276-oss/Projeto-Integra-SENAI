@@ -1,4 +1,3 @@
-
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -7,197 +6,221 @@ import { RouterLink } from '@angular/router';
 import { DestinacaoDetalhada } from '../models/destinacao.model';
 import { DestinacaoService } from '../services/destinacao.service';
 import { NegociacaoService } from '../services/negociacao.service';
-import { DebugSessionService } from '../../shared/debug-session.service';
-import { DemoDataService } from '../../shared/demo-data.service';
+import { AuthService } from '../../component_A/services/auth.service';
 import { NegociacaoDetalhada } from '../models/negociacao.model';
 import { Destinacao } from '../models/destinacao.model';
 
 @Component({
-    selector: 'app-destinacoes',
-    imports: [DatePipe, FormsModule, RouterLink],
-    templateUrl: './destinacoes.html',
-    styleUrl: './destinacoes.css'
+  selector: 'app-destinacoes',
+  imports: [DatePipe, FormsModule, RouterLink],
+  templateUrl: './destinacoes.html',
+  styleUrl: './destinacoes.css',
 })
 export class Destinacoes implements OnInit {
+  private readonly destinacoesState = signal<DestinacaoDetalhada[]>([]);
+  get destinacoes(): DestinacaoDetalhada[] {
+    return this.destinacoesState();
+  }
+  set destinacoes(value: DestinacaoDetalhada[]) {
+    this.destinacoesState.set(value);
+  }
 
-    private readonly destinacoesState = signal<DestinacaoDetalhada[]>([]);
-    get destinacoes(): DestinacaoDetalhada[] { return this.destinacoesState(); }
-    set destinacoes(value: DestinacaoDetalhada[]) { this.destinacoesState.set(value); }
+  pesquisa: string = '';
+  tipoSelecionado: string = '';
 
-    pesquisa: string = '';
-    tipoSelecionado: string = '';
+  private readonly carregandoState = signal<boolean>(false);
+  get carregando(): boolean {
+    return this.carregandoState();
+  }
+  set carregando(valor: boolean) {
+    this.carregandoState.set(valor);
+  }
+  private readonly dadosCarregadosState = signal<boolean>(false);
+  get dadosCarregados(): boolean {
+    return this.dadosCarregadosState();
+  }
+  set dadosCarregados(valor: boolean) {
+    this.dadosCarregadosState.set(valor);
+  }
+  private readonly erroState = signal<string>('');
+  get erro(): string {
+    return this.erroState();
+  }
+  set erro(valor: string) {
+    this.erroState.set(valor);
+  }
 
-    carregando: boolean = false;
-    dadosCarregados: boolean = false;
-    erro: string = '';
+  destinacaoExpandida: number | null = null;
+  private readonly negociacoesConcluidasState = signal<NegociacaoDetalhada[]>([]);
+  get negociacoesConcluidas(): NegociacaoDetalhada[] {
+    return this.negociacoesConcluidasState();
+  }
+  set negociacoesConcluidas(value: NegociacaoDetalhada[]) {
+    this.negociacoesConcluidasState.set(value);
+  }
+  idNegociacaoSelecionada: number | null = null;
+  tipoNova: Destinacao['tipo_destinacao'] = 'RECICLAGEM';
+  dataNova = new Date().toISOString().slice(0, 10);
+  minhaEmpresaRemetente = true;
+  private readonly mensagemFormularioState = signal<string>('');
+  get mensagemFormulario(): string {
+    return this.mensagemFormularioState();
+  }
+  set mensagemFormulario(valor: string) {
+    this.mensagemFormularioState.set(valor);
+  }
 
-    destinacaoExpandida: number | null = null;
-    private readonly negociacoesConcluidasState = signal<NegociacaoDetalhada[]>([]);
-    get negociacoesConcluidas(): NegociacaoDetalhada[] { return this.negociacoesConcluidasState(); }
-    set negociacoesConcluidas(value: NegociacaoDetalhada[]) { this.negociacoesConcluidasState.set(value); }
-    idNegociacaoSelecionada: number | null = null;
-    tipoNova: Destinacao['tipo_destinacao'] = 'RECICLAGEM';
-    dataNova = new Date().toISOString().slice(0, 10);
-    minhaEmpresaRemetente = true;
-    mensagemFormulario = '';
+  constructor(
+    private destinacaoService: DestinacaoService,
+    private negociacaoService: NegociacaoService,
+    private session: AuthService,
+  ) {}
 
-    constructor(
-        private destinacaoService: DestinacaoService,
-        private negociacaoService: NegociacaoService,
-        private session: DebugSessionService,
-        private demoData: DemoDataService,
-    ) {}
+  ngOnInit(): void {
+    this.carregarDestinacoes();
+    this.carregarNegociacoesConcluidas();
+  }
 
-    ngOnInit(): void {
+  private carregarNegociacoesConcluidas(): void {
+    this.negociacaoService.listar().subscribe({
+      next: (itens) => {
+        this.negociacoesConcluidas = itens.filter((item) => item.status === 'CONCLUIDA');
+        if (this.idNegociacaoSelecionada === null)
+          this.idNegociacaoSelecionada = this.negociacoesConcluidas[0]?.id_negociacao ?? null;
+      },
+      error: (erro: Error) =>
+        (this.mensagemFormulario =
+          erro.message || 'Não foi possível carregar negociações concluídas.'),
+    });
+  }
+
+  get negociacaoEscolhida(): NegociacaoDetalhada | undefined {
+    return this.negociacoesConcluidas.find(
+      (item) => item.id_negociacao === this.idNegociacaoSelecionada,
+    );
+  }
+
+  get empresaSessaoId(): number | null {
+    return this.session.usuario()?.idEmpresa ?? null;
+  }
+
+  nomeEmpresa(id: number | null): string {
+    const n = this.negociacaoEscolhida;
+    if (n?.id_empresa_anunciante === id) return n.empresa_anunciante;
+    if (n?.id_empresa_solicitante === id) return n.empresa_solicitante;
+    return '';
+  }
+
+  registrarDestinacao(): void {
+    const negociacao = this.negociacaoEscolhida;
+    const empresaId = this.session.usuario()?.idEmpresa;
+    if (!negociacao || empresaId === null || empresaId === undefined || !this.dataNova) {
+      this.mensagemFormulario = 'Selecione uma negociação concluída e uma data.';
+      return;
+    }
+    const outraEmpresaId =
+      empresaId === negociacao.id_empresa_anunciante
+        ? negociacao.id_empresa_solicitante
+        : negociacao.id_empresa_anunciante;
+    if (
+      empresaId !== negociacao.id_empresa_anunciante &&
+      empresaId !== negociacao.id_empresa_solicitante
+    ) {
+      this.mensagemFormulario = 'Sua empresa não participa desta negociação.';
+      return;
+    }
+    const dados = {
+      id_empresa_remetente: this.minhaEmpresaRemetente ? empresaId : outraEmpresaId,
+      id_empresa_destinataria: this.minhaEmpresaRemetente ? outraEmpresaId : empresaId,
+      tipo_destinacao: this.tipoNova,
+      data_destinacao: new Date(`${this.dataNova}T12:00:00`).toISOString(),
+    };
+    this.mensagemFormulario = '';
+    this.destinacaoService.registrar(dados, [negociacao.id_negociacao]).subscribe({
+      next: () => {
+        this.mensagemFormulario = 'Destinação registrada.';
         this.carregarDestinacoes();
-        this.carregarNegociacoesConcluidas();
-    }
+      },
+      error: (erro: Error) =>
+        (this.mensagemFormulario = erro.message || 'Não foi possível registrar a destinação.'),
+    });
+  }
 
-    private carregarNegociacoesConcluidas(): void {
-        this.negociacaoService.listar().subscribe({
-            next: (itens) => {
-                this.negociacoesConcluidas = itens.filter((item) => item.status === 'CONCLUIDA');
-                if (this.idNegociacaoSelecionada === null) this.idNegociacaoSelecionada = this.negociacoesConcluidas[0]?.id_negociacao ?? null;
-            },
-            error: (erro: Error) => this.mensagemFormulario = erro.message || 'Não foi possível carregar negociações concluídas.',
-        });
-    }
+  // Consulta as destinações cadastradas.
+  carregarDestinacoes(): void {
+    this.carregando = true;
+    this.dadosCarregados = false;
+    this.erro = '';
 
-    get negociacaoEscolhida(): NegociacaoDetalhada | undefined {
-        return this.negociacoesConcluidas.find((item) => item.id_negociacao === this.idNegociacaoSelecionada);
-    }
+    this.destinacaoService.listar().subscribe({
+      next: (dados) => {
+        this.destinacoes = dados;
+        this.carregando = false;
+        this.dadosCarregados = true;
+      },
 
-    get empresaSessaoId(): number { return this.session.session()?.companyId ?? 0; }
+      error: (erro: Error) => {
+        this.erro = erro.message || 'Não foi possível carregar as destinações.';
+        this.carregando = false;
+      },
+    });
+  }
 
-    nomeEmpresa(id: number): string {
-        const empresa = this.demoData.collection('companies').find((item) => item.idEmpresa === id);
-        return empresa?.nomeFantasia ?? empresa?.razaoSocial ?? 'Empresa';
-    }
+  // Total de destinações cadastradas.
+  get totalDestinacoes(): number {
+    return this.destinacoes.length;
+  }
 
-    registrarDestinacao(): void {
-        const negociacao = this.negociacaoEscolhida;
-        const empresaId = this.session.session()?.companyId;
-        if (!negociacao || empresaId === null || empresaId === undefined || !this.dataNova) {
-            this.mensagemFormulario = 'Selecione uma negociação concluída e uma data.';
-            return;
-        }
-        const outraEmpresaId = empresaId === negociacao.id_empresa_anunciante
-            ? negociacao.id_empresa_solicitante
-            : negociacao.id_empresa_anunciante;
-        if (empresaId !== negociacao.id_empresa_anunciante && empresaId !== negociacao.id_empresa_solicitante) {
-            this.mensagemFormulario = 'Sua empresa não participa desta negociação.';
-            return;
-        }
-        const dados = {
-            id_empresa_remetente: this.minhaEmpresaRemetente ? empresaId : outraEmpresaId,
-            id_empresa_destinataria: this.minhaEmpresaRemetente ? outraEmpresaId : empresaId,
-            tipo_destinacao: this.tipoNova,
-            data_destinacao: new Date(`${this.dataNova}T12:00:00`).toISOString(),
-        };
-        this.mensagemFormulario = '';
-        this.destinacaoService.registrar(dados, [negociacao.id_negociacao]).subscribe({
-            next: () => {
-                this.mensagemFormulario = 'Destinação registrada.';
-                this.carregarDestinacoes();
-            },
-            error: (erro: Error) => this.mensagemFormulario = erro.message || 'Não foi possível registrar a destinação.',
-        });
-    }
+  // Total de destinações realizadas no mês atual.
+  get destinacoesMes(): number {
+    const hoje = new Date();
 
-    // Consulta as destinações cadastradas.
-    carregarDestinacoes(): void {
+    return this.destinacoes.filter((d) => {
+      const data = new Date(d.data_destinacao);
 
-        this.carregando = true;
-        this.dadosCarregados = false;
-        this.erro = '';
+      return data.getMonth() === hoje.getMonth() && data.getFullYear() === hoje.getFullYear();
+    }).length;
+  }
 
-        this.destinacaoService.listar().subscribe({
+  // Total de negociações vinculadas
+  get totalNegociacoes(): number {
+    const ids = this.destinacoes.flatMap((d) => d.ids_negociacoes);
 
-            next: (dados) => {
-                this.destinacoes = dados;
-                this.carregando = false;
-                this.dadosCarregados = true;
-            },
+    return new Set(ids).size;
+  }
 
-            error: (erro: Error) => {
-                this.erro = erro.message || 'Não foi possível carregar as destinações.';
-                this.carregando = false;
-            }
+  // Obtém os tipos de destinação existentes.
+  get tiposDestinacao(): string[] {
+    const tipos = this.destinacoes.map((d) => d.tipo_destinacao);
 
-        });
-    }
+    return [...new Set(tipos)].sort();
+  }
 
-    // Total de destinações cadastradas.
-    get totalDestinacoes(): number {
-        return this.destinacoes.length;
-    }
+  // Filtra as destinações por pesquisa e tipo.
+  get destinacoesFiltradas(): DestinacaoDetalhada[] {
+    const termo = this.pesquisa.trim().toLowerCase();
 
-    // Total de destinações realizadas no mês atual.
-    get destinacoesMes(): number {
+    return this.destinacoes.filter((d) => {
+      const correspondePesquisa =
+        d.empresa_remetente.toLowerCase().includes(termo) ||
+        d.empresa_destinataria.toLowerCase().includes(termo) ||
+        d.tipo_destinacao.toLowerCase().includes(termo) ||
+        d.id_destinacao.toString().includes(termo);
 
-        const hoje = new Date();
+      const correspondeTipo =
+        this.tipoSelecionado === '' || d.tipo_destinacao === this.tipoSelecionado;
 
-        return this.destinacoes.filter(d => {
+      return correspondePesquisa && correspondeTipo;
+    });
+  }
 
-            const data = new Date(d.data_destinacao);
+  // Expande ou recolhe os detalhes da destinação.
+  alternarDetalhes(id: number): void {
+    this.destinacaoExpandida = this.destinacaoExpandida === id ? null : id;
+  }
 
-            return data.getMonth() === hoje.getMonth() &&
-                   data.getFullYear() === hoje.getFullYear();
-
-        }).length;
-    }
-
-    // Total de negociações vinculadas
-    get totalNegociacoes(): number {
-
-        const ids = this.destinacoes.flatMap(
-            d => d.ids_negociacoes
-        );
-
-        return new Set(ids).size;
-    }
-
-    // Obtém os tipos de destinação existentes.
-    get tiposDestinacao(): string[] {
-
-        const tipos = this.destinacoes.map(
-            d => d.tipo_destinacao
-        );
-
-        return [...new Set(tipos)].sort();
-    }
-
-    // Filtra as destinações por pesquisa e tipo.
-    get destinacoesFiltradas(): DestinacaoDetalhada[] {
-
-        const termo = this.pesquisa.trim().toLowerCase();
-
-        return this.destinacoes.filter(d => {
-
-            const correspondePesquisa =
-                d.empresa_remetente.toLowerCase().includes(termo) ||
-                d.empresa_destinataria.toLowerCase().includes(termo) ||
-                d.tipo_destinacao.toLowerCase().includes(termo) ||
-                d.id_destinacao.toString().includes(termo);
-
-            const correspondeTipo =
-                this.tipoSelecionado === '' ||
-                d.tipo_destinacao === this.tipoSelecionado;
-
-            return correspondePesquisa && correspondeTipo;
-
-        });
-    }
-
-    // Expande ou recolhe os detalhes da destinação.
-    alternarDetalhes(id: number): void {
-
-        this.destinacaoExpandida =
-            this.destinacaoExpandida === id ? null : id;
-    }
-
-    limparFiltros(): void {
-        this.pesquisa = '';
-        this.tipoSelecionado = '';
-    }
+  limparFiltros(): void {
+    this.pesquisa = '';
+    this.tipoSelecionado = '';
+  }
 }

@@ -1,278 +1,218 @@
 <div class="destinacoes-container">
+  <!-- Cabeçalho -->
+  <header class="titulo">
+    <h1>Destinações</h1>
 
-    <!-- Cabeçalho -->
-    <header class="titulo">
+    <p>Acompanhe o destino dos resíduos negociados.</p>
+  </header>
 
-        <h1>Destinações</h1>
-
-        <p>Acompanhe o destino dos resíduos negociados.</p>
-
-    </header>
-
-    <section class="formulario-destinacao">
-        <h2>Registrar destinação</h2>
-        @if (negociacoesConcluidas.length > 0) {
-            <form (ngSubmit)="registrarDestinacao()">
-                <label>Negociação concluída
-                    <select name="negociacao" [(ngModel)]="idNegociacaoSelecionada" required>
-                        @for (item of negociacoesConcluidas; track item.id_negociacao) {
-                            <option [ngValue]="item.id_negociacao">#{{ item.id_negociacao }} · {{ item.titulo_anuncio }} · {{ item.empresa_anunciante }} / {{ item.empresa_solicitante }}</option>
-                        }
-                    </select>
-                </label>
-                <label>Minha empresa será
-                    <select name="direcao" [(ngModel)]="minhaEmpresaRemetente">
-                        <option [ngValue]="true">Remetente</option>
-                        <option [ngValue]="false">Destinatária</option>
-                    </select>
-                </label>
-                @if (negociacaoEscolhida) {
-                    <p class="partes-destinacao">{{ minhaEmpresaRemetente ? 'Remetente' : 'Destinatária' }}: {{ nomeEmpresa(empresaSessaoId) }} · Outra empresa: {{ minhaEmpresaRemetente ? negociacaoEscolhida.empresa_solicitante : negociacaoEscolhida.empresa_anunciante }}</p>
-                }
-                <label>Tipo de destinação
-                    <select name="tipo" [(ngModel)]="tipoNova">
-                        <option value="REUTILIZAÇÃO">Reutilização</option>
-                        <option value="RECICLAGEM">Reciclagem</option>
-                        <option value="TRATAMENTO">Tratamento</option>
-                    </select>
-                </label>
-                <label>Data da destinação<input type="date" name="data" [(ngModel)]="dataNova" required></label>
-                <button type="submit" class="botao-principal">Registrar destinação</button>
-            </form>
-        } @else {
-            <p>Não há negociações concluídas disponíveis para registrar.</p>
-        }
-        @if (mensagemFormulario) { <p role="status">{{ mensagemFormulario }}</p> }
-    </section>
-
-    <!-- Indicadores -->
-    <section class="indicadores">
-
-        <div class="card">
-            <span>Total de destinações</span>
-
-            <h2>
-                {{ dadosCarregados ? totalDestinacoes : '—' }}
-            </h2>
-        </div>
-
-        <div class="card">
-            <span>Destinações neste mês</span>
-
-            <h2>
-                {{ dadosCarregados ? destinacoesMes : '—' }}
-            </h2>
-        </div>
-
-        <div class="card">
-            <span>Negociações vinculadas</span>
-
-            <h2>
-                {{ dadosCarregados ? totalNegociacoes : '—' }}
-            </h2>
-        </div>
-
-    </section>
-
-    <!-- Pesquisa e filtros -->
-    <section class="filtros">
-
-        <input class="pesquisa" type="search" placeholder="Pesquisar destinação..." aria-label="Pesquisar destinação"
-            [(ngModel)]="pesquisa" />
-
-        <select class="seletor" aria-label="Tipo de destinação" [(ngModel)]="tipoSelecionado">
-
-            <option value="">
-                Todos os tipos
-            </option>
-
-            @for (tipo of tiposDestinacao; track tipo) {
-
-            <option [value]="tipo">
-                {{ tipo }}
-            </option>
-
+  <section class="formulario-destinacao">
+    <h2>Registrar destinação</h2>
+    @if (negociacoesConcluidas.length > 0) {
+      <form (ngSubmit)="registrarDestinacao()">
+        <label
+          >Negociação concluída
+          <select name="negociacao" [(ngModel)]="idNegociacaoSelecionada" required>
+            @for (item of negociacoesConcluidas; track item.id_negociacao) {
+              <option [ngValue]="item.id_negociacao">
+                #{{ item.id_negociacao }} · {{ item.titulo_anuncio }} ·
+                {{ item.empresa_anunciante }} / {{ item.empresa_solicitante }}
+              </option>
             }
+          </select>
+        </label>
+        <label
+          >Minha empresa será
+          <select name="direcao" [(ngModel)]="minhaEmpresaRemetente">
+            <option [ngValue]="true">Remetente</option>
+            <option [ngValue]="false">Destinatária</option>
+          </select>
+        </label>
+        @if (negociacaoEscolhida) {
+          <p class="partes-destinacao">
+            {{ minhaEmpresaRemetente ? 'Remetente' : 'Destinatária' }}:
+            {{ nomeEmpresa(empresaSessaoId) }} · Outra empresa:
+            {{
+              negociacaoEscolhida.id_empresa_anunciante === empresaSessaoId
+                ? negociacaoEscolhida.empresa_solicitante
+                : negociacaoEscolhida.empresa_anunciante
+            }}
+          </p>
+        }
+        <label
+          >Tipo de destinação
+          <select name="tipo" [(ngModel)]="tipoNova">
+            <option value="REUTILIZAÇÃO">Reutilização</option>
+            <option value="RECICLAGEM">Reciclagem</option>
+            <option value="TRATAMENTO">Tratamento</option>
+          </select>
+        </label>
+        <label
+          >Data da destinação<input type="date" name="data" [(ngModel)]="dataNova" required
+        /></label>
+        <button type="submit" class="botao-principal">Registrar destinação</button>
+      </form>
+    } @else {
+      <p>Não há negociações concluídas disponíveis para registrar.</p>
+    }
+    @if (mensagemFormulario) {
+      <p role="status">{{ mensagemFormulario }}</p>
+    }
+  </section>
 
-        </select>
+  <!-- Indicadores -->
+  <section class="indicadores">
+    <div class="card">
+      <span>Total de destinações</span>
 
-        <button type="button" class="botao-secundario" (click)="limparFiltros()">
-
-            Limpar filtros
-
-        </button>
-
-    </section>
-
-    <!-- Mensagens de erro -->
-    @if (erro) {
-
-    <div class="mensagem-erro" role="alert">
-        {{ erro }}
+      <h2>
+        {{ dadosCarregados ? totalDestinacoes : '—' }}
+      </h2>
     </div>
 
-    }
+    <div class="card">
+      <span>Destinações neste mês</span>
 
-    <!-- Listagem das destinações -->
-    <section class="lista-destinacoes">
+      <h2>
+        {{ dadosCarregados ? destinacoesMes : '—' }}
+      </h2>
+    </div>
 
-        @if (carregando) {
+    <div class="card">
+      <span>Negociações vinculadas</span>
 
-        <div class="vazio">
-            <p>Carregando destinações...</p>
-        </div>
+      <h2>
+        {{ dadosCarregados ? totalNegociacoes : '—' }}
+      </h2>
+    </div>
+  </section>
 
-        } @else if (!dadosCarregados) {
+  <!-- Pesquisa e filtros -->
+  <section class="filtros">
+    <input
+      class="pesquisa"
+      type="search"
+      placeholder="Pesquisar destinação..."
+      aria-label="Pesquisar destinação"
+      [(ngModel)]="pesquisa"
+    />
 
-        <div class="vazio">
+    <select class="seletor" aria-label="Tipo de destinação" [(ngModel)]="tipoSelecionado">
+      <option value="">Todos os tipos</option>
 
-            <button type="button" class="botao-principal" (click)="carregarDestinacoes()">
+      @for (tipo of tiposDestinacao; track tipo) {
+        <option [value]="tipo">
+          {{ tipo }}
+        </option>
+      }
+    </select>
 
-                Tentar novamente
+    <button type="button" class="botao-secundario" (click)="limparFiltros()">Limpar filtros</button>
+  </section>
 
-            </button>
+  <!-- Mensagens de erro -->
+  @if (erro) {
+    <div class="mensagem-erro" role="alert">
+      {{ erro }}
+    </div>
+  }
 
-        </div>
-
-        } @else {
-
-        @for (
-        d of destinacoesFiltradas;
-        track d.id_destinacao
-        ) {
-
+  <!-- Listagem das destinações -->
+  <section class="lista-destinacoes">
+    @if (carregando) {
+      <div class="vazio">
+        <p>Carregando destinações...</p>
+      </div>
+    } @else if (!dadosCarregados) {
+      <div class="vazio">
+        <button type="button" class="botao-principal" (click)="carregarDestinacoes()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else {
+      @for (d of destinacoesFiltradas; track d.id_destinacao) {
         <article class="destinacao-card">
+          <!-- Identificação -->
+          <header class="destinacao-header">
+            <div class="identificacao">
+              <h3>Destinação #{{ d.id_destinacao }}</h3>
 
-            <!-- Identificação -->
-            <header class="destinacao-header">
-
-                <div class="identificacao">
-
-                    <h3>
-                        Destinação #{{ d.id_destinacao }}
-                    </h3>
-
-                    <p>
-                        {{ d.data_destinacao | date:'dd/MM/yyyy' }}
-                    </p>
-
-                </div>
-
-                <span class="tipo-destinacao">
-                    {{ d.tipo_destinacao }}
-                </span>
-
-            </header>
-
-            <!-- Empresas envolvidas -->
-            <div class="empresas">
-
-                <div class="empresa">
-
-                    <span>Empresa remetente</span>
-
-                    <strong>
-                        {{ d.empresa_remetente }}
-                    </strong>
-
-                </div>
-
-                <span class="seta" aria-hidden="true">
-                    →
-                </span>
-
-                <div class="empresa">
-
-                    <span>Empresa destinatária</span>
-
-                    <strong>
-                        {{ d.empresa_destinataria }}
-                    </strong>
-
-                </div>
-
+              <p>
+                {{ d.data_destinacao | date: 'dd/MM/yyyy' }}
+              </p>
             </div>
 
-            <!-- Rodapé -->
-            <footer class="destinacao-footer">
+            <span class="tipo-destinacao">
+              {{ d.tipo_destinacao }}
+            </span>
+          </header>
 
-                <span class="quantidade-negociacoes">
+          <!-- Empresas envolvidas -->
+          <div class="empresas">
+            <div class="empresa">
+              <span>Empresa remetente</span>
 
-                    Negociações vinculadas:
-                    {{ d.ids_negociacoes.length }}
+              <strong>
+                {{ d.empresa_remetente }}
+              </strong>
+            </div>
 
-                </span>
+            <span class="seta" aria-hidden="true"> → </span>
 
-                <button type="button" class="botao-secundario" [attr.aria-expanded]="
-                                destinacaoExpandida === d.id_destinacao
-                            " (click)="alternarDetalhes(d.id_destinacao)">
+            <div class="empresa">
+              <span>Empresa destinatária</span>
 
-                    {{
-                    destinacaoExpandida === d.id_destinacao
-                    ? 'Ocultar detalhes'
-                    : 'Ver detalhes'
-                    }}
+              <strong>
+                {{ d.empresa_destinataria }}
+              </strong>
+            </div>
+          </div>
 
-                </button>
+          <!-- Rodapé -->
+          <footer class="destinacao-footer">
+            <span class="quantidade-negociacoes">
+              Negociações vinculadas:
+              {{ d.ids_negociacoes.length }}
+            </span>
 
-            </footer>
-
-            <!-- Negociações vinculadas -->
-            @if (destinacaoExpandida === d.id_destinacao) {
-
-            <section class="detalhes">
-
-                <h4>Negociações vinculadas</h4>
-
-                <div class="lista-vinculos">
-
-                    @for (
-                    id of d.ids_negociacoes;
-                    track id
-                    ) {
-
-                    <a class="vinculo" [routerLink]="['/negociacoes', id]">
-
-                        Negociação #{{ id }} →
-
-                    </a>
-
-                    } @empty {
-
-                    <p>Nenhuma negociação vinculada.</p>
-
-                    }
-
-                </div>
-
-            </section>
-
-            }
-
-        </article>
-
-        } @empty {
-
-        <div class="vazio">
-
-            <p>Nenhuma destinação encontrada.</p>
-
-            @if (pesquisa || tipoSelecionado) {
-
-            <button type="button" class="botao-secundario" (click)="limparFiltros()">
-
-                Limpar filtros
-
+            <button
+              type="button"
+              class="botao-secundario"
+              [attr.aria-expanded]="destinacaoExpandida === d.id_destinacao"
+              (click)="alternarDetalhes(d.id_destinacao)"
+            >
+              {{ destinacaoExpandida === d.id_destinacao ? 'Ocultar detalhes' : 'Ver detalhes' }}
             </button>
+          </footer>
 
-            }
+          <!-- Negociações vinculadas -->
+          @if (destinacaoExpandida === d.id_destinacao) {
+            <section class="detalhes">
+              <h4>Negociações vinculadas</h4>
 
+              <div class="lista-vinculos">
+                @for (id of d.ids_negociacoes; track id) {
+                  <a class="vinculo" [routerLink]="['/negociacoes', id]">
+                    Negociação #{{ id }} →
+                  </a>
+                } @empty {
+                  <p>Nenhuma negociação vinculada.</p>
+                }
+              </div>
+            </section>
+          }
+        </article>
+      } @empty {
+        <div class="vazio">
+          <p>Nenhuma destinação encontrada.</p>
+
+          @if (pesquisa || tipoSelecionado) {
+            <button type="button" class="botao-secundario" (click)="limparFiltros()">
+              Limpar filtros
+            </button>
+          }
         </div>
-
-        }
-
-        }
-
-    </section>
-
+      }
+    }
+  </section>
 </div>
