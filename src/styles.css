@@ -1,58 +1,302 @@
-:root {
-  color-scheme: light;
-  --rc-green-950: #063c2b;
-  --rc-green-800: #087d42;
-  --rc-green-100: #eaf6ee;
-  --rc-canvas: #f5f8f6;
-  --rc-surface: #fff;
-  --rc-text: #183126;
-  --rc-muted: #718078;
-  --rc-border: #e2eae5;
-  --rc-green-600: #12824b;
-  --rc-danger: #b42318;
-  --rc-warning-bg: #fff7e6;
-  --rc-radius: 12px;
-  --rc-space-1: 8px;
-  --rc-space-2: 16px;
-  --rc-space-3: 24px;
-}
-
-html, body { min-width: 320px; min-height: 100%; margin: 0; background: var(--rc-canvas); color: var(--rc-text); font-family: Inter, "Segoe UI", Arial, sans-serif; }
-*, *::before, *::after { box-sizing: border-box; }
-button, input, select, textarea { font: inherit; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #56b879; outline-offset: 2px; }
-.page { width: min(100%, 1100px); margin-inline: auto; padding: clamp(16px, 2.5vw, 28px); }
-.panel, .card { min-width: 0; padding: var(--rc-space-2); border: 1px solid var(--rc-border); border-radius: var(--rc-radius); background: var(--rc-surface); }
-.section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rc-space-1); margin-bottom: var(--rc-space-2); }
-.form-grid { display: grid; grid-template-columns: 1fr; gap: var(--rc-space-2); }
-.wide { grid-column: 1 / -1; }
-.primary, .secondary { min-height: 44px; padding: 10px 16px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
-.primary { color: white; background: var(--rc-green-800); }
-.secondary { border-color: var(--rc-border); color: var(--rc-text); background: white; }
-.danger { min-height: 44px; padding: 10px 16px; border: 1px solid #f2c6c2; border-radius: 8px; color: var(--rc-danger); background: #fff; cursor: pointer; }
-.primary:disabled, .secondary:disabled, .danger:disabled { opacity: .55; cursor: not-allowed; }
-.error { color: var(--rc-danger); }
-.notice { padding: 12px; border: 1px solid var(--rc-border); border-radius: 8px; background: var(--rc-green-100); }
-.alert { padding: 12px; border: 1px solid var(--rc-border); border-radius: 8px; background: var(--rc-surface); }
-.alert--success { border-color: #b8ddc4; color: #14532d; background: var(--rc-green-100); }
-.alert--error { border-color: #f2c6c2; color: var(--rc-danger); background: #fff5f4; }
-.empty { color: var(--rc-muted); }
-.empty-state { padding: var(--rc-space-3); border: 1px dashed var(--rc-border); border-radius: var(--rc-radius); color: var(--rc-muted); text-align: center; }
-.form-actions, .actions { display: flex; flex-wrap: wrap; gap: var(--rc-space-1); }
-.inactive { opacity: .7; }
-.badge { display: inline-flex; width: fit-content; padding: 4px 9px; border-radius: 999px; color: var(--rc-green-950); background: var(--rc-green-100); font-size: .8rem; font-weight: 650; }
-.badge--inactive { color: #475569; background: #eef1f3; }
-.badge--pending { color: #854d0e; background: #fef3c7; }
-.card-list { display: grid; gap: var(--rc-space-2); }
-.table-wrap { overflow-x: auto; }
-input:not([type="checkbox"]):not([type="radio"]), textarea, select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--rc-border); border-radius: 8px; color: var(--rc-text); background: var(--rc-surface); }
-textarea { min-height: 100px; resize: vertical; }
-input[type="file"] { padding: 8px; }
-@media (min-width: 720px) { .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 719px) { input:not([type="checkbox"]):not([type="radio"]), textarea, select { font-size: 16px; } }
-@media (max-width: 899px) { .operator-mobile app-residuos .form-grid { grid-template-columns: 1fr; } }
-
-/* Shared content spacing lives on .page. */
-.photo-action { display:inline-flex; min-height:44px; align-items:center; justify-content:center; padding:10px 16px; border-radius:8px; color:white; background:var(--rc-green-800); cursor:pointer; }
-.photo-input { display:block; }
-@media(max-width:900px) { .photo-input { position:absolute; width:1px !important; height:1px !important; overflow:hidden; clip-path:inset(50%); } }
+/* ==========================================================================
+   1. VARIÁVEIS E TEMA (:root)
+   ========================================================================== */
+   :root {
+    color-scheme: light;
+  
+    /* Cores */
+    --rc-green-950: #063c2b;
+    --rc-green-800: #087d42;
+    --rc-green-600: #12824b;
+    --rc-green-100: #eaf6ee;
+  
+    --rc-canvas: #f5f8f6;
+    --rc-surface: #fff;
+    --rc-text: #183126;
+    --rc-muted: #718078;
+    --rc-border: #e2eae5;
+  
+    --rc-danger: #b42318;
+    --rc-warning-bg: #fff7e6;
+  
+    /* Espaçamento e Bordas */
+    --rc-radius: 12px;
+    --rc-space-1: 8px;
+    --rc-space-2: 16px;
+    --rc-space-3: 24px;
+  }
+  
+  /* ==========================================================================
+     2. RESET E ESTILOS BASE
+     ========================================================================== */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  
+  html,
+  body {
+    min-width: 320px;
+    min-height: 100%;
+    margin: 0;
+    background: var(--rc-canvas);
+    color: var(--rc-text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+  }
+  
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid #56b879;
+    outline-offset: 2px;
+  }
+  
+  /* ==========================================================================
+     3. LAYOUT E CONTAINERS
+     ========================================================================== */
+  /* Shared content spacing lives on .page. */
+  .page {
+    width: min(100%, 1100px);
+    margin-inline: auto;
+    padding: clamp(16px, 2.5vw, 28px);
+  }
+  
+  .section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rc-space-1);
+    margin-bottom: var(--rc-space-2);
+  }
+  
+  .panel,
+  .card {
+    min-width: 0;
+    padding: var(--rc-space-2);
+    border: 1px solid var(--rc-border);
+    border-radius: var(--rc-radius);
+    background: var(--rc-surface);
+  }
+  
+  .card-list {
+    display: grid;
+    gap: var(--rc-space-2);
+  }
+  
+  .table-wrap {
+    overflow-x: auto;
+  }
+  
+  /* ==========================================================================
+     4. FORMULÁRIOS E INPUTS
+     ========================================================================== */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--rc-space-2);
+  }
+  
+  .wide {
+    grid-column: 1 / -1;
+  }
+  
+  .form-actions,
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rc-space-1);
+  }
+  
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--rc-border);
+    border-radius: 8px;
+    color: var(--rc-text);
+    background: var(--rc-surface);
+  }
+  
+  textarea {
+    min-height: 100px;
+    resize: vertical;
+  }
+  
+  input[type="file"] {
+    padding: 8px;
+  }
+  
+  .photo-input {
+    display: block;
+  }
+  
+  /* ==========================================================================
+     5. BOTÕES E AÇÕES
+     ========================================================================== */
+  .primary,
+  .secondary,
+  .danger {
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  
+  .primary,
+  .secondary {
+    border: 1px solid transparent;
+  }
+  
+  .primary {
+    color: white;
+    background: var(--rc-green-800);
+  }
+  
+  .secondary {
+    border-color: var(--rc-border);
+    color: var(--rc-text);
+    background: white;
+  }
+  
+  .danger {
+    border: 1px solid #f2c6c2;
+    color: var(--rc-danger);
+    background: #fff;
+  }
+  
+  .primary:disabled,
+  .secondary:disabled,
+  .danger:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  
+  .photo-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    color: white;
+    background: var(--rc-green-800);
+    cursor: pointer;
+  }
+  
+  /* ==========================================================================
+     6. FEEDBACK, ALERTAS, BADGES E ESTADOS
+     ========================================================================== */
+  .error {
+    color: var(--rc-danger);
+  }
+  
+  .empty {
+    color: var(--rc-muted);
+  }
+  
+  .inactive {
+    opacity: 0.7;
+  }
+  
+  .empty-state {
+    padding: var(--rc-space-3);
+    border: 1px dashed var(--rc-border);
+    border-radius: var(--rc-radius);
+    color: var(--rc-muted);
+    text-align: center;
+  }
+  
+  .notice,
+  .alert {
+    padding: 12px;
+    border: 1px solid var(--rc-border);
+    border-radius: 8px;
+  }
+  
+  .notice {
+    background: var(--rc-green-100);
+  }
+  
+  .alert {
+    background: var(--rc-surface);
+  }
+  
+  .alert--success {
+    border-color: #b8ddc4;
+    color: #14532d;
+    background: var(--rc-green-100);
+  }
+  
+  .alert--error {
+    border-color: #f2c6c2;
+    color: var(--rc-danger);
+    background: #fff5f4;
+  }
+  
+  .badge {
+    display: inline-flex;
+    width: fit-content;
+    padding: 4px 9px;
+    border-radius: 999px;
+    color: var(--rc-green-950);
+    background: var(--rc-green-100);
+    font-size: 0.8rem;
+    font-weight: 650;
+  }
+  
+  .badge--inactive {
+    color: #475569;
+    background: #eef1f3;
+  }
+  
+  .badge--pending {
+    color: #854d0e;
+    background: #fef3c7;
+  }
+  
+  /* ==========================================================================
+     7. RESPONSIVIDADE 
+     ========================================================================== */
+  @media (max-width: 719px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+  
+  @media (min-width: 720px) {
+    .form-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  
+  @media (max-width: 899px) {
+    .operator-mobile app-residuos .form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  @media (max-width: 900px) {
+    .photo-input {
+      position: absolute;
+      width: 1px !important;
+      height: 1px !important;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  
