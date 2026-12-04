@@ -1,198 +1,116 @@
-
 <div class="mensagens-container">
+  <header class="titulo">
+    @if (idNegociacao !== null) {
+      <a class="voltar" [routerLink]="['/negociacoes', idNegociacao]"> ← Voltar à negociação </a>
+    } @else {
+      <a class="voltar" routerLink="/negociacoes"> ← Voltar às negociações </a>
+    }
 
-    <header class="titulo">
+    <h1>Mensagens</h1>
 
-        @if (idNegociacao !== null) {
+    <p>Converse com a empresa participante da negociação.</p>
+  </header>
 
-            <a
-                class="voltar"
-                [routerLink]="['/negociacoes', idNegociacao]">
+  <section class="chat">
+    <header class="chat-header">
+      <div class="avatar">
+        {{ nomeEmpresa.charAt(0).toUpperCase() }}
+      </div>
 
-                ← Voltar à negociação
+      <div class="empresa-info">
+        <h2>{{ nomeEmpresa }}</h2>
 
-            </a>
+        <span>
+          {{ negociacao?.titulo_anuncio ?? 'Negociação vinculada' }}
+        </span>
+      </div>
 
-        } @else {
-
-            <a class="voltar" routerLink="/negociacoes">
-                ← Voltar às negociações
-            </a>
-
-        }
-
-        <h1>Mensagens</h1>
-
-        <p>Converse com a empresa participante da negociação.</p>
-
+      <button
+        type="button"
+        class="atualizar"
+        [disabled]="carregando || enviando"
+        (click)="carregarMensagens()"
+      >
+        Atualizar
+      </button>
     </header>
 
-    <section class="chat">
+    <div
+      class="area-mensagens"
+      #areaMensagens
+      role="log"
+      aria-label="Histórico de mensagens"
+      aria-live="polite"
+    >
+      @if (idNegociacao === null) {
+        <div class="estado-vazio">
+          <h3>Conversa indisponível</h3>
 
-        <header class="chat-header">
-
-            <div class="avatar">
-                {{ nomeEmpresa.charAt(0).toUpperCase() }}
-            </div>
-
-            <div class="empresa-info">
-
-                <h2>{{ nomeEmpresa }}</h2>
-
-                <span>
-                    {{ negociacao?.titulo_anuncio ?? 'Negociação vinculada' }}
-                </span>
-
-            </div>
-
-            <button
-                type="button"
-                class="atualizar"
-                [disabled]="carregando || enviando"
-                (click)="carregarMensagens()">
-
-                Atualizar
-
-            </button>
-
-        </header>
-
-        <div
-            class="area-mensagens"
-            #areaMensagens
-            role="log"
-            aria-label="Histórico de mensagens"
-            aria-live="polite">
-
-            @if (idNegociacao === null) {
-
-                <div class="estado-vazio">
-
-                    <h3>Conversa indisponível</h3>
-
-                    <p>Não foi possível identificar a negociação.</p>
-
-                </div>
-
-            } @else if (carregando && !dadosCarregados) {
-
-                <div class="estado-vazio">
-
-                    <p>Carregando mensagens...</p>
-
-                </div>
-
-            } @else if (!dadosCarregados) {
-
-                <div class="estado-vazio">
-
-                    <h3>Conversa indisponível</h3>
-
-                    <p>Não foi possível carregar as mensagens.</p>
-
-                    <button
-                        type="button"
-                        class="atualizar"
-                        (click)="carregarMensagens()">
-
-                        Tentar novamente
-
-                    </button>
-
-                </div>
-
-            } @else {
-
-                @for (
-                    m of mensagens;
-                    track m.id_mensagem
-                ) {
-
-                    <article
-                        class="mensagem"
-                        [class.enviada]="mensagemPropria(m)"
-                        [class.recebida]="!mensagemPropria(m)">
-
-                        <div class="mensagem-conteudo">
-
-                            <span class="remetente">
-
-                                {{
-                                    mensagemPropria(m)
-                                    ? 'Você'
-                                    : m.nome_usuario
-                                }}
-
-                            </span>
-
-                            <p>{{ m.mensagem }}</p>
-
-                            <time
-                                class="horario"
-                                [attr.datetime]="m.data_envio">
-
-                                {{
-                                    m.data_envio
-                                    | date:'dd/MM/yyyy HH:mm'
-                                }}
-
-                            </time>
-
-                        </div>
-
-                    </article>
-
-                } @empty {
-
-                    <div class="estado-vazio">
-
-                        <h3>Inicie uma conversa</h3>
-
-                        <p>
-                            Envie uma mensagem para conversar
-                            sobre esta negociação.
-                        </p>
-
-                    </div>
-
-                }
-
-            }
-
+          <p>Não foi possível identificar a negociação.</p>
         </div>
+      } @else if (carregando && !dadosCarregados) {
+        <div class="estado-vazio">
+          <p>Carregando mensagens...</p>
+        </div>
+      } @else if (!dadosCarregados) {
+        <div class="estado-vazio">
+          <h3>Conversa indisponível</h3>
 
-        @if (erro) {
+          <p>Não foi possível carregar as mensagens.</p>
 
-            <div class="mensagem-erro" role="alert">
-                {{ erro }}
+          <button type="button" class="atualizar" (click)="carregarMensagens()">
+            Tentar novamente
+          </button>
+        </div>
+      } @else {
+        @for (m of mensagens; track m.id_mensagem) {
+          <article
+            class="mensagem"
+            [class.enviada]="mensagemPropria(m)"
+            [class.recebida]="!mensagemPropria(m)"
+          >
+            <div class="mensagem-conteudo">
+              <span class="remetente">
+                {{ mensagemPropria(m) ? 'Você' : m.nome_usuario }}
+              </span>
+
+              <p>{{ m.mensagem }}</p>
+
+              <time class="horario" [attr.datetime]="m.data_envio">
+                {{ m.data_envio | date: 'dd/MM/yyyy HH:mm' }}
+              </time>
             </div>
+          </article>
+        } @empty {
+          <div class="estado-vazio">
+            <h3>Inicie uma conversa</h3>
 
+            <p>Envie uma mensagem para conversar sobre esta negociação.</p>
+          </div>
         }
+      }
+    </div>
 
-<form
-            class="chat-footer"
-            (ngSubmit)="enviarMensagem()">
+    @if (erro) {
+      <div class="mensagem-erro" role="alert">
+        {{ erro }}
+      </div>
+    }
 
-            <textarea
-                name="mensagem"
-                rows="1"
-                placeholder="Digite sua mensagem..."
-                aria-label="Digite sua mensagem"
-                [(ngModel)]="novaMensagem"
-                [disabled]="!podeEscrever">
-            </textarea>
+    <form class="chat-footer" (ngSubmit)="enviarMensagem()">
+      <textarea
+        name="mensagem"
+        rows="1"
+        placeholder="Digite sua mensagem..."
+        aria-label="Digite sua mensagem"
+        [(ngModel)]="novaMensagem"
+        [disabled]="!podeEscrever"
+      >
+      </textarea>
 
-            <button
-                class="enviar"
-                type="submit"
-                [disabled]="!podeEnviar">
-
-                {{ enviando ? 'Enviando...' : 'Enviar' }}
-
-            </button>
-
-        </form>
-
-    </section>
-
+      <button class="enviar" type="submit" [disabled]="!podeEnviar">
+        {{ enviando ? 'Enviando...' : 'Enviar' }}
+      </button>
+    </form>
+  </section>
 </div>

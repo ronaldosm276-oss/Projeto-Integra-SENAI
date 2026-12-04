@@ -1,54 +1,30 @@
-import { Injectable, inject } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
-import { DebugSessionService } from '../../shared/debug-session.service';
-import { DemoDataService } from '../../shared/demo-data.service';
-import type { MensagemDetalhada } from '../models/mensagem.model';
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
-const LIMITE_MENSAGEM = 2000;
+import { environment } from '../../../environments/environment';
+import { MensagemDetalhada } from '../models/mensagem.model';
 
-@Injectable({ providedIn: 'root' })
+@Injectable({
+  providedIn: 'root',
+})
 export class MensagemService {
-  private readonly data = inject(DemoDataService);
-  private readonly session = inject(DebugSessionService);
+  
+  // Utiliza a URL base definida no environment e adiciona
+  // a rota /mensagens, responsável pelo gerenciamento das mensagens das negociações.
+  // Exemplo: /api/mensagens
+  private apiUrl = `${environment.apiUrl}/mensagens`;
+
+  constructor(private http: HttpClient) {}
 
   listarPorNegociacao(idNegociacao: number): Observable<MensagemDetalhada[]> {
-    if (!this.participa(idNegociacao)) return this.falha('Negociação não encontrada.');
-    const users = this.data.collection('users');
-    return of(
-      this.data.collection('messages')
-        .filter((row) => row.id_negociacao === idNegociacao)
-        .map((row) => ({ ...row, nome_usuario: users.find((user) => user.idUsuario === row.id_usuario)?.nome ?? '' })),
-    );
+    return this.http.get<MensagemDetalhada[]>(`${this.apiUrl}/negociacao/${idNegociacao}`);
   }
 
   enviar(idNegociacao: number, mensagem: string): Observable<MensagemDetalhada> {
-    const sessao = this.session.session();
-    if (!sessao) return this.falha('Sessão encerrada.');
-    if (!this.participa(idNegociacao)) return this.falha('Você não participa desta negociação.');
-    const texto = mensagem.trim();
-    if (!texto) return this.falha('Digite uma mensagem.');
-    if (texto.length > LIMITE_MENSAGEM) return this.falha(`A mensagem deve ter até ${LIMITE_MENSAGEM} caracteres.`);
-
-    const nova = {
-      id_mensagem: this.data.nextId('messages'),
+    return this.http.post<MensagemDetalhada>(this.apiUrl, {
       id_negociacao: idNegociacao,
-      id_usuario: sessao.userId,
-      mensagem: texto,
-      data_envio: new Date().toISOString(),
-    };
-    this.data.save('messages', [...this.data.collection('messages'), nova]);
-    return of({ ...nova, nome_usuario: sessao.name });
-  }
-
-  private participa(idNegociacao: number): boolean {
-    const companyId = this.session.session()?.companyId ?? null;
-    const row = this.data.collection('negotiations').find((item) => item.id_negociacao === idNegociacao);
-    if (!row || companyId === null) return false;
-    const { sellerId, buyerId } = this.data.negotiationCompanies(row);
-    return companyId === sellerId || companyId === buyerId;
-  }
-
-  private falha<T>(mensagem: string): Observable<T> {
-    return throwError(() => new Error(mensagem));
+      mensagem: mensagem,
+    });
   }
 }
