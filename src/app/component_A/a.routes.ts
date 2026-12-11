@@ -1,37 +1,41 @@
+//############ COMENTÁRIO DE GUILHERME ############:
+// Adicione neste array as rotas dos componentes
+// desenvolvidos pela pessoa A.
+
 import { Routes } from '@angular/router';
-import { sessionGuard } from '../shared/session.guard';
-import { Assinaturas } from './assinaturas/assinaturas';
+
 import { Empresas } from './empresas/empresas';
-import { EmpresasAdmin } from './empresas-admin/empresas-admin';
-import { PainelAdmin } from './painel-admin/painel-admin';
-import { PainelGestor } from './painel-gestor/painel-gestor';
 import { Usuarios } from './usuarios/usuarios';
+import { Login } from './login/login';
+import { PainelGestor } from './painel-gestor/painel-gestor';
 
 export const routesA: Routes = [
-  { path: 'cadastro-empresa', pathMatch: 'full', redirectTo: 'admin/empresas' },
-  { path: 'gestor/painel/usuarios', pathMatch: 'full', redirectTo: 'gestor/usuarios' },
   {
-    path: 'admin',
-    canActivate: [sessionGuard],
-    data: { roles: ['ADMINISTRADOR'] },
+    path: 'cadastro-empresa',
+    component: Empresas,
+  },
+
+  {
+    path: 'login',
+    component: Login,
+  },
+
+  {
+    path: 'gestor/painel',
+    component: PainelGestor,
+
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'painel' },
-      { path: 'painel', component: PainelAdmin },
-      { path: 'assinaturas', component: Assinaturas },
-      { path: 'empresas/nova', component: Empresas },
-      { path: 'empresas', component: EmpresasAdmin },
-      { path: 'usuarios', component: Usuarios },
+      {
+        path: 'usuarios',
+        component: Usuarios,
+      },
     ],
   },
+
+  // Compatibilidade com a rota anterior
   {
-    path: 'gestor',
-    canActivate: [sessionGuard],
-    data: { roles: ['GESTOR'] },
-    children: [
-      { path: '', pathMatch: 'full', redirectTo: 'painel' },
-      { path: 'painel', component: PainelGestor },
-      { path: 'usuarios', component: Usuarios },
-    ],
+    path: 'gestor/usuarios',
+    redirectTo: 'gestor/painel/usuarios',
+    pathMatch: 'full',
   },
-  { path: 'solicitar-empresa', component: Empresas },
 ];

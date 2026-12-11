@@ -1,148 +1,59 @@
-# ResPro - Sistema de Gestão de Resíduos Industriais | Front-end
+# IntegraSENAIGestaoResiduos
 
-## Sobre o projeto
+This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.5.
 
-O ResPro é um sistema desenvolvido como Projeto Integrador do curso de Programador Full Stack do SENAI, com o objetivo de facilitar a gestão, comercialização e destinação de resíduos industriais.
+## Development server
 
-A plataforma permite que empresas gerenciem seus resíduos e negociem materiais que podem ser reaproveitados por outras empresas, contribuindo para a sustentabilidade e a economia circular.
-
-O front-end é responsável pela interface do sistema, interação com os usuários e comunicação com a API desenvolvida no back-end.
-
-## Funcionalidades previstas
-
-- Cadastro e gerenciamento de empresas e usuários;
-- Autenticação e controle de acesso por cargo;
-- Cadastro e gerenciamento de resíduos;
-- Gerenciamento de lotes e locais de armazenamento;
-- Marketplace para venda, doação e troca de resíduos;
-- Gerenciamento de anúncios e imagens;
-- Negociações entre empresas;
-- Troca de mensagens durante as negociações;
-- Registro e acompanhamento de destinações;
-- Painéis administrativos e de gestão.
-
-## Tecnologias utilizadas
-
-### Front-end
-
-- Angular
-- TypeScript
-- JavaScript
-- HTML
-- CSS
-
-### Integração com o back-end
-
-- API REST
-- HTTP Client
-- JSON
-- RxJS
-
-### Ferramentas
-
-- Git e GitHub
-- Visual Studio Code
-- Angular CLI
-- Node.js
-- NPM
-- Swagger
-
-## Divisão do projeto
-
-| Integrante | Módulo | Responsabilidades |
-|---|---|---|
-| Nicollas | A — Sistema e usuários | Telas de login, cadastro de empresas, gerenciamento de usuários e controle de acesso. |
-| Hélio | B — Gestão de resíduos | Interfaces de gerenciamento de resíduos, lotes e locais de armazenamento. |
-| Ronaldo | C — Marketplace | Interfaces de anúncios, ofertas, imagens, buscas e filtros do marketplace. |
-| Guilherme | D — Negociações e integração | Interfaces de negociações, detalhes, mensagens, destinações, estruturação do projeto, padronização do código e integração dos módulos. |
-
-### Responsabilidades adicionais — Guilherme
-
-Além do desenvolvimento do módulo D, Guilherme atua nas seguintes atividades:
-
-- Planejamento e estruturação geral do sistema;
-- Organização da arquitetura inicial do front-end e do back-end;
-- Modelagem e organização do banco de dados;
-- Revisão das entidades, atributos e relacionamentos;
-- Organização e padronização das pastas do Angular;
-- Integração dos componentes desenvolvidos pelos integrantes;
-- Configuração e organização das rotas do sistema;
-- Desenvolvimento da estrutura inicial da página principal;
-- Padronização dos Models e Services do front-end;
-- Preparação dos Services para comunicação com a API REST;
-- Remoção de dependências de dados fictícios e LocalStorage para integração com o banco de dados;
-- Configuração inicial do back-end e do Entity Framework Core;
-- Configuração da conexão com o MySQL, Swagger e CORS;
-- Criação das constantes compartilhadas no back-end;
-- Preparação dos scripts SQL e dos dados de teste;
-- Organização dos repositórios e branches no GitHub;
-- Identificação e correção de inconsistências entre os módulos;
-- Elaboração da documentação técnica e das instruções de desenvolvimento;
-- Integração entre front-end, back-end e banco de dados.
-
-## Estrutura do front-end
-
-- **component_A:** sistema e usuários.
-- **component_B:** gestão de resíduos.
-- **component_C:** marketplace.
-- **component_D:** negociações.
-- **shared:** recursos compartilhados entre os módulos.
-- **environments:** configurações de comunicação com a API.
-- **app.routes.ts:** configuração das rotas principais.
-- **app.config.ts:** configurações gerais da aplicação.
-- **app.html:** estrutura principal de renderização dos componentes.
-
-Cada módulo é organizado de acordo com suas funcionalidades, mantendo seus componentes, Models, Services e rotas separados para facilitar o desenvolvimento e a manutenção.
-
-## Como executar o front-end
-
-Certifique-se de possuir o Node.js e o Angular CLI instalados.
-
-Instale as dependências do projeto:
-
-```bash
-npm install
-```
-
-Execute a aplicação:
+To start a local development server, run:
 
 ```bash
 ng serve
 ```
 
-Acesse:
+Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
-http://localhost:4200
+## Code scaffolding
 
+Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
 
-## Integração com o back-end
+```bash
+ng generate component component-name
+```
 
-A comunicação entre o front-end e o back-end é realizada por meio de uma API REST, utilizando requisições HTTP e dados no formato JSON.
+For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
 
-Os Services são responsáveis por realizar as requisições à API, permitindo consultar, cadastrar, atualizar e excluir registros conforme as regras de negócio do sistema.
+```bash
+ng generate --help
+```
 
-A URL base da API deverá ser centralizada nas configurações de ambiente, facilitando a manutenção e evitando a repetição de endereços nos Services.
+## Building
 
-O sistema está sendo preparado para trabalhar com dados reais provenientes do banco de dados MySQL.
+To build the project run:
 
-## Organização do desenvolvimento
+```bash
+ng build
+```
 
-Cada integrante deverá desenvolver suas funcionalidades na branch correspondente ao seu módulo.
+This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
-A branch principal é responsável por armazenar a estrutura compartilhada e as funcionalidades integradas.
+## Running unit tests
 
-Alterações em rotas principais, configurações gerais, estruturas compartilhadas e contratos de comunicação com a API deverão ser comunicadas aos demais integrantes.
+To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
 
-O objetivo é garantir que os módulos sejam desenvolvidos de maneira organizada, evitando incompatibilidades durante a integração.
+```bash
+ng test
+```
 
-## Repositório do back-end
+## Running end-to-end tests
 
-[ResPro — Back-end](https://github.com/Guilherme-Anthony02/Projeto-Integra-SENAI-BackEnd)
+For end-to-end (e2e) testing, run:
 
-## Status do projeto
+```bash
+ng e2e
+```
 
-Em desenvolvimento. Estrutura inicial do front-end organizada, com implementação das interfaces, integração dos módulos e comunicação com a API em andamento.
+Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
 
----
+## Additional Resources
 
-Projeto Integrador - SENAI | Programador Full Stack | 2026
+For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

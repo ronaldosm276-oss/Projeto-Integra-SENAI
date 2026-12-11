@@ -2,8 +2,6 @@
 
 # Compiled output
 /dist
-**/bin/
-**/obj/
 /tmp
 /out-tsc
 /bazel-out

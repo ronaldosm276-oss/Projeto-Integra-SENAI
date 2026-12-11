@@ -1,31 +1,24 @@
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
 import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
-    }).compileComponents();
+    })
+      .compileComponents();
   });
 
-  it('deve criar a aplicação', () => {
+  it('should create the app', () => {
     const fixture = TestBed.createComponent(App);
-
-    expect(fixture.componentInstance).toBeTruthy();
+    const app = fixture.componentInstance;
+    expect(app).toBeTruthy();
   });
 
-  it('deve exibir o nome ResPro', () => {
+  it('should render title', async () => {
     const fixture = TestBed.createComponent(App);
-
-    fixture.detectChanges();
-
-    const elemento = fixture.nativeElement as HTMLElement;
-
-    expect(elemento.querySelector('.sidebar h1')?.textContent).toContain('ResPro');
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, Integra-SENAI-Gestao-Residuos');
   });
 });

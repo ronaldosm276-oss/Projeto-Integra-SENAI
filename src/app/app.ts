@@ -1,27 +1,12 @@
 import { Component, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AuthService } from './component_A/services/auth.service';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
+  imports: [RouterOutlet],
   selector: 'app-root',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
-  templateUrl: './app.html',
   styleUrl: './app.css',
+  templateUrl: './app.html',
 })
 export class App {
-  readonly erro = signal('');
-  constructor(public auth: AuthService) {
-    this.auth.recuperarSessao().subscribe({
-      error: () => {
-        /* Visitante sem sessão. */
-      },
-    });
-  }
-  sair(): void {
-    this.auth
-      .sair()
-      .subscribe({
-        error: () => this.erro.set('Não foi possível encerrar a sessão. Tente novamente.'),
-      });
-  }
+  protected readonly title = signal('Integra-SENAI-Gestao-Residuos');
 }

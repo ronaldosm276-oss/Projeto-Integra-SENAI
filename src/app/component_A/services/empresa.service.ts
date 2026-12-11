@@ -1,46 +1,70 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../../environments/environment';
-import { Empresa, NovaEmpresa } from '../models/empresa.model';
-import { Gestor } from '../models/gestor.model';
-import { SolicitacaoEmpresa } from '../models/solicitacao-empresa.model';
 
-@Injectable({ providedIn: 'root' })
+import { Empresa } from '../models/empresa.model';
+import { Gestor } from '../models/gestor.model';
+
+// Dados enviados na solicitação de cadastro
+export interface SolicitacaoCadastro {
+  empresa: Empresa;
+  gestor: Omit<Gestor, 'cargo'>;
+}
+
+// Resposta recebida do backend
+export interface SolicitacaoCadastroResposta {
+  mensagem: string;
+  idEmpresa: number;
+  situacao: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
 export class EmpresaService {
 
-  //######################### COMENTÁRIO DE GUILHERME: #########################
-  // Utiliza a URL base definida no environment e adiciona
-  // a rota /empresas, responsável pelo gerenciamento das empresas.
-  // Exemplo: /api/empresas
-  private url = `${environment.apiUrl}/empresas`;
+  private readonly http = inject(HttpClient);
 
-  //######################### COMENTÁRIO DE GUILHERME: #########################
-  // Utiliza a URL base definida no environment e adiciona
-  // a rota /solicitacoes-empresa, responsável pelas solicitações de cadastro.
-  // Exemplo: /api/solicitacoes-empresa
-  private solicitacoesUrl = `${environment.apiUrl}/solicitacoes-empresa`;
+  private readonly baseUrl = 'https://localhost:7077/api';
 
-  constructor(private http: HttpClient) {}
+  private readonly apiUrl = `${this.baseUrl}/Empresa`;
+
+  private readonly apiSolicitacao =
+    `${this.baseUrl}/SolicitacaoCadastro`;
+
+  // Listar empresas
   listarEmpresas(): Observable<Empresa[]> {
-    return this.http.get<Empresa[]>(this.url);
+    return this.http.get<Empresa[]>(this.apiUrl);
   }
+
+  // Buscar empresa pelo ID
   buscarEmpresa(id: number): Observable<Empresa> {
-    return this.http.get<Empresa>(`${this.url}/${id}`);
+    return this.http.get<Empresa>(`${this.apiUrl}/${id}`);
   }
-  cadastrarEmpresa(empresa: NovaEmpresa, gestor: Gestor): Observable<Empresa> {
-    return this.http.post<Empresa>(this.url, { empresa, gestor });
+
+  // Cadastrar empresa
+  cadastrarEmpresa(empresa: Empresa): Observable<Empresa> {
+    return this.http.post<Empresa>(this.apiUrl, empresa);
   }
-  atualizarEmpresa(id: number, empresa: Empresa): Observable<Empresa> {
-    return this.http.put<Empresa>(`${this.url}/${id}`, empresa);
+
+  // Atualizar empresa
+  atualizarEmpresa(
+    id: number,
+    empresa: Empresa
+  ): Observable<Empresa> {
+    return this.http.put<Empresa>(
+      `${this.apiUrl}/${id}`,
+      empresa
+    );
   }
-  solicitarCadastro(empresa: NovaEmpresa, gestor: Gestor): Observable<void> {
-    return this.http.post<void>(this.solicitacoesUrl, { empresa, gestor });
-  }
-  listarSolicitacoes(): Observable<SolicitacaoEmpresa[]> {
-    return this.http.get<SolicitacaoEmpresa[]>(this.solicitacoesUrl);
-  }
-  alterarSolicitacao(id: number, status: 'APROVADA' | 'RECUSADA'): Observable<void> {
-    return this.http.patch<void>(`${this.solicitacoesUrl}/${id}/status`, { status });
+
+  // Enviar solicitação de cadastro da empresa e do gestor
+  cadastrarSolicitacao(
+    dados: SolicitacaoCadastro
+  ): Observable<SolicitacaoCadastroResposta> {
+    return this.http.post<SolicitacaoCadastroResposta>(
+      this.apiSolicitacao,
+      dados
+    );
   }
 }

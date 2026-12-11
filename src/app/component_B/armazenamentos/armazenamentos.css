@@ -1,9 +1,0 @@
-:host { display:block; }
-.section-heading h1,.section-heading h2 { margin:0; color:var(--rc-green-950); }
-.section-heading p { margin:.4rem 0 0; color:var(--rc-muted); }
-.storage-form label { display:grid; gap:7px; color:var(--rc-text); font-size:.9rem; font-weight:650; }
-.storage-card { display:flex; align-items:center; justify-content:space-between; gap:var(--rc-space-2); }
-.storage-card h3 { margin:0 0 6px; color:var(--rc-green-950); }
-.storage-card p { margin:0 0 10px; color:var(--rc-muted); line-height:1.5; }
-.storage-card .actions { flex:0 0 auto; }
-@media(max-width:600px) { .storage-card { align-items:flex-start; flex-direction:column; } }

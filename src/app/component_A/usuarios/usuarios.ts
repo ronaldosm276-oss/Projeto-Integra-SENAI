@@ -1,84 +1,56 @@
-import { Empresa } from '../models/empresa.model';
-import { EmpresaService } from '../services/empresa.service';
 import { Component } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from '../services/auth.service';
-import { UsuarioService } from '../services/usuario.service';
 
 import { Usuario, UsuarioCadastro } from '../models/usuario.model';
 
 @Component({
   selector: 'app-usuarios',
   standalone: true,
-  imports: [DatePipe, FormsModule],
+  imports: [CommonModule, FormsModule],
   styleUrl: './usuarios.css',
   templateUrl: './usuarios.html',
 })
 export class Usuarios {
-  private readonly usuarioService: UsuarioService;
   // Controle da página
   pesquisa = '';
   filtroStatus = 'todos';
   mostrarFormulario = false;
   editandoId: number | null = null;
 
-  private readonly mensagemSucessoState = signal<string>('');
-  get mensagemSucesso(): string {
-    return this.mensagemSucessoState();
-  }
-  set mensagemSucesso(valor: string) {
-    this.mensagemSucessoState.set(valor);
-  }
-  private readonly mensagemErroState = signal<string>('');
-  get mensagemErro(): string {
-    return this.mensagemErroState();
-  }
-  set mensagemErro(valor: string) {
-    this.mensagemErroState.set(valor);
-  }
+  mensagemSucesso = '';
+  mensagemErro = '';
 
   mostrarSenha = false;
   mostrarConfirmarSenha = false;
 
-  private readonly usuariosState = signal<Usuario[]>([]);
-  get usuarios(): Usuario[] {
-    return this.usuariosState();
-  }
-  set usuarios(value: Usuario[]) {
-    this.usuariosState.set(value);
-  }
-  selectedEmpresaId: number | null = null;
-
-  constructor(
-    private readonly session: AuthService,
-    usuarioService: UsuarioService,
-    private empresaService: EmpresaService,
-  ) {
-    this.usuarioService = usuarioService;
-    this.carregarUsuarios();
-    if (this.administrador)
-      this.empresaService
-        .listarEmpresas()
-        .subscribe({
-          next: (empresas) => (this.empresas = empresas),
-          error: () => (this.mensagemErro = 'Não foi possível carregar empresas.'),
-        });
-  }
+  // Dados fictícios para testar o frontend
+  usuarios: Usuario[] = [
+    {
+      idUsuario: 1,
+      idEmpresa: 1,
+      nome: 'João Silva',
+      cpf: '00000000000',
+      email: 'joao@exemplo.com',
+      telefone: '79999990000',
+      cargo: 'Gestor',
+      dataCadastro: '2026-12-02',
+      ativo: true,
+    },
+    {
+      idUsuario: 2,
+      idEmpresa: 1,
+      nome: 'Maria Santos',
+      cpf: '00000000001',
+      email: 'maria@exemplo.com',
+      telefone: '79999990001',
+      cargo: 'Funcionário',
+      dataCadastro: '2026-12-02',
+      ativo: true,
+    },
+  ];
 
   formulario: UsuarioCadastro = this.formularioVazio();
-
-  private readonly empresasState = signal<Empresa[]>([]);
-  get empresas(): Empresa[] {
-    return this.empresasState();
-  }
-  set empresas(valor: Empresa[]) {
-    this.empresasState.set(valor);
-  }
-  get administrador(): boolean {
-    return this.session.usuario()?.cargo === 'ADMINISTRADOR';
-  }
 
   // ==========================================
   // INDICADORES
@@ -94,14 +66,6 @@ export class Usuarios {
 
   get usuariosInativos(): number {
     return this.usuarios.filter((u) => !u.ativo).length;
-  }
-
-  private carregarUsuarios(): void {
-    this.usuarioService.listarUsuarios().subscribe({
-      next: (usuarios) => (this.usuarios = usuarios),
-      error: (erro: Error) =>
-        (this.mensagemErro = erro.message || 'Não foi possível carregar os usuários.'),
-    });
   }
 
   // ==========================================
@@ -144,7 +108,6 @@ export class Usuarios {
 
   novoUsuario(): void {
     this.formulario = this.formularioVazio();
-    this.selectedEmpresaId = this.session.usuario()?.idEmpresa ?? null;
     this.editandoId = null;
     this.mensagemErro = '';
     this.mensagemSucesso = '';
@@ -292,11 +255,21 @@ export class Usuarios {
       return;
     }
 
-    const empresaId = this.administrador
-      ? this.selectedEmpresaId
-      : (this.session.usuario()?.idEmpresa ?? null);
-    if (empresaId === null) {
-      this.mensagemErro = 'Selecione a empresa deste usuário.';
+    const cpfDuplicado = this.usuarios.some(
+      (u) => u.cpf.replace(/\D/g, '') === cpf && u.idUsuario !== this.editandoId,
+    );
+
+    if (cpfDuplicado) {
+      this.mensagemErro = 'Este CPF já está cadastrado.';
+      return;
+    }
+
+    const emailDuplicado = this.usuarios.some(
+      (u) => u.email.toLowerCase() === email && u.idUsuario !== this.editandoId,
+    );
+
+    if (emailDuplicado) {
+      this.mensagemErro = 'Este e-mail já está cadastrado.';
       return;
     }
 
@@ -313,34 +286,46 @@ export class Usuarios {
       }
     }
 
-    const usuario: Usuario = {
-      idUsuario: this.editandoId ?? undefined,
-      idEmpresa: empresaId,
-      nome: this.formulario.nome.trim(),
-      cpf,
-      email,
-      telefone,
-      ...(this.formulario.senha ? { senha: this.formulario.senha } : {}),
-      cargo: this.formulario.cargo,
-      ativo:
-        this.editandoId === null
-          ? true
-          : (this.usuarios.find((item) => item.idUsuario === this.editandoId)?.ativo ?? true),
-    };
-    const operacao =
-      this.editandoId !== null
-        ? this.usuarioService.atualizarUsuario(usuario)
-        : this.usuarioService.cadastrarUsuario(usuario);
-    operacao.subscribe({
-      next: () => {
-        const mensagem = this.editandoId !== null ? 'Usuário atualizado.' : 'Usuário cadastrado.';
-        this.carregarUsuarios();
-        this.cancelar();
-        this.mensagemSucesso = mensagem;
-      },
-      error: (erro: Error) =>
-        (this.mensagemErro = erro.message || 'Não foi possível salvar o usuário.'),
-    });
+    if (this.editandoId !== null) {
+      // Atualizar usuário existente
+      this.usuarios = this.usuarios.map((usuario) => {
+        if (usuario.idUsuario === this.editandoId) {
+          return {
+            ...usuario,
+            nome: this.formulario.nome.trim(),
+            cpf: cpf,
+            email: email,
+            telefone: telefone,
+            cargo: this.formulario.cargo,
+          };
+        }
+
+        return usuario;
+      });
+
+      this.mensagemSucesso = 'Usuário atualizado na simulação.';
+    } else {
+      // Criar novo usuário
+      const novoId = Math.max(0, ...this.usuarios.map((u) => u.idUsuario ?? 0)) + 1;
+
+      const novoUsuario: Usuario = {
+        idUsuario: novoId,
+        idEmpresa: 1,
+        nome: this.formulario.nome.trim(),
+        cpf: cpf,
+        email: email,
+        telefone: telefone,
+        cargo: this.formulario.cargo,
+        dataCadastro: new Date().toISOString(),
+        ativo: true,
+      };
+
+      this.usuarios.push(novoUsuario);
+
+      this.mensagemSucesso = 'Usuário cadastrado na simulação.';
+    }
+
+    this.cancelar();
   }
 
   // ==========================================
@@ -349,7 +334,6 @@ export class Usuarios {
 
   editarUsuario(usuario: Usuario): void {
     this.editandoId = usuario.idUsuario ?? null;
-    this.selectedEmpresaId = usuario.idEmpresa ?? null;
 
     this.formulario = {
       nome: usuario.nome,
@@ -382,13 +366,10 @@ export class Usuarios {
       return;
     }
 
-    this.usuarioService.alterarStatus(usuario.idUsuario!, !usuario.ativo).subscribe({
-      next: (atualizado) => {
-        this.carregarUsuarios();
-        this.mensagemSucesso = atualizado.ativo ? 'Usuário ativado.' : 'Usuário desativado.';
-      },
-      error: (erro: Error) =>
-        (this.mensagemErro = erro.message || 'Não foi possível alterar o status.'),
-    });
+    usuario.ativo = !usuario.ativo;
+
+    this.mensagemSucesso = usuario.ativo
+      ? 'Usuário ativado na simulação.'
+      : 'Usuário desativado na simulação.';
   }
 }

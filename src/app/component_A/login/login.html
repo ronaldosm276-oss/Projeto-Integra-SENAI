@@ -1,37 +1,274 @@
-<section class="login-page" aria-labelledby="login-title">
+<div class="login-container">
   <div class="login-card">
-    <p class="eyebrow">ResPro · Gestão de Resíduos</p>
-    <h1 id="login-title">Entrar</h1>
-    <p class="intro">Acesse sua conta empresarial.</p>
+    <!-- ======================================
+           PAINEL LATERAL
+      ======================================= -->
 
-    <form #loginForm="ngForm" (ngSubmit)="loginForm.valid && entrar()" novalidate>
-      <label for="email">E-mail</label>
-      <input
-        id="email"
-        name="email"
-        type="email"
-        autocomplete="username"
-        required
-        email
-        [(ngModel)]="email"
-      />
-      <label for="senha">Senha</label>
-      <input
-        id="senha"
-        name="senha"
-        type="password"
-        autocomplete="current-password"
-        required
-        [(ngModel)]="senha"
-      />
-      <button class="primary" type="submit" [disabled]="carregando()">Entrar</button>
-      @if (mensagem()) {
-        <p class="api-message" role="status">{{ mensagem() }}</p>
-      }
-    </form>
+    <div class="painel-informativo">
+      <div class="marca">
+        <div class="logo">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="38"
+            height="38"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M7 19H4.8a2.8 2.8 0 0 1-2.5-4.1L6 8" />
+            <path d="m3 9 3-1 1 3" />
+            <path d="m11 19 2 3 2-3" />
+            <path d="M13 19h5.2a2.8 2.8 0 0 0 2.5-4.1L18 10" />
+            <path d="m20 7-3 1-1-3" />
+            <path d="m17 8-3.5-6a2 2 0 0 0-3.5 0L8 5" />
+          </svg>
+        </div>
 
-    <div class="join">
-      <span>Ainda não faz parte?</span><a routerLink="/solicitar-empresa">Venha fazer parte!</a>
+        <span>Gestão de Resíduos</span>
+      </div>
+
+      <div class="conteudo-informativo">
+        <span class="etiqueta"> SUSTENTABILIDADE E INOVAÇÃO </span>
+
+        <h1>Transformando resíduos em oportunidades.</h1>
+
+        <p>
+          Uma plataforma inteligente para conectar empresas, otimizar processos e promover a
+          economia circular.
+        </p>
+
+        <div class="beneficios">
+          <div class="beneficio">
+            <span class="icone-check">✓</span>
+            Gestão eficiente de resíduos
+          </div>
+
+          <div class="beneficio">
+            <span class="icone-check">✓</span>
+            Reaproveitamento de materiais
+          </div>
+
+          <div class="beneficio">
+            <span class="icone-check">✓</span>
+            Integração entre empresas
+          </div>
+
+          <div class="beneficio">
+            <span class="icone-check">✓</span>
+            Controle e acompanhamento de operações
+          </div>
+        </div>
+      </div>
+
+      <div class="rodape-informativo">Construindo um futuro mais sustentável.</div>
+    </div>
+
+    <!-- ======================================
+           PAINEL DE LOGIN
+      ======================================= -->
+
+    <div class="painel-login">
+      <div class="formulario-login">
+        <!-- CABEÇALHO -->
+
+        <div class="cabecalho">
+          <span class="identificacao"> ACESSO À PLATAFORMA </span>
+
+          <h2>Bem-vindo!</h2>
+
+          <p>Informe suas credenciais para acessar sua conta.</p>
+        </div>
+
+        <!-- MENSAGENS -->
+
+        <div class="mensagem mensagem-erro" *ngIf="mensagemErro" role="alert">
+          {{ mensagemErro }}
+        </div>
+
+        <div class="mensagem mensagem-sucesso" *ngIf="mensagemSucesso" role="status">
+          {{ mensagemSucesso }}
+        </div>
+
+        <!-- FORMULÁRIO -->
+
+        <form #form="ngForm" (ngSubmit)="entrar()">
+          <!-- E-MAIL -->
+
+          <div class="campo">
+            <label for="email">E-mail</label>
+
+            <div class="input-container">
+              <svg
+                class="icone-input"
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m2 6 10 7 10-7" />
+              </svg>
+
+              <input
+                type="email"
+                id="email"
+                name="email"
+                [(ngModel)]="credenciais.email"
+                (ngModelChange)="limparMensagens()"
+                placeholder="usuario@empresa.com.br"
+                autocomplete="username"
+                maxlength="150"
+                email
+                required
+              />
+            </div>
+          </div>
+
+          <!-- SENHA -->
+
+          <div class="campo">
+            <label for="senha">Senha</label>
+
+            <div class="input-container input-senha">
+              <svg
+                class="icone-input"
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+
+              <input
+                [type]="mostrarSenha ? 'text' : 'password'"
+                id="senha"
+                name="senha"
+                [(ngModel)]="credenciais.senha"
+                (ngModelChange)="limparMensagens()"
+                placeholder="Digite sua senha"
+                autocomplete="current-password"
+                required
+              />
+
+              <!-- MOSTRAR OU OCULTAR SENHA -->
+
+              <button
+                type="button"
+                class="btn-mostrar-senha"
+                (click)="alternarSenha()"
+                [attr.aria-label]="mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'"
+                [attr.aria-pressed]="mostrarSenha"
+              >
+                <svg
+                  *ngIf="!mostrarSenha"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="21"
+                  height="21"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+
+                <svg
+                  *ngIf="mostrarSenha"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="21"
+                  height="21"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m3 3 18 18" />
+                  <path d="M10.6 10.7a2 2 0 0 0 2.7 2.7" />
+                  <path d="M9.9 5.2A11 11 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3 3.9" />
+                  <path d="M6.5 6.5C3.6 8.3 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4.5-1" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- RECUPERAR SENHA -->
+
+          <div class="opcoes-login">
+            <button type="button" class="link-recuperar" (click)="recuperarSenha()">
+              Esqueceu sua senha?
+            </button>
+          </div>
+
+          <!-- BOTÃO ENTRAR -->
+
+          <button
+            type="submit"
+            class="btn-entrar"
+            [disabled]="form.invalid || !formularioValido || carregando"
+          >
+            <span class="carregamento" *ngIf="carregando"></span>
+
+            {{ carregando ? 'Entrando...' : 'Entrar' }}
+
+            <span *ngIf="!carregando">→</span>
+          </button>
+        </form>
+
+        <!-- DIVISOR -->
+
+        <div class="divisor">
+          <span>ou</span>
+        </div>
+
+        <!-- CADASTRO DE EMPRESA -->
+
+        <div class="cadastro-empresa">
+          <p>Ainda não possui uma empresa cadastrada?</p>
+
+          <a routerLink="/cadastro-empresa" class="btn-cadastrar"> Cadastrar empresa </a>
+        </div>
+
+        <!-- RODAPÉ -->
+
+        <div class="rodape-login">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+
+          Plataforma de gestão empresarial
+        </div>
+      </div>
     </div>
   </div>
-</section>
+</div>
