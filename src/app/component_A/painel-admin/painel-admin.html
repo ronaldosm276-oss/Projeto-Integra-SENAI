@@ -1,1 +1,705 @@
-<p>painel-admin works!</p>
+<div class="painel-container">
+  <!-- CABEÇALHO -->
+
+  <header class="painel-cabecalho">
+    <div>
+      <span class="identificacao-admin"> ADMINISTRAÇÃO </span>
+
+      <h1>Gerenciamento de empresas</h1>
+
+      <p>Gerencie as solicitações de cadastro e a participação das empresas na plataforma.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-atualizar"
+      (click)="carregarSolicitacoes()"
+      [disabled]="carregando || processando"
+    >
+      {{ carregando ? 'Atualizando...' : '↻ Atualizar lista' }}
+    </button>
+  </header>
+
+  <!-- MENSAGENS -->
+
+  <div class="mensagem mensagem-sucesso" *ngIf="mensagemSucesso">
+    <span>✓ {{ mensagemSucesso }}</span>
+
+    <button type="button" (click)="limparMensagens()" aria-label="Fechar mensagem">×</button>
+  </div>
+
+  <div class="mensagem mensagem-erro" *ngIf="mensagemErro">
+    <span>{{ mensagemErro }}</span>
+
+    <button type="button" (click)="limparMensagens()" aria-label="Fechar mensagem">×</button>
+  </div>
+
+  <!-- INDICADORES DO PAINEL -->
+
+  <section class="indicadores">
+    <!-- Total de empresas -->
+
+    <button
+      type="button"
+      class="indicador indicador-total"
+      [class.indicador-selecionado]="filtroSituacao === 'TODAS'"
+      (click)="alterarFiltro('TODAS')"
+    >
+      <span class="indicador-titulo"> Total de empresas </span>
+
+      <strong>{{ totalEmpresas }}</strong>
+
+      <span class="indicador-descricao"> Empresas cadastradas </span>
+    </button>
+
+    <!-- Pendentes -->
+
+    <button
+      type="button"
+      class="indicador indicador-pendente"
+      [class.indicador-selecionado]="filtroSituacao === 'PENDENTE'"
+      (click)="alterarFiltro('PENDENTE')"
+    >
+      <span class="indicador-titulo"> Pendentes </span>
+
+      <strong>{{ totalPendentes }}</strong>
+
+      <span class="indicador-descricao"> Aguardando análise </span>
+    </button>
+
+    <!-- Aprovadas -->
+
+    <button
+      type="button"
+      class="indicador indicador-aprovada"
+      [class.indicador-selecionado]="filtroSituacao === 'APROVADA'"
+      (click)="alterarFiltro('APROVADA')"
+    >
+      <span class="indicador-titulo"> Aprovadas </span>
+
+      <strong>{{ totalAprovadas }}</strong>
+
+      <span class="indicador-descricao"> Empresas ativas </span>
+    </button>
+
+    <!-- Reprovadas -->
+
+    <button
+      type="button"
+      class="indicador indicador-reprovada"
+      [class.indicador-selecionado]="filtroSituacao === 'REPROVADA'"
+      (click)="alterarFiltro('REPROVADA')"
+    >
+      <span class="indicador-titulo"> Reprovadas </span>
+
+      <strong>{{ totalReprovadas }}</strong>
+
+      <span class="indicador-descricao"> Solicitações recusadas </span>
+    </button>
+
+    <!-- Suspensas -->
+
+    <button
+      type="button"
+      class="indicador indicador-suspensa"
+      [class.indicador-selecionado]="filtroSituacao === 'SUSPENSA'"
+      (click)="alterarFiltro('SUSPENSA')"
+    >
+      <span class="indicador-titulo"> Suspensas </span>
+
+      <strong>{{ totalSuspensas }}</strong>
+
+      <span class="indicador-descricao"> Acesso temporariamente bloqueado </span>
+    </button>
+  </section>
+
+  <!-- ÁREA DE GERENCIAMENTO -->
+
+  <section class="gerenciamento-card">
+    <div class="secao-cabecalho">
+      <div>
+        <h2>Solicitações e empresas</h2>
+
+        <p>Consulte e gerencie as empresas cadastradas.</p>
+      </div>
+
+      <span class="contador-resultados"> {{ solicitacoesFiltradas.length }} registro(s) </span>
+    </div>
+
+    <!-- PESQUISA E FILTROS -->
+
+    <div class="filtros">
+      <div class="campo-pesquisa">
+        <label for="pesquisa"> Pesquisar empresa </label>
+
+        <input
+          type="search"
+          id="pesquisa"
+          name="pesquisa"
+          [(ngModel)]="pesquisa"
+          placeholder="Nome, CNPJ, gestor, e-mail ou cidade..."
+        />
+      </div>
+
+      <div class="campo-filtro">
+        <label for="filtroSituacao"> Situação </label>
+
+        <select id="filtroSituacao" name="filtroSituacao" [(ngModel)]="filtroSituacao">
+          <option value="TODAS">Todas as situações</option>
+
+          <option value="PENDENTE">Pendentes</option>
+
+          <option value="APROVADA">Aprovadas</option>
+
+          <option value="REPROVADA">Reprovadas</option>
+
+          <option value="SUSPENSA">Suspensas</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn-limpar" (click)="limparFiltros()">Limpar filtros</button>
+    </div>
+
+    <!-- CARREGAMENTO -->
+
+    <div class="estado-carregamento" *ngIf="carregando">
+      <div class="spinner"></div>
+
+      <p>Carregando empresas...</p>
+    </div>
+
+    <!-- NENHUM RESULTADO -->
+
+    <div
+      class="estado-vazio"
+      *ngIf="!carregando && !mensagemErro && solicitacoesFiltradas.length === 0"
+    >
+      <div class="icone-vazio">⌕</div>
+
+      <h3>Nenhuma empresa encontrada</h3>
+
+      <p>Não existem registros correspondentes aos filtros selecionados.</p>
+
+      <button type="button" class="btn btn-secundario" (click)="limparFiltros()">
+        Limpar filtros
+      </button>
+    </div>
+
+    <!-- TABELA DE EMPRESAS -->
+
+    <div class="tabela-container" *ngIf="!carregando && solicitacoesFiltradas.length > 0">
+      <table class="tabela-empresas">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Empresa</th>
+            <th>CNPJ</th>
+            <th>Gestor responsável</th>
+            <th>Localização</th>
+            <th>Cadastro</th>
+            <th>Situação</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let solicitacao of solicitacoesFiltradas">
+            <!-- ID -->
+
+            <td class="coluna-id">#{{ solicitacao.idEmpresa }}</td>
+
+            <!-- Empresa -->
+
+            <td>
+              <div class="empresa-info">
+                <strong>
+                  {{ solicitacao.nomeFantasia || solicitacao.razaoSocial }}
+                </strong>
+
+                <small>
+                  {{ solicitacao.razaoSocial }}
+                </small>
+              </div>
+            </td>
+
+            <!-- CNPJ -->
+
+            <td class="texto-nowrap">
+              {{ formatarCnpj(solicitacao.cnpj) }}
+            </td>
+
+            <!-- Gestor -->
+
+            <td>
+              <div class="gestor-info" *ngIf="solicitacao.gestor as gestor; else semGestor">
+                <strong>{{ gestor.nome }}</strong>
+
+                <small>{{ gestor.email }}</small>
+              </div>
+
+              <ng-template #semGestor>
+                <span class="texto-secundario"> Não informado </span>
+              </ng-template>
+            </td>
+
+            <!-- Localização -->
+
+            <td>{{ solicitacao.cidade }} - {{ solicitacao.estado }}</td>
+
+            <!-- Data -->
+
+            <td class="texto-nowrap">
+              {{ solicitacao.dataCadastro | date: 'dd/MM/yyyy' }}
+            </td>
+
+            <!-- Situação -->
+
+            <td>
+              <span class="status" [ngClass]="obterSituacao(solicitacao).toLowerCase()">
+                <span class="status-ponto"></span>
+
+                {{ obterSituacao(solicitacao) }}
+              </span>
+            </td>
+
+            <!-- Ações -->
+
+            <td>
+              <div class="acoes-tabela">
+                <!-- Detalhes -->
+
+                <button
+                  type="button"
+                  class="btn btn-detalhes"
+                  (click)="visualizarDetalhes(solicitacao.idEmpresa)"
+                  [disabled]="carregandoDetalhes || processando"
+                >
+                  Detalhes
+                </button>
+
+                <!-- Solicitações pendentes -->
+
+                <ng-container *ngIf="obterSituacao(solicitacao) === 'PENDENTE'">
+                  <button
+                    type="button"
+                    class="btn btn-aprovar"
+                    (click)="solicitarAcao(solicitacao, 'aprovar')"
+                    [disabled]="processando"
+                  >
+                    Aprovar
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn btn-reprovar"
+                    (click)="solicitarAcao(solicitacao, 'reprovar')"
+                    [disabled]="processando"
+                  >
+                    Reprovar
+                  </button>
+                </ng-container>
+
+                <!-- Empresas aprovadas -->
+
+                <button
+                  *ngIf="obterSituacao(solicitacao) === 'APROVADA'"
+                  type="button"
+                  class="btn btn-suspender"
+                  (click)="solicitarAcao(solicitacao, 'suspender')"
+                  [disabled]="processando"
+                >
+                  Suspender
+                </button>
+
+                <!-- Empresas suspensas -->
+
+                <button
+                  *ngIf="obterSituacao(solicitacao) === 'SUSPENSA'"
+                  type="button"
+                  class="btn btn-aprovar"
+                  (click)="solicitarAcao(solicitacao, 'reativar')"
+                  [disabled]="processando"
+                >
+                  Reativar
+                </button>
+
+                <!-- Empresas reprovadas -->
+
+                <button
+                  *ngIf="obterSituacao(solicitacao) === 'REPROVADA'"
+                  type="button"
+                  class="btn btn-reabrir"
+                  (click)="solicitarAcao(solicitacao, 'reabrir')"
+                  [disabled]="processando"
+                >
+                  Reabrir
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- RODAPÉ DA TABELA -->
+
+    <div class="tabela-rodape" *ngIf="!carregando">
+      Exibindo {{ solicitacoesFiltradas.length }} de {{ totalEmpresas }} empresa(s).
+    </div>
+  </section>
+
+  <!-- CARREGAMENTO DOS DETALHES -->
+
+  <div class="modal-overlay" *ngIf="carregandoDetalhes">
+    <div class="modal-carregamento">
+      <div class="spinner"></div>
+
+      <p>Consultando dados da empresa...</p>
+    </div>
+  </div>
+
+  <!-- ========================================= -->
+  <!-- MODAL DE DETALHES                         -->
+  <!-- ========================================= -->
+
+  <div
+    class="modal-overlay"
+    *ngIf="modalDetalhesAberto && solicitacaoSelecionada"
+    (click)="fecharDetalhes()"
+  >
+    <div
+      class="modal modal-detalhes"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloDetalhes"
+      (click)="$event.stopPropagation()"
+    >
+      <ng-container *ngIf="solicitacaoSelecionada as empresa">
+        <!-- Cabeçalho do modal -->
+
+        <div class="modal-cabecalho">
+          <div>
+            <h2 id="tituloDetalhes">Detalhes da empresa</h2>
+
+            <p>Solicitação #{{ empresa.idEmpresa }}</p>
+          </div>
+
+          <button
+            type="button"
+            class="btn-fechar"
+            (click)="fecharDetalhes()"
+            aria-label="Fechar detalhes"
+          >
+            ×
+          </button>
+        </div>
+
+        <!-- Conteúdo do modal -->
+
+        <div class="modal-conteudo">
+          <!-- Situação atual -->
+
+          <div class="situacao-detalhes">
+            <div>
+              <small>Situação atual</small>
+
+              <span class="status" [ngClass]="obterSituacao(empresa).toLowerCase()">
+                <span class="status-ponto"></span>
+
+                {{ obterSituacao(empresa) }}
+              </span>
+            </div>
+
+            <div>
+              <small>Data de cadastro</small>
+
+              <strong>
+                {{ empresa.dataCadastro | date: 'dd/MM/yyyy HH:mm' }}
+              </strong>
+            </div>
+          </div>
+
+          <!-- Dados empresariais -->
+
+          <section class="detalhes-secao">
+            <h3>Informações empresariais</h3>
+
+            <div class="detalhes-grid">
+              <div class="detalhe campo-completo">
+                <label>Razão social</label>
+                <p>{{ empresa.razaoSocial }}</p>
+              </div>
+
+              <div class="detalhe campo-completo">
+                <label>Nome fantasia</label>
+                <p>{{ empresa.nomeFantasia || 'Não informado' }}</p>
+              </div>
+
+              <div class="detalhe">
+                <label>CNPJ</label>
+                <p>{{ formatarCnpj(empresa.cnpj) }}</p>
+              </div>
+
+              <div class="detalhe">
+                <label>Telefone</label>
+                <p>{{ formatarTelefone(empresa.telefone) }}</p>
+              </div>
+
+              <div class="detalhe campo-completo">
+                <label>E-mail empresarial</label>
+                <p>{{ empresa.email }}</p>
+              </div>
+
+              <div class="detalhe">
+                <label>Empresa ativa</label>
+
+                <p [class.texto-verde]="empresa.ativo" [class.texto-vermelho]="!empresa.ativo">
+                  {{ empresa.ativo ? 'Sim' : 'Não' }}
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Endereço -->
+
+          <section class="detalhes-secao">
+            <h3>Endereço da empresa</h3>
+
+            <div class="detalhes-grid">
+              <div class="detalhe">
+                <label>CEP</label>
+                <p>{{ formatarCep(empresa.cep) }}</p>
+              </div>
+
+              <div class="detalhe">
+                <label>Número</label>
+                <p>{{ empresa.numero }}</p>
+              </div>
+
+              <div class="detalhe campo-completo">
+                <label>Logradouro</label>
+                <p>{{ empresa.logradouro }}</p>
+              </div>
+
+              <div class="detalhe">
+                <label>Bairro</label>
+                <p>{{ empresa.bairro }}</p>
+              </div>
+
+              <div class="detalhe">
+                <label>Cidade</label>
+                <p>{{ empresa.cidade }}</p>
+              </div>
+
+              <div class="detalhe">
+                <label>Estado</label>
+                <p>{{ empresa.estado }}</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Dados do gestor -->
+
+          <section class="detalhes-secao">
+            <h3>Gestor responsável</h3>
+
+            <div class="detalhes-grid" *ngIf="empresa.gestor as gestor; else gestorNaoEncontrado">
+              <div class="detalhe campo-completo">
+                <label>Nome completo</label>
+                <p>{{ gestor.nome }}</p>
+              </div>
+
+              <div class="detalhe">
+                <label>CPF</label>
+                <p>{{ formatarCpf(gestor.cpf) }}</p>
+              </div>
+
+              <div class="detalhe">
+                <label>Perfil de acesso</label>
+                <p>{{ gestor.cargo }}</p>
+              </div>
+
+              <div class="detalhe campo-completo">
+                <label>E-mail</label>
+                <p>{{ gestor.email }}</p>
+              </div>
+
+              <div class="detalhe">
+                <label>Telefone</label>
+                <p>{{ formatarTelefone(gestor.telefone) }}</p>
+              </div>
+
+              <div class="detalhe">
+                <label>Usuário ativo</label>
+
+                <p [class.texto-verde]="gestor.ativo" [class.texto-vermelho]="!gestor.ativo">
+                  {{ gestor.ativo ? 'Sim' : 'Não' }}
+                </p>
+              </div>
+            </div>
+
+            <ng-template #gestorNaoEncontrado>
+              <div class="aviso">Nenhum gestor responsável foi encontrado.</div>
+            </ng-template>
+
+            <div class="aviso" *ngIf="obterSituacao(empresa) === 'SUSPENSA'">
+              A empresa está suspensa. O estado individual dos usuários permanece preservado.
+            </div>
+          </section>
+        </div>
+
+        <!-- Rodapé do modal de detalhes -->
+
+        <div class="modal-rodape">
+          <button type="button" class="btn btn-secundario" (click)="fecharDetalhes()">
+            Fechar
+          </button>
+
+          <!-- Pendente -->
+
+          <ng-container *ngIf="obterSituacao(empresa) === 'PENDENTE'">
+            <button
+              type="button"
+              class="btn btn-reprovar"
+              (click)="solicitarAcao(empresa, 'reprovar')"
+              [disabled]="processando"
+            >
+              Reprovar
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-aprovar"
+              (click)="solicitarAcao(empresa, 'aprovar')"
+              [disabled]="processando"
+            >
+              Aprovar empresa
+            </button>
+          </ng-container>
+
+          <!-- Aprovada -->
+
+          <button
+            *ngIf="obterSituacao(empresa) === 'APROVADA'"
+            type="button"
+            class="btn btn-suspender"
+            (click)="solicitarAcao(empresa, 'suspender')"
+            [disabled]="processando"
+          >
+            Suspender empresa
+          </button>
+
+          <!-- Suspensa -->
+
+          <button
+            *ngIf="obterSituacao(empresa) === 'SUSPENSA'"
+            type="button"
+            class="btn btn-aprovar"
+            (click)="solicitarAcao(empresa, 'reativar')"
+            [disabled]="processando"
+          >
+            Reativar empresa
+          </button>
+
+          <!-- Reprovada -->
+
+          <button
+            *ngIf="obterSituacao(empresa) === 'REPROVADA'"
+            type="button"
+            class="btn btn-reabrir"
+            (click)="solicitarAcao(empresa, 'reabrir')"
+            [disabled]="processando"
+          >
+            Reabrir solicitação
+          </button>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- ========================================= -->
+  <!-- MODAL DE CONFIRMAÇÃO                      -->
+  <!-- ========================================= -->
+
+  <div
+    class="modal-overlay overlay-confirmacao"
+    *ngIf="modalConfirmacaoAberto"
+    (click)="cancelarAcao()"
+  >
+    <div
+      class="modal modal-confirmacao"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tituloConfirmacao"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-cabecalho">
+        <h2 id="tituloConfirmacao">
+          {{ tituloConfirmacao }}
+        </h2>
+
+        <button
+          type="button"
+          class="btn-fechar"
+          (click)="cancelarAcao()"
+          [disabled]="processando"
+          aria-label="Fechar confirmação"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="modal-conteudo">
+        <div
+          class="icone-confirmacao"
+          [class.confirmacao-perigo]="
+            acaoSelecionada === 'reprovar' || acaoSelecionada === 'suspender'
+          "
+        >
+          !
+        </div>
+
+        <h3>
+          {{ empresaSelecionada?.nomeFantasia || empresaSelecionada?.razaoSocial }}
+        </h3>
+
+        <p>
+          {{ textoConfirmacao }}
+        </p>
+
+        <div class="aviso" *ngIf="acaoSelecionada === 'reabrir'">
+          A empresa retornará à situação pendente e precisará passar por uma nova aprovação.
+        </div>
+
+        <div class="aviso" *ngIf="acaoSelecionada === 'suspender'">
+          As permissões individuais dos funcionários serão preservadas.
+        </div>
+      </div>
+
+      <div class="modal-rodape">
+        <button
+          type="button"
+          class="btn btn-secundario"
+          (click)="cancelarAcao()"
+          [disabled]="processando"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="btn"
+          [ngClass]="
+            acaoSelecionada === 'reprovar' || acaoSelecionada === 'suspender'
+              ? 'btn-reprovar'
+              : 'btn-aprovar'
+          "
+          (click)="confirmarAcao()"
+          [disabled]="processando"
+        >
+          {{ processando ? 'Processando...' : 'Confirmar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
