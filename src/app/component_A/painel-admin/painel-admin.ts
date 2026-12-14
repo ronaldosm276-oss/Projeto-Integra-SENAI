@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Observable, finalize } from 'rxjs';
@@ -20,7 +20,7 @@ type AcaoSolicitacao = 'aprovar' | 'reprovar' | 'suspender' | 'reativar' | 'reab
 })
 export class PainelAdmin implements OnInit {
   private readonly solicitacaoService = inject(SolicitacaoService);
-  private readonly cdr = inject(ChangeDetectorRef);
+
   // ==========================================
   // VARIÁVEIS DO PAINEL
   // ==========================================
@@ -76,7 +76,6 @@ export class PainelAdmin implements OnInit {
       .pipe(
         finalize(() => {
           this.carregando = false;
-          this.cdr.detectChanges();
         }),
       )
       .subscribe({
@@ -340,7 +339,6 @@ export class PainelAdmin implements OnInit {
       .pipe(
         finalize(() => {
           this.processando = false;
-          this.cdr.detectChanges();
         }),
       )
       .subscribe({
