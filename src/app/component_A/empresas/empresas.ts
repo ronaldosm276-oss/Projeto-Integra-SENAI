@@ -1,81 +1,41 @@
-import { Observable } from 'rxjs';
-import { Component, inject, signal } from '@angular/core';
-
+import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { Router, RouterLink } from '@angular/router';
-import { NovaEmpresa } from '../models/empresa.model';
-import { EmpresaService } from '../services/empresa.service';
+import { Gestor } from '../models/gestor.model';
+import { Empresa } from '../models/empresa.model';
+import { EmpresaService, SolicitacaoCadastro } from '../services/empresa.service';
 
 @Component({
   selector: 'app-empresas',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule],
   styleUrl: './empresas.css',
   templateUrl: './empresas.html',
 })
 export class Empresas {
   private readonly empresaService = inject(EmpresaService);
   private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
-
-  private readonly etapaAtualState = signal(1);
-  private readonly buscandoCepState = signal(false);
-  private readonly carregandoState = signal(false);
-  private readonly mensagemSucessoState = signal('');
-  private readonly mensagemErroState = signal('');
-
-  get etapaAtual(): number {
-    return this.etapaAtualState();
-  }
-  set etapaAtual(value: number) {
-    this.etapaAtualState.set(value);
-  }
-  get buscandoCep(): boolean {
-    return this.buscandoCepState();
-  }
-  set buscandoCep(value: boolean) {
-    this.buscandoCepState.set(value);
-  }
-  get carregando(): boolean {
-    return this.carregandoState();
-  }
-  set carregando(value: boolean) {
-    this.carregandoState.set(value);
-  }
-  get mensagemSucesso(): string {
-    return this.mensagemSucessoState();
-  }
-  set mensagemSucesso(value: string) {
-    this.mensagemSucessoState.set(value);
-  }
-  get mensagemErro(): string {
-    return this.mensagemErroState();
-  }
-  set mensagemErro(value: string) {
-    this.mensagemErroState.set(value);
-  }
-
-  get modoAdministracao(): boolean {
-    return this.router.url.split('?')[0] === '/admin/empresas/nova';
-  }
-
-  constructor() {}
 
   // Controle de mensagens e carregamento
+  buscandoCep = false;
   erroCep = '';
   erroCnpj = '';
   erroCpf = '';
   erroSenha = '';
+  carregando = false;
+  mensagemSucesso = '';
+  mensagemErro = '';
 
   // Controle das etapas do cadastro
+  etapaAtual = 1;
   totalEtapas = 3;
 
   // Dados da empresa
-  empresa: NovaEmpresa = this.formularioVazio();
+  empresa: Empresa = this.formularioVazio();
 
   // Dados do gestor
-  gestor = {
+  gestor: Gestor = {
     nome: '',
     cpf: '',
     cargo: '',
@@ -150,6 +110,7 @@ export class Empresas {
       if (!this.validarCpfGestor()) {
         return;
       }
+
       // Validar requisitos da senha
       if (!this.senhaValida) {
         this.erroSenha = 'A senha não atende aos requisitos de segurança.';
@@ -180,7 +141,7 @@ export class Empresas {
   // INICIALIZAÇÃO DO FORMULÁRIO
   // ==========================================
 
-  formularioVazio(): NovaEmpresa {
+  formularioVazio(): Empresa {
     return {
       razaoSocial: '',
       nomeFantasia: '',
@@ -401,33 +362,101 @@ export class Empresas {
   // ==========================================
 
   cadastrarEmpresa(): void {
-    if (this.carregando) return;
+    if (this.carregando || this.buscandoCep) {
+      return;
+    }
+
     this.mensagemSucesso = '';
     this.mensagemErro = '';
-    const empresa = {
-      ...this.empresa,
-      cnpj: this.empresa.cnpj.replace(/\D/g, ''),
-      cep: this.empresa.cep.replace(/\D/g, ''),
-    };
-    const gestor = { ...this.gestor, cpf: this.gestor.cpf.replace(/\D/g, ''), cargo: 'GESTOR' };
+
+    // Validar CNPJ
+    if (!this.validarCnpj()) {
+      this.etapaAtual = 1;
+      return;
+    }
+
+    // Validar CPF
+    if (!this.validarCpfGestor()) {
+      this.etapaAtual = 2;
+      return;
+    }
+
+    this.erroSenha = '';
+
+    // Validar requisitos da senha
+    if (!this.senhaValida) {
+      this.erroSenha = 'A senha não atende aos requisitos de segurança.';
+
+      this.etapaAtual = 2;
+      return;
+    }
+
+    // Confirmar senha
+    if (!this.senhasIguais) {
+      this.erroSenha = 'As senhas não coincidem.';
+      this.etapaAtual = 2;
+      return;
+    }
+
     this.carregando = true;
-    const requisicao: Observable<unknown> = this.modoAdministracao
-      ? this.empresaService.cadastrarEmpresa(empresa, gestor)
-      : this.empresaService.solicitarCadastro(empresa, gestor);
-    requisicao.subscribe({
-      next: () => {
-        this.carregando = false;
-        this.mensagemSucesso = this.modoAdministracao
-          ? 'Empresa e gestor cadastrados.'
-          : 'Solicitação enviada. Aguarde a análise do administrador.';
-        this.gestor.senha = '';
-        this.confirmarSenha = '';
-        if (this.modoAdministracao) void this.router.navigateByUrl('/admin/empresas');
+
+    // Preparar os dados da solicitação
+    const dados: SolicitacaoCadastro = {
+      empresa: {
+        ...this.empresa,
+        cnpj: this.empresa.cnpj.replace(/\D/g, ''),
+        cep: this.empresa.cep.replace(/\D/g, ''),
+        telefone: this.empresa.telefone.replace(/\D/g, ''),
       },
-      error: () => {
+
+      gestor: {
+        nome: this.gestor.nome,
+        cpf: this.gestor.cpf.replace(/\D/g, ''),
+        email: this.gestor.email,
+        telefone: this.gestor.telefone.replace(/\D/g, ''),
+        senha: this.gestor.senha,
+      },
+    };
+
+    // Enviar solicitação ao backend
+    this.empresaService.cadastrarSolicitacao(dados).subscribe({
+      next: (resposta) => {
+        this.mensagemSucesso = 'Solicitação enviada com sucesso! Aguarde a aprovação da empresa.';
+
+        // Limpar formulário da empresa
+        this.empresa = this.formularioVazio();
+
+        // Limpar formulário do gestor
+        this.gestor = {
+          nome: '',
+          cpf: '',
+          cargo: '',
+          email: '',
+          telefone: '',
+          senha: '',
+        };
+
+        // Limpar controles de senha
+        this.confirmarSenha = '';
+        this.mostrarSenha = false;
+        this.mostrarConfirmarSenha = false;
+
+        // Limpar mensagens de validação
+        this.erroCep = '';
+        this.erroCnpj = '';
+        this.erroCpf = '';
+        this.erroSenha = '';
+
+        // Retornar para a primeira etapa
+        this.etapaAtual = 1;
         this.carregando = false;
+      },
+
+      error: (erro) => {
         this.mensagemErro =
-          'Não foi possível concluir o cadastro. Verifique os dados e a conexão com a API.';
+          erro.error?.mensagem || 'Não foi possível enviar a solicitação de cadastro.';
+
+        this.carregando = false;
       },
     });
   }

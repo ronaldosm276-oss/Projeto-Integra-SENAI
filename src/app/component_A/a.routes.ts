@@ -1,37 +1,51 @@
+//############ COMENTÁRIO DE GUILHERME ############:
+// Adicione neste array as rotas dos componentes
+// desenvolvidos pela pessoa A.
+
 import { Routes } from '@angular/router';
-import { sessionGuard } from '../shared/session.guard';
-import { Assinaturas } from './assinaturas/assinaturas';
+
 import { Empresas } from './empresas/empresas';
-import { EmpresasAdmin } from './empresas-admin/empresas-admin';
-import { PainelAdmin } from './painel-admin/painel-admin';
-import { PainelGestor } from './painel-gestor/painel-gestor';
 import { Usuarios } from './usuarios/usuarios';
+import { Login } from './login/login';
+import { PainelGestor } from './painel-gestor/painel-gestor';
+import { PainelAdmin } from './painel-admin/painel-admin';
 
 export const routesA: Routes = [
-  { path: 'cadastro-empresa', pathMatch: 'full', redirectTo: 'admin/empresas' },
-  { path: 'gestor/painel/usuarios', pathMatch: 'full', redirectTo: 'gestor/usuarios' },
+  // Cadastro de empresas
   {
-    path: 'admin',
-    canActivate: [sessionGuard],
-    data: { roles: ['ADMINISTRADOR'] },
+    path: 'cadastro-empresa',
+    component: Empresas,
+  },
+
+  // Login
+  {
+    path: 'login',
+    component: Login,
+  },
+
+  // Painel administrativo
+  {
+    path: 'admin/solicitacoes',
+    component: PainelAdmin,
+  },
+
+  // Painel do gestor
+  {
+    path: 'gestor/painel',
+    component: PainelGestor,
+
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'painel' },
-      { path: 'painel', component: PainelAdmin },
-      { path: 'assinaturas', component: Assinaturas },
-      { path: 'empresas/nova', component: Empresas },
-      { path: 'empresas', component: EmpresasAdmin },
-      { path: 'usuarios', component: Usuarios },
+      {
+        path: 'usuarios',
+        component: Usuarios,
+      },
     ],
   },
+
+  // Compatibilidade com a rota anterior
   {
-    path: 'gestor',
-    canActivate: [sessionGuard],
-    data: { roles: ['GESTOR'] },
-    children: [
-      { path: '', pathMatch: 'full', redirectTo: 'painel' },
-      { path: 'painel', component: PainelGestor },
-      { path: 'usuarios', component: Usuarios },
-    ],
+    path: 'gestor/usuarios',
+    redirectTo: 'gestor/painel/usuarios',
+    pathMatch: 'full',
   },
-  { path: 'solicitar-empresa', component: Empresas },
 ];
