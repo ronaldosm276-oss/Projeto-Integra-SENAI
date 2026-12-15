@@ -1,8 +1,11 @@
 export interface UsuarioAutenticado {
-    idUsuario: number;
-    idEmpresa: number | null;
-    nome: string;
-    nomeEmpresa: string | null;
-  
-    cargo: 'ADMINISTRADOR' | 'GESTOR' | 'OPERADOR';
-  }
+  mensagem: string;
+  token: string;
+  idUsuario: number;
+  idEmpresa: number;
+  nome: string;
+  email: string;
+  cargo: 'ADMINISTRADOR' | 'GESTOR' | 'OPERADOR';
+  podeAnunciar: boolean;
+  expiracao: string;
+}

@@ -2,6 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+import { environment } from '../../../environments/environment';
+
 import { Empresa } from '../models/empresa.model';
 import { Gestor } from '../models/gestor.model';
 
@@ -25,9 +27,10 @@ export class EmpresaService {
 
   private readonly http = inject(HttpClient);
 
-  private readonly baseUrl = 'https://localhost:7077/api';
+  private readonly baseUrl = environment.apiUrl;
 
-  private readonly apiUrl = `${this.baseUrl}/Empresa`;
+  private readonly apiUrl =
+    `${this.baseUrl}/Empresa`;
 
   private readonly apiSolicitacao =
     `${this.baseUrl}/SolicitacaoCadastro`;
@@ -39,12 +42,17 @@ export class EmpresaService {
 
   // Buscar empresa pelo ID
   buscarEmpresa(id: number): Observable<Empresa> {
-    return this.http.get<Empresa>(`${this.apiUrl}/${id}`);
+    return this.http.get<Empresa>(
+      `${this.apiUrl}/${id}`
+    );
   }
 
   // Cadastrar empresa
   cadastrarEmpresa(empresa: Empresa): Observable<Empresa> {
-    return this.http.post<Empresa>(this.apiUrl, empresa);
+    return this.http.post<Empresa>(
+      this.apiUrl,
+      empresa
+    );
   }
 
   // Atualizar empresa
@@ -52,6 +60,7 @@ export class EmpresaService {
     id: number,
     empresa: Empresa
   ): Observable<Empresa> {
+
     return this.http.put<Empresa>(
       `${this.apiUrl}/${id}`,
       empresa
@@ -62,6 +71,7 @@ export class EmpresaService {
   cadastrarSolicitacao(
     dados: SolicitacaoCadastro
   ): Observable<SolicitacaoCadastroResposta> {
+
     return this.http.post<SolicitacaoCadastroResposta>(
       this.apiSolicitacao,
       dados
