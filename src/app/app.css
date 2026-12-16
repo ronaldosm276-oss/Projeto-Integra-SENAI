@@ -78,3 +78,15 @@
     padding: 16px;
   }
 }
+
+/* Funcionalidades ainda não implementadas */
+.sidebar nav .link-indisponivel {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.sidebar nav a.active {
+  background-color: rgba(255, 255, 255, 0.12);
+  font-weight: 600;
+}

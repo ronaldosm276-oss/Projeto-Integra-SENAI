@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 
-import { Login } from './component_A/login/login';
 import { NotFound } from './not-found';
 
 import { routesA } from './component_A/a.routes';
@@ -9,12 +8,29 @@ import { routesC } from './component_C/c.routes';
 import { routesD } from './component_D/d.routes';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
 
-  { path: 'login', component: Login },
+  // Página inicial
+  {
+    path: '',
+    redirectTo: 'login',
+    pathMatch: 'full'
+  },
 
-  { path: 'painel', redirectTo: 'gestor/painel', pathMatch: 'full' },
+  // Compatibilidade com o painel administrativo
+  {
+    path: 'admin/painel',
+    redirectTo: 'admin/solicitacoes',
+    pathMatch: 'full'
+  },
 
+  // Compatibilidade com o painel do gestor
+  {
+    path: 'painel',
+    redirectTo: 'gestor/painel',
+    pathMatch: 'full'
+  },
+
+  // Rotas dos integrantes
   ...routesA,
 
   ...routesB,
@@ -23,7 +39,15 @@ export const routes: Routes = [
 
   ...routesD,
 
-  { path: '404', component: NotFound },
+  // Página não encontrada
+  {
+    path: '404',
+    component: NotFound
+  },
 
-  { path: '**', redirectTo: '404' },
+  {
+    path: '**',
+    redirectTo: '404'
+  },
+
 ];
