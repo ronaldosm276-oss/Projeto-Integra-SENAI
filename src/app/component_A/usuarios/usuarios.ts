@@ -1,8 +1,17 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { finalize, Observable } from 'rxjs';
 
-import { Usuario, UsuarioCadastro } from '../models/usuario.model';
+import { Usuario, UsuarioCadastro, UsuarioAtualizacao } from '../models/usuario.model';
+
+import { UsuarioService } from '../services/usuario.service';
+
+// Campos utilizados exclusivamente no formulário
+interface UsuarioFormulario extends UsuarioCadastro {
+  confirmarSenha: string;
+}
 
 @Component({
   selector: 'app-usuarios',
@@ -11,12 +20,24 @@ import { Usuario, UsuarioCadastro } from '../models/usuario.model';
   styleUrl: './usuarios.css',
   templateUrl: './usuarios.html',
 })
-export class Usuarios {
-  // Controle da página
+export class Usuarios implements OnInit {
+  private readonly usuarioService = inject(UsuarioService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  // ==========================================
+  // CONTROLE DA PÁGINA
+  // ==========================================
+
   pesquisa = '';
   filtroStatus = 'todos';
+  filtroPermissao = 'todos';
+
   mostrarFormulario = false;
   editandoId: number | null = null;
+
+  carregando = false;
+  salvando = false;
+  processandoId: number | null = null;
 
   mensagemSucesso = '';
   mensagemErro = '';
@@ -24,33 +45,49 @@ export class Usuarios {
   mostrarSenha = false;
   mostrarConfirmarSenha = false;
 
-  // Dados fictícios para testar o frontend
-  usuarios: Usuario[] = [
-    {
-      idUsuario: 1,
-      idEmpresa: 1,
-      nome: 'João Silva',
-      cpf: '00000000000',
-      email: 'joao@exemplo.com',
-      telefone: '79999990000',
-      cargo: 'Gestor',
-      dataCadastro: '2026-12-02',
-      ativo: true,
-    },
-    {
-      idUsuario: 2,
-      idEmpresa: 1,
-      nome: 'Maria Santos',
-      cpf: '00000000001',
-      email: 'maria@exemplo.com',
-      telefone: '79999990001',
-      cargo: 'Funcionário',
-      dataCadastro: '2026-12-02',
-      ativo: true,
-    },
-  ];
+  // Dados reais retornados pelo backend
+  usuarios: Usuario[] = [];
 
-  formulario: UsuarioCadastro = this.formularioVazio();
+  formulario: UsuarioFormulario = this.formularioVazio();
+
+  // ==========================================
+  // INICIALIZAÇÃO
+  // ==========================================
+
+  ngOnInit(): void {
+    this.carregarUsuarios();
+  }
+
+  // ==========================================
+  // CARREGAR FUNCIONÁRIOS DO BACKEND
+  // ==========================================
+
+  carregarUsuarios(): void {
+    if (this.carregando) {
+      return;
+    }
+
+    this.carregando = true;
+    this.mensagemErro = '';
+
+    this.usuarioService
+      .listarUsuarios()
+      .pipe(
+        finalize(() => {
+          this.carregando = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (usuarios) => {
+          this.usuarios = usuarios;
+        },
+
+        error: (erro) => {
+          this.tratarErro(erro);
+        },
+      });
+  }
 
   // ==========================================
   // INDICADORES
@@ -68,57 +105,95 @@ export class Usuarios {
     return this.usuarios.filter((u) => !u.ativo).length;
   }
 
+  get usuariosPodemAnunciar(): number {
+    return this.usuarios.filter((u) => u.ativo && u.podeAnunciar).length;
+  }
+
   // ==========================================
   // PESQUISA E FILTROS
   // ==========================================
 
   get usuariosFiltrados(): Usuario[] {
     const pesquisa = this.pesquisa.trim().toLowerCase();
+    const pesquisaNumerica = pesquisa.replace(/\D/g, '');
 
     return this.usuarios.filter((usuario) => {
       const correspondePesquisa =
         usuario.nome.toLowerCase().includes(pesquisa) ||
         usuario.email.toLowerCase().includes(pesquisa) ||
-        usuario.cargo.toLowerCase().includes(pesquisa);
+        usuario.cargo.toLowerCase().includes(pesquisa) ||
+        (pesquisaNumerica.length > 0 &&
+          /^[\d.\-\s()]+$/.test(pesquisa) &&
+          usuario.cpf.includes(pesquisaNumerica));
 
       const correspondeStatus =
         this.filtroStatus === 'todos' ||
         (this.filtroStatus === 'ativos' && usuario.ativo) ||
         (this.filtroStatus === 'inativos' && !usuario.ativo);
 
-      return correspondePesquisa && correspondeStatus;
+      const correspondePermissao =
+        this.filtroPermissao === 'todos' ||
+        (this.filtroPermissao === 'permitidos' && usuario.podeAnunciar) ||
+        (this.filtroPermissao === 'bloqueados' && !usuario.podeAnunciar);
+
+      return correspondePesquisa && correspondeStatus && correspondePermissao;
     });
+  }
+
+  limparFiltros(): void {
+    this.pesquisa = '';
+    this.filtroStatus = 'todos';
+    this.filtroPermissao = 'todos';
   }
 
   // ==========================================
   // FORMULÁRIO
   // ==========================================
 
-  formularioVazio(): UsuarioCadastro {
+  formularioVazio(): UsuarioFormulario {
     return {
       nome: '',
       cpf: '',
       email: '',
       telefone: '',
-      cargo: '',
       senha: '',
       confirmarSenha: '',
+      podeAnunciar: false,
     };
   }
 
   novoUsuario(): void {
+    if (this.salvando || this.processandoId !== null) {
+      return;
+    }
+
     this.formulario = this.formularioVazio();
+
     this.editandoId = null;
     this.mensagemErro = '';
     this.mensagemSucesso = '';
+
+    this.mostrarSenha = false;
+    this.mostrarConfirmarSenha = false;
+
     this.mostrarFormulario = true;
   }
 
   cancelar(): void {
+    if (this.salvando) {
+      return;
+    }
+
+    this.fecharFormulario();
+    this.mensagemErro = '';
+  }
+
+  private fecharFormulario(): void {
     this.formulario = this.formularioVazio();
+
     this.editandoId = null;
     this.mostrarFormulario = false;
-    this.mensagemErro = '';
+
     this.mostrarSenha = false;
     this.mostrarConfirmarSenha = false;
   }
@@ -128,7 +203,11 @@ export class Usuarios {
   // ==========================================
 
   formatarCpf(valor: string): void {
-    this.formulario.cpf = valor
+    this.formulario.cpf = this.exibirCpf(valor);
+  }
+
+  exibirCpf(valor: string): string {
+    return valor
       .replace(/\D/g, '')
       .slice(0, 11)
       .replace(/^(\d{3})(\d)/, '$1.$2')
@@ -137,12 +216,17 @@ export class Usuarios {
   }
 
   formatarTelefone(valor: string): void {
+    this.formulario.telefone = this.exibirTelefone(valor);
+  }
+
+  exibirTelefone(valor: string): string {
     let telefone = valor.replace(/\D/g, '').slice(0, 11);
 
     telefone = telefone.replace(/^(\d{2})(\d)/, '($1) $2');
+
     telefone = telefone.replace(/(\d)(\d{4})$/, '$1-$2');
 
-    this.formulario.telefone = telefone;
+    return telefone;
   }
 
   // ==========================================
@@ -181,7 +265,7 @@ export class Usuarios {
   // ==========================================
 
   get senhaTamanhoValido(): boolean {
-    return this.formulario.senha.length >= 8;
+    return this.formulario.senha.length >= 8 && this.formulario.senha.length <= 128;
   }
 
   get senhaTemMaiuscula(): boolean {
@@ -218,42 +302,56 @@ export class Usuarios {
   }
 
   // ==========================================
-  // CADASTRAR E ATUALIZAR USUÁRIO
+  // CADASTRAR E ATUALIZAR FUNCIONÁRIO
   // ==========================================
 
   salvarUsuario(): void {
+    if (this.salvando || this.carregando || this.processandoId !== null) {
+      return;
+    }
+
     this.mensagemErro = '';
     this.mensagemSucesso = '';
 
-    if (
-      !this.formulario.nome.trim() ||
-      !this.formulario.cpf ||
-      !this.formulario.email.trim() ||
-      !this.formulario.telefone ||
-      !this.formulario.cargo
-    ) {
+    const nome = this.formulario.nome.trim();
+    const cpf = this.formulario.cpf.replace(/\D/g, '');
+    const telefone = this.formulario.telefone.replace(/\D/g, '');
+    const email = this.formulario.email.trim().toLowerCase();
+
+    // Validar campos obrigatórios
+
+    if (!nome || !cpf || !email || !telefone) {
       this.mensagemErro = 'Preencha todos os campos obrigatórios.';
       return;
     }
+
+    if (nome.length > 150 || email.length > 150) {
+      this.mensagemErro = 'O nome e o e-mail devem possuir até 150 caracteres.';
+      return;
+    }
+
+    // Validar CPF
 
     if (!this.validarCpf()) {
       this.mensagemErro = 'Informe um CPF válido.';
       return;
     }
 
-    const cpf = this.formulario.cpf.replace(/\D/g, '');
-    const telefone = this.formulario.telefone.replace(/\D/g, '');
-    const email = this.formulario.email.trim().toLowerCase();
+    // Validar e-mail
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       this.mensagemErro = 'Informe um e-mail válido.';
       return;
     }
 
+    // Validar telefone
+
     if (telefone.length !== 10 && telefone.length !== 11) {
       this.mensagemErro = 'Informe um telefone válido.';
       return;
     }
+
+    // Verificar CPF duplicado na listagem
 
     const cpfDuplicado = this.usuarios.some(
       (u) => u.cpf.replace(/\D/g, '') === cpf && u.idUsuario !== this.editandoId,
@@ -264,6 +362,8 @@ export class Usuarios {
       return;
     }
 
+    // Verificar e-mail duplicado na listagem
+
     const emailDuplicado = this.usuarios.some(
       (u) => u.email.toLowerCase() === email && u.idUsuario !== this.editandoId,
     );
@@ -273,8 +373,9 @@ export class Usuarios {
       return;
     }
 
-    // Exigir senha no cadastro ou quando houver alteração
-    if (this.editandoId === null || this.formulario.senha || this.formulario.confirmarSenha) {
+    // Exigir senha somente no cadastro
+
+    if (this.editandoId === null) {
       if (!this.senhaValida) {
         this.mensagemErro = 'A senha não atende aos requisitos.';
         return;
@@ -286,90 +387,236 @@ export class Usuarios {
       }
     }
 
+    const editando = this.editandoId !== null;
+
+    let requisicao: Observable<Usuario>;
+
+    // Atualizar funcionário existente
+
     if (this.editandoId !== null) {
-      // Atualizar usuário existente
-      this.usuarios = this.usuarios.map((usuario) => {
-        if (usuario.idUsuario === this.editandoId) {
-          return {
-            ...usuario,
-            nome: this.formulario.nome.trim(),
-            cpf: cpf,
-            email: email,
-            telefone: telefone,
-            cargo: this.formulario.cargo,
-          };
-        }
-
-        return usuario;
-      });
-
-      this.mensagemSucesso = 'Usuário atualizado na simulação.';
-    } else {
-      // Criar novo usuário
-      const novoId = Math.max(0, ...this.usuarios.map((u) => u.idUsuario ?? 0)) + 1;
-
-      const novoUsuario: Usuario = {
-        idUsuario: novoId,
-        idEmpresa: 1,
-        nome: this.formulario.nome.trim(),
-        cpf: cpf,
-        email: email,
-        telefone: telefone,
-        cargo: this.formulario.cargo,
-        dataCadastro: new Date().toISOString(),
-        ativo: true,
+      const dados: UsuarioAtualizacao = {
+        nome,
+        cpf,
+        email,
+        telefone,
       };
 
-      this.usuarios.push(novoUsuario);
+      requisicao = this.usuarioService.atualizarUsuario(this.editandoId, dados);
+    } else {
+      // Cadastrar novo funcionário
 
-      this.mensagemSucesso = 'Usuário cadastrado na simulação.';
+      const dados: UsuarioCadastro = {
+        nome,
+        cpf,
+        email,
+        telefone,
+        senha: this.formulario.senha,
+        podeAnunciar: this.formulario.podeAnunciar,
+      };
+
+      requisicao = this.usuarioService.cadastrarUsuario(dados);
     }
 
-    this.cancelar();
+    this.salvando = true;
+
+    requisicao
+      .pipe(
+        finalize(() => {
+          this.salvando = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (usuario) => {
+          if (editando) {
+            this.atualizarNaLista(usuario);
+
+            this.mensagemSucesso = 'Funcionário atualizado com sucesso!';
+          } else {
+            this.usuarios = [...this.usuarios, usuario];
+
+            this.ordenarUsuarios();
+
+            this.mensagemSucesso = 'Funcionário cadastrado com sucesso!';
+          }
+
+          this.fecharFormulario();
+        },
+
+        error: (erro) => {
+          this.tratarErro(erro);
+        },
+      });
   }
 
   // ==========================================
-  // EDITAR USUÁRIO
+  // EDITAR FUNCIONÁRIO
   // ==========================================
 
   editarUsuario(usuario: Usuario): void {
-    this.editandoId = usuario.idUsuario ?? null;
+    if (this.salvando || this.processandoId !== null) {
+      return;
+    }
+
+    this.editandoId = usuario.idUsuario;
 
     this.formulario = {
       nome: usuario.nome,
-      cpf: usuario.cpf,
+      cpf: this.exibirCpf(usuario.cpf),
       email: usuario.email,
-      telefone: usuario.telefone,
-      cargo: usuario.cargo,
+      telefone: this.exibirTelefone(usuario.telefone),
       senha: '',
       confirmarSenha: '',
+      podeAnunciar: usuario.podeAnunciar,
     };
-
-    this.formatarCpf(usuario.cpf);
-    this.formatarTelefone(usuario.telefone);
 
     this.mensagemErro = '';
     this.mensagemSucesso = '';
+
+    this.mostrarSenha = false;
+    this.mostrarConfirmarSenha = false;
+
     this.mostrarFormulario = true;
   }
 
   // ==========================================
-  // ATIVAR E DESATIVAR USUÁRIO
+  // ALTERAR PERMISSÃO DE ANÚNCIOS
   // ==========================================
 
-  alterarStatus(usuario: Usuario): void {
-    const acao = usuario.ativo ? 'desativar' : 'ativar';
+  alterarPermissao(usuario: Usuario): void {
+    if (this.processandoId !== null || this.salvando || this.carregando) {
+      return;
+    }
 
-    const confirmar = window.confirm(`Deseja realmente ${acao} o usuário ${usuario.nome}?`);
+    const novaPermissao = !usuario.podeAnunciar;
+
+    const acao = novaPermissao ? 'permitir' : 'bloquear';
+
+    const confirmar = window.confirm(
+      `Deseja realmente ${acao} a publicação de anúncios para ${usuario.nome}?`,
+    );
 
     if (!confirmar) {
       return;
     }
 
-    usuario.ativo = !usuario.ativo;
+    this.mensagemErro = '';
+    this.mensagemSucesso = '';
 
-    this.mensagemSucesso = usuario.ativo
-      ? 'Usuário ativado na simulação.'
-      : 'Usuário desativado na simulação.';
+    this.processandoId = usuario.idUsuario;
+
+    this.usuarioService
+      .alterarPermissao(usuario.idUsuario, novaPermissao)
+      .pipe(
+        finalize(() => {
+          this.processandoId = null;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (usuarioAtualizado) => {
+          this.atualizarNaLista(usuarioAtualizado);
+
+          this.mensagemSucesso = usuarioAtualizado.podeAnunciar
+            ? 'Permissão para anunciar concedida com sucesso!'
+            : 'Permissão para anunciar removida com sucesso!';
+        },
+
+        error: (erro) => {
+          this.tratarErro(erro);
+        },
+      });
+  }
+
+  // ==========================================
+  // ATIVAR E DESATIVAR FUNCIONÁRIO
+  // ==========================================
+
+  alterarStatus(usuario: Usuario): void {
+    if (this.processandoId !== null || this.salvando || this.carregando) {
+      return;
+    }
+
+    const novoStatus = !usuario.ativo;
+
+    const acao = novoStatus ? 'ativar' : 'desativar';
+
+    const confirmar = window.confirm(`Deseja realmente ${acao} o funcionário ${usuario.nome}?`);
+
+    if (!confirmar) {
+      return;
+    }
+
+    this.mensagemErro = '';
+    this.mensagemSucesso = '';
+
+    this.processandoId = usuario.idUsuario;
+
+    this.usuarioService
+      .alterarStatus(usuario.idUsuario, novoStatus)
+      .pipe(
+        finalize(() => {
+          this.processandoId = null;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (usuarioAtualizado) => {
+          this.atualizarNaLista(usuarioAtualizado);
+
+          this.mensagemSucesso = usuarioAtualizado.ativo
+            ? 'Funcionário ativado com sucesso!'
+            : 'Funcionário desativado com sucesso!';
+        },
+
+        error: (erro) => {
+          this.tratarErro(erro);
+        },
+      });
+  }
+
+  // ==========================================
+  // ATUALIZAR LISTAGEM
+  // ==========================================
+
+  private atualizarNaLista(usuario: Usuario): void {
+    this.usuarios = this.usuarios.map((u) => (u.idUsuario === usuario.idUsuario ? usuario : u));
+
+    this.ordenarUsuarios();
+  }
+
+  private ordenarUsuarios(): void {
+    this.usuarios = [...this.usuarios].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  }
+
+  // ==========================================
+  // TRATAMENTO DE ERROS DO BACKEND
+  // ==========================================
+
+  private tratarErro(erro: any): void {
+    if (erro.status === 0) {
+      this.mensagemErro = 'Não foi possível conectar ao servidor.';
+    } else if (erro.status === 401) {
+      this.mensagemErro = 'Sua sessão expirou. Entre novamente no sistema.';
+    } else if (erro.status === 403) {
+      this.mensagemErro =
+        erro.error?.mensagem || 'Você não possui autorização para realizar esta operação.';
+    } else if (erro.status === 404) {
+      this.mensagemErro = erro.error?.mensagem || 'Funcionário não encontrado.';
+    } else if (erro.status === 409) {
+      this.mensagemErro = erro.error?.mensagem || 'CPF ou e-mail já cadastrado.';
+    } else if (erro.status === 400) {
+      const errosValidacao = erro.error?.errors;
+
+      if (errosValidacao) {
+        this.mensagemErro = Object.values(errosValidacao).flat().join(' ');
+      } else {
+        this.mensagemErro = erro.error?.mensagem || 'Verifique os dados informados.';
+      }
+    } else {
+      this.mensagemErro = erro.error?.mensagem || 'Ocorreu um erro ao realizar a operação.';
+    }
+
+    this.cdr.markForCheck();
   }
 }
