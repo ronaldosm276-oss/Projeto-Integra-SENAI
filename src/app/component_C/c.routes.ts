@@ -7,11 +7,15 @@ import { Marketplace } from './marketplace/marketplace';
 import { sessionGuard } from '../shared/session.guard';
 
 export const routesC: Routes = [
+
   {
     path: 'marketplace/anuncios/novo',
     component: Anuncios,
     canActivate: [sessionGuard],
-    data: { roles: ['GESTOR'] },
+    data: {
+      roles: ['GESTOR', 'OPERADOR'],
+      requerPermissaoAnuncio: true
+    },
   },
 
   {
@@ -23,4 +27,5 @@ export const routesC: Routes = [
     path: 'marketplace',
     component: Marketplace,
   },
+
 ];

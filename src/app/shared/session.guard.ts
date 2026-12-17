@@ -12,23 +12,42 @@ export const sessionGuard: CanActivateFn = (route) => {
 
   const verificar = (usuario: UsuarioAutenticado | null) => {
 
-    // Verificar se existe uma sessão válida
+    // Verificar se existe uma sessão válida.
+
     if (!usuario || !auth.estaAutenticado()) {
       return router.parseUrl('/login');
     }
 
-    // Obter os cargos permitidos na rota
-    const cargos: string[] | undefined = route.data['roles'];
+    // Obter os cargos permitidos na rota.
 
-    // Permitir acesso quando o cargo for autorizado
-    if (!cargos || cargos.includes(usuario.cargo)) {
-      return true;
+    const cargos: string[] | undefined =
+      route.data['roles'];
+
+    // Bloquear usuários com cargos não autorizados.
+
+    if (cargos && !cargos.includes(usuario.cargo)) {
+      return router.parseUrl(
+        auth.paginaInicial(usuario.cargo)
+      );
     }
 
-    // Redirecionar para o painel correspondente ao cargo
-    return router.parseUrl(
-      auth.paginaInicial(usuario.cargo)
-    );
+    // Verificar se a rota exige permissão de anúncios.
+
+    const requerPermissaoAnuncio =
+      route.data['requerPermissaoAnuncio'] === true;
+
+    // Bloquear usuários sem permissão para anunciar.
+
+    if (
+      requerPermissaoAnuncio &&
+      !auth.podeAnunciar()
+    ) {
+      return router.parseUrl('/marketplace');
+    }
+
+    // Permitir acesso após todas as verificações.
+
+    return true;
   };
 
   const usuario = auth.usuario();
