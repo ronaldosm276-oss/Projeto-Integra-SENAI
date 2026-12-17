@@ -1,7 +1,15 @@
-import { Component, inject } from '@angular/core';
+import {
+  Component,
+  inject,
+  ChangeDetectorRef
+} from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
+
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -11,15 +19,20 @@ import { Router, RouterLink } from '@angular/router';
   styleUrl: './login.css',
 })
 export class Login {
-  private readonly router = inject(Router);
 
-  // Dados de acesso
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  // DADOS DE ACESSO
+
   credenciais = {
     email: '',
     senha: '',
   };
 
-  // Controle da interface
+  // CONTROLE DA INTERFACE
+
   mostrarSenha = false;
   carregando = false;
 
@@ -31,7 +44,10 @@ export class Login {
   // ==========================================
 
   get emailValido(): boolean {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.credenciais.email.trim());
+
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+      this.credenciais.email.trim()
+    );
   }
 
   // ==========================================
@@ -39,7 +55,9 @@ export class Login {
   // ==========================================
 
   get formularioValido(): boolean {
-    return this.emailValido && this.credenciais.senha.length > 0;
+
+    return this.emailValido &&
+      this.credenciais.senha.length > 0;
   }
 
   // ==========================================
@@ -47,6 +65,7 @@ export class Login {
   // ==========================================
 
   alternarSenha(): void {
+
     this.mostrarSenha = !this.mostrarSenha;
   }
 
@@ -55,6 +74,7 @@ export class Login {
   // ==========================================
 
   limparMensagens(): void {
+
     this.mensagemErro = '';
     this.mensagemSucesso = '';
   }
@@ -64,45 +84,95 @@ export class Login {
   // ==========================================
 
   entrar(): void {
+
+    if (this.carregando) {
+      return;
+    }
+
     this.limparMensagens();
 
     if (!this.emailValido) {
+
       this.mensagemErro = 'Informe um e-mail válido.';
+
       return;
     }
 
     if (!this.credenciais.senha) {
+
       this.mensagemErro = 'Informe sua senha.';
+
       return;
     }
 
-    this.carregando = false;
+    this.carregando = true;
 
     const email = this.credenciais.email.trim().toLowerCase();
 
     const senha = this.credenciais.senha;
 
-    // LOGIN SIMULADO DO GESTOR
-    if (email === 'gestor@exemplo.com' && senha === 'Gestor@123') {
-      this.credenciais.senha = '';
+    this.authService.login(email, senha)
+      .pipe(
+        finalize(() => {
 
-      this.router.navigate(['/gestor/painel']);
+          this.carregando = false;
 
-      return;
-    }
+          this.cdr.markForCheck();
 
-    // LOGIN SIMULADO DO FUNCIONÁRIO
-    if (email === 'funcionario@exemplo.com' && senha === 'Funcionario@123') {
-      this.mensagemSucesso =
-        'Login realizado com sucesso! O painel do funcionário ainda será desenvolvido.';
+        })
+      )
+      .subscribe({
 
-      this.credenciais.senha = '';
+        next: (usuario) => {
 
-      return;
-    }
+          this.mensagemSucesso =
+            'Login realizado com sucesso!';
 
-    // CREDENCIAIS INCORRETAS
-    this.mensagemErro = 'E-mail ou senha incorretos.';
+          this.credenciais.senha = '';
+
+          const destino =
+            this.authService.paginaInicial(usuario.cargo);
+
+          void this.router.navigate([destino]);
+
+        },
+
+        error: (erro) => {
+
+          if (erro.status === 0) {
+
+            this.mensagemErro =
+              'Não foi possível conectar ao servidor.';
+
+          } else if (erro.status === 401) {
+
+            this.mensagemErro =
+              'E-mail ou senha incorretos.';
+
+          } else if (erro.status === 403) {
+
+            this.mensagemErro =
+              erro.error?.mensagem ||
+              'Você não possui autorização de acesso.';
+
+          } else if (erro.status === 400) {
+
+            this.mensagemErro =
+              'Verifique os dados informados.';
+
+          } else {
+
+            this.mensagemErro =
+              erro.error?.mensagem ||
+              'Não foi possível realizar o login.';
+
+          }
+
+          this.cdr.markForCheck();
+
+        }
+
+      });
   }
 
   // ==========================================
@@ -110,8 +180,10 @@ export class Login {
   // ==========================================
 
   recuperarSenha(): void {
+
     this.limparMensagens();
 
-    this.mensagemErro = 'A recuperação de senha ainda não está disponível.';
+    this.mensagemErro =
+      'A recuperação de senha ainda não está disponível.';
   }
 }

@@ -10,14 +10,17 @@ import { Login } from './login/login';
 import { PainelGestor } from './painel-gestor/painel-gestor';
 import { PainelAdmin } from './painel-admin/painel-admin';
 
+import { sessionGuard } from '../shared/session.guard';
+
 export const routesA: Routes = [
-  // Cadastro de empresas
+
+  // Cadastro de empresas - acesso público
   {
     path: 'cadastro-empresa',
     component: Empresas,
   },
 
-  // Login
+  // Login - acesso público
   {
     path: 'login',
     component: Login,
@@ -27,17 +30,29 @@ export const routesA: Routes = [
   {
     path: 'admin/solicitacoes',
     component: PainelAdmin,
+    canActivate: [sessionGuard],
+    data: {
+      roles: ['ADMINISTRADOR']
+    },
   },
 
   // Painel do gestor
   {
     path: 'gestor/painel',
     component: PainelGestor,
+    canActivate: [sessionGuard],
+    data: {
+      roles: ['GESTOR']
+    },
 
     children: [
       {
         path: 'usuarios',
         component: Usuarios,
+        canActivate: [sessionGuard],
+        data: {
+          roles: ['GESTOR']
+        },
       },
     ],
   },
