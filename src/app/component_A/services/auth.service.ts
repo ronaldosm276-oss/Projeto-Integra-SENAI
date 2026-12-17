@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  signal,
-  inject,
-  PLATFORM_ID
-} from '@angular/core';
+import { Injectable, signal, inject, PLATFORM_ID } from '@angular/core';
 
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -15,7 +10,6 @@ import { UsuarioAutenticado } from '../models/usuario-autenticado.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly platformId = inject(PLATFORM_ID);
@@ -34,18 +28,11 @@ export class AuthService {
   // REALIZAR LOGIN
   // ==========================================
 
-  login(
-    email: string,
-    senha: string
-  ): Observable<UsuarioAutenticado> {
-
-    return this.http.post<UsuarioAutenticado>(
-      `${this.url}/login`,
-      { email, senha }
-    ).pipe(
-      tap(usuario => {
+  login(email: string, senha: string): Observable<UsuarioAutenticado> {
+    return this.http.post<UsuarioAutenticado>(`${this.url}/login`, { email, senha }).pipe(
+      tap((usuario) => {
         this.salvarSessao(usuario);
-      })
+      }),
     );
   }
 
@@ -54,14 +41,10 @@ export class AuthService {
   // ==========================================
 
   private salvarSessao(usuario: UsuarioAutenticado): void {
-
     this.usuario.set(usuario);
 
     if (isPlatformBrowser(this.platformId)) {
-      sessionStorage.setItem(
-        this.chaveSessao,
-        JSON.stringify(usuario)
-      );
+      sessionStorage.setItem(this.chaveSessao, JSON.stringify(usuario));
     }
   }
 
@@ -70,7 +53,6 @@ export class AuthService {
   // ==========================================
 
   private restaurarSessao(): void {
-
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
@@ -86,17 +68,12 @@ export class AuthService {
 
       const expiracao = new Date(usuario.expiracao).getTime();
 
-      if (
-        !usuario.token ||
-        !Number.isFinite(expiracao) ||
-        expiracao <= Date.now()
-      ) {
+      if (!usuario.token || !Number.isFinite(expiracao) || expiracao <= Date.now()) {
         this.limparSessao();
         return;
       }
 
       this.usuario.set(usuario);
-
     } catch {
       this.limparSessao();
     }
@@ -107,12 +84,9 @@ export class AuthService {
   // ==========================================
 
   recuperarSessao(): Observable<UsuarioAutenticado | null> {
-
     this.restaurarSessao();
 
-    return of(
-      this.estaAutenticado() ? this.usuario() : null
-    );
+    return of(this.estaAutenticado() ? this.usuario() : null);
   }
 
   // ==========================================
@@ -120,7 +94,6 @@ export class AuthService {
   // ==========================================
 
   obterToken(): string | null {
-
     if (!this.estaAutenticado()) {
       return null;
     }
@@ -133,7 +106,6 @@ export class AuthService {
   // ==========================================
 
   estaAutenticado(): boolean {
-
     const usuario = this.usuario();
 
     if (!usuario?.token) {
@@ -142,11 +114,9 @@ export class AuthService {
 
     const expiracao = new Date(usuario.expiracao).getTime();
 
-    if (
-      !Number.isFinite(expiracao) ||
-      expiracao <= Date.now()
-    ) {
-      this.limparSessao();
+    if (!Number.isFinite(expiracao) || expiracao <= Date.now()) {
+      this.encerrarSessaoInvalida(usuario.token);
+
       return false;
     }
 
@@ -158,9 +128,33 @@ export class AuthService {
   // ==========================================
 
   possuiCargo(cargo: string): boolean {
+    return this.estaAutenticado() && this.usuario()?.cargo === cargo;
+  }
 
-    return this.estaAutenticado() &&
-      this.usuario()?.cargo === cargo;
+  // ==========================================
+  // VERIFICAR PERMISSÃO DE ANÚNCIOS
+  // ==========================================
+
+  podeAnunciar(): boolean {
+    if (!this.estaAutenticado()) {
+      return false;
+    }
+
+    const usuario = this.usuario();
+
+    if (!usuario) {
+      return false;
+    }
+
+    if (usuario.cargo === 'GESTOR') {
+      return true;
+    }
+
+    if (usuario.cargo === 'OPERADOR') {
+      return usuario.podeAnunciar === true;
+    }
+
+    return false;
   }
 
   // ==========================================
@@ -168,7 +162,6 @@ export class AuthService {
   // ==========================================
 
   limparSessao(): void {
-
     this.usuario.set(null);
 
     if (isPlatformBrowser(this.platformId)) {
@@ -177,14 +170,42 @@ export class AuthService {
   }
 
   // ==========================================
+  // ENCERRAR SESSÃO INVÁLIDA
+  // ==========================================
+
+  encerrarSessaoInvalida(token: string): void {
+    const usuarioAtual = this.usuario();
+
+    // Evitar encerrar uma sessão nova por causa
+    // de uma resposta atrasada de uma sessão antiga.
+
+    if (!usuarioAtual || usuarioAtual.token !== token) {
+      return;
+    }
+
+    // Remover os dados da sessão.
+
+    this.limparSessao();
+
+    // Redirecionar somente no navegador.
+
+    if (isPlatformBrowser(this.platformId)) {
+      void this.router.navigate(['/login'], {
+        replaceUrl: true,
+      });
+    }
+  }
+
+  // ==========================================
   // LOGOUT
   // ==========================================
 
   sair(): Observable<void> {
-
     this.limparSessao();
 
-    void this.router.navigate(['/login']);
+    void this.router.navigate(['/login'], {
+      replaceUrl: true,
+    });
 
     return of(void 0);
   }
@@ -194,7 +215,6 @@ export class AuthService {
   // ==========================================
 
   paginaInicial(cargo: string): string {
-
     if (cargo === 'ADMINISTRADOR') {
       return '/admin/solicitacoes';
     }

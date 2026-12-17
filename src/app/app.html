@@ -4,143 +4,121 @@
     <p>Gestão de resíduos</p>
 
     <nav>
+      <!-- ==========================================
+           VISITANTE
+      =========================================== -->
 
-      <!-- VISITANTE -->
       @if (!auth.usuario()) {
+        <a routerLink="/marketplace" routerLinkActive="active"> Marketplace </a>
 
-        <a routerLink="/marketplace" routerLinkActive="active">
-          Marketplace
-        </a>
+        <a routerLink="/login" routerLinkActive="active"> Entrar </a>
 
-        <a routerLink="/login" routerLinkActive="active">
-          Entrar
-        </a>
-
-        <a routerLink="/cadastro-empresa" routerLinkActive="active">
-          Cadastrar empresa
-        </a>
-
+        <a routerLink="/cadastro-empresa" routerLinkActive="active"> Cadastrar empresa </a>
       }
 
-      <!-- ADMINISTRADOR -->
+      <!-- ==========================================
+           ADMINISTRADOR
+      =========================================== -->
+
       @if (auth.usuario()?.cargo === 'ADMINISTRADOR') {
+        <a routerLink="/admin/solicitacoes" routerLinkActive="active"> Solicitações de empresas </a>
 
-        <a routerLink="/admin/solicitacoes" routerLinkActive="active">
-          Solicitações de empresas
-        </a>
+        <a class="link-indisponivel" aria-disabled="true"> Visão geral </a>
 
-        <a class="link-indisponivel" aria-disabled="true">
-          Visão geral
-        </a>
+        <a class="link-indisponivel" aria-disabled="true"> Empresas </a>
 
-        <a class="link-indisponivel" aria-disabled="true">
-          Empresas
-        </a>
+        <a class="link-indisponivel" aria-disabled="true"> Usuários </a>
 
-        <a class="link-indisponivel" aria-disabled="true">
-          Usuários
-        </a>
+        <a class="link-indisponivel" aria-disabled="true"> Assinaturas </a>
 
-        <a class="link-indisponivel" aria-disabled="true">
-          Assinaturas
-        </a>
-
-        <a routerLink="/marketplace" routerLinkActive="active">
-          Marketplace
-        </a>
-
+        <a routerLink="/marketplace" routerLinkActive="active"> Marketplace </a>
       }
 
-      <!-- GESTOR -->
+      <!-- ==========================================
+           FUNCIONALIDADES EXCLUSIVAS DO GESTOR
+      =========================================== -->
+
       @if (auth.usuario()?.cargo === 'GESTOR') {
-
-        <a routerLink="/gestor/painel"
-           routerLinkActive="active"
-           [routerLinkActiveOptions]="{ exact: true }">
+        <a
+          routerLink="/gestor/painel"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
           Visão geral
         </a>
 
-        <a routerLink="/gestor/painel/usuarios" routerLinkActive="active">
-          Usuários
-        </a>
+        <a routerLink="/gestor/painel/usuarios" routerLinkActive="active"> Usuários </a>
+      }
 
-        <a routerLink="/gestao-residuos/residuos" routerLinkActive="active">
-          Resíduos
-        </a>
+      <!-- ==========================================
+           FUNCIONALIDADES DO GESTOR E DO OPERADOR
+      =========================================== -->
+
+      @if (auth.usuario()?.cargo === 'GESTOR' || auth.usuario()?.cargo === 'OPERADOR') {
+        <a routerLink="/gestao-residuos/residuos" routerLinkActive="active"> Resíduos </a>
 
         <a routerLink="/gestao-residuos/armazenamentos" routerLinkActive="active">
           Armazenamentos
         </a>
 
-        <a routerLink="/gestao-residuos/lotes" routerLinkActive="active">
-          Lotes
-        </a>
+        <a routerLink="/gestao-residuos/lotes" routerLinkActive="active"> Lotes </a>
 
-        <a routerLink="/marketplace"
-           routerLinkActive="active"
-           [routerLinkActiveOptions]="{ exact: true }">
+        <a
+          routerLink="/marketplace"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
           Marketplace
         </a>
 
-        <a routerLink="/marketplace/anuncios/novo" routerLinkActive="active">
-          Meus anúncios
-        </a>
+        <!-- ==========================================
+             PERMISSÃO PARA PUBLICAR ANÚNCIOS
+        =========================================== -->
 
-        <a routerLink="/negociacoes" routerLinkActive="active">
-          Negociações
-        </a>
+        @if (auth.podeAnunciar()) {
+          <a routerLink="/marketplace/anuncios/novo" routerLinkActive="active">
+            Publicar anúncio
+          </a>
+        }
 
-        <a routerLink="/destinacoes" routerLinkActive="active">
-          Destinações
-        </a>
+        <!-- ==========================================
+             NEGOCIAÇÕES E DESTINAÇÕES
+        =========================================== -->
 
+        <a routerLink="/negociacoes" routerLinkActive="active"> Negociações </a>
+
+        <a routerLink="/destinacoes" routerLinkActive="active"> Destinações </a>
       }
-
-      <!-- OPERADOR -->
-      @if (auth.usuario()?.cargo === 'OPERADOR') {
-
-        <a routerLink="/gestao-residuos/residuos" routerLinkActive="active">
-          Resíduos
-        </a>
-
-        <a routerLink="/gestao-residuos/armazenamentos" routerLinkActive="active">
-          Armazenamentos
-        </a>
-
-      }
-
     </nav>
 
-    <!-- CONTA DO USUÁRIO -->
+    <!-- ==========================================
+         CONTA DO USUÁRIO
+    =========================================== -->
+
     @if (auth.usuario(); as usuario) {
-
       <div class="conta">
-
         <strong>{{ usuario.nome }}</strong>
 
         <p>{{ usuario.cargo }}</p>
 
-        <button (click)="sair()">
-          Trocar perfil
-        </button>
+        <button type="button" (click)="sair()">Trocar perfil</button>
 
-        <button (click)="sair()">
-          Sair
-        </button>
-
+        <button type="button" (click)="sair()">Sair</button>
       </div>
-
     }
-
   </aside>
 
-  <main class="conteudo">
+  <!-- ==========================================
+       CONTEÚDO PRINCIPAL
+  =========================================== -->
 
+  <main class="conteudo">
     @if (erro()) {
-      <p role="alert">{{ erro() }}</p>
+      <p role="alert">
+        {{ erro() }}
+      </p>
     }
 
     <router-outlet />
-
   </main>
 </div>
