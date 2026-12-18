@@ -1,9 +1,11 @@
+
 <div class="usuarios-container">
-  <!-- CABEÇALHO -->
-  <div class="cabecalho">
+
+  <header class="cabecalho">
     <div>
+      <span class="identificacao">RESPro / GESTÃO</span>
       <h1>Gerenciamento de usuários</h1>
-      <p>Gerencie os funcionários e as permissões da sua empresa.</p>
+      <p>Gerencie os funcionários e as permissões de acesso da sua empresa.</p>
     </div>
 
     <button
@@ -13,65 +15,71 @@
       *ngIf="!mostrarFormulario"
       [disabled]="carregando || salvando || processandoId !== null"
     >
-      + Novo funcionário
+      <span>＋</span> Novo funcionário
     </button>
-  </div>
+  </header>
 
-  <!-- INDICADORES -->
-  <div class="indicadores">
-    <div class="indicador indicador-total">
+  <section class="indicadores">
+
+    <article class="indicador">
       <span>Total de funcionários</span>
       <strong>{{ totalUsuarios }}</strong>
-      <p>Funcionários cadastrados</p>
-    </div>
+      <small>Funcionários cadastrados</small>
+    </article>
 
-    <div class="indicador indicador-ativos">
+    <article class="indicador indicador-verde">
       <span>Funcionários ativos</span>
       <strong>{{ usuariosAtivos }}</strong>
-      <p>Com acesso habilitado</p>
-    </div>
+      <small>Com acesso habilitado</small>
+    </article>
 
-    <div class="indicador indicador-inativos">
+    <article class="indicador indicador-vermelho">
       <span>Funcionários inativos</span>
       <strong>{{ usuariosInativos }}</strong>
-      <p>Com acesso desabilitado</p>
-    </div>
+      <small>Com acesso desabilitado</small>
+    </article>
 
-    <div class="indicador indicador-permissao">
+    <article class="indicador indicador-azul">
       <span>Podem anunciar</span>
       <strong>{{ usuariosPodemAnunciar }}</strong>
-      <p>Ativos com permissão de anúncios</p>
-    </div>
-  </div>
+      <small>Ativos com permissão de anúncios</small>
+    </article>
 
-  <!-- MENSAGENS -->
+  </section>
+
   <div class="mensagem sucesso" *ngIf="mensagemSucesso" role="status">
-    {{ mensagemSucesso }}
+    <span>✓</span> {{ mensagemSucesso }}
   </div>
 
   <div class="mensagem erro" *ngIf="mensagemErro" role="alert">
-    {{ mensagemErro }}
+    <span>!</span> {{ mensagemErro }}
   </div>
 
-  <!-- FORMULÁRIO DE CADASTRO E EDIÇÃO -->
-  <div class="formulario-card" *ngIf="mostrarFormulario">
-    <div class="formulario-cabecalho">
-      <h2>
-        {{ editandoId === null ? 'Cadastrar funcionário' : 'Editar funcionário' }}
-      </h2>
+  <section class="formulario-card" *ngIf="mostrarFormulario">
 
-      <p>Preencha as informações do colaborador.</p>
-    </div>
+    <header class="formulario-cabecalho">
+      <div>
+        <span class="identificacao">CADASTRO DE COLABORADORES</span>
+        <h2>
+          {{ editandoId === null ? 'Cadastrar funcionário' : 'Editar funcionário' }}
+        </h2>
+        <p>Preencha as informações necessárias para o acesso à plataforma.</p>
+      </div>
+    </header>
 
     <form #form="ngForm" (ngSubmit)="salvarUsuario()">
+
       <fieldset class="formulario-campos" [disabled]="salvando">
-        <h3>Informações pessoais</h3>
+
+        <div class="grupo-formulario">
+          <h3>Informações pessoais</h3>
+          <p>Dados de identificação e contato do funcionário.</p>
+        </div>
 
         <div class="form-grid">
-          <!-- NOME -->
+
           <div class="campo campo-completo">
             <label for="nome">Nome completo</label>
-
             <input
               type="text"
               id="nome"
@@ -83,10 +91,8 @@
             />
           </div>
 
-          <!-- CPF -->
           <div class="campo">
             <label for="cpf">CPF</label>
-
             <input
               type="text"
               id="cpf"
@@ -105,10 +111,8 @@
             </small>
           </div>
 
-          <!-- TELEFONE -->
           <div class="campo">
             <label for="telefone">Telefone</label>
-
             <input
               type="tel"
               id="telefone"
@@ -121,10 +125,8 @@
             />
           </div>
 
-          <!-- E-MAIL -->
           <div class="campo">
             <label for="email">E-mail</label>
-
             <input
               type="email"
               id="email"
@@ -137,25 +139,31 @@
             />
           </div>
 
-          <!-- CARGO AUTOMÁTICO -->
           <div class="campo">
             <label for="cargo">Perfil de acesso</label>
-
-            <input type="text" id="cargo" value="Operador" readonly class="campo-bloqueado" />
-
+            <input
+              type="text"
+              id="cargo"
+              value="Operador"
+              readonly
+              class="campo-bloqueado"
+            />
             <small class="texto-auxiliar">
               O perfil é definido automaticamente pelo sistema.
             </small>
           </div>
+
         </div>
 
-        <!-- INFORMAÇÕES DE ACESSO -->
-        <!-- EXIBIDAS SOMENTE NO CADASTRO -->
         <ng-container *ngIf="editandoId === null">
-          <h3>Informações de acesso</h3>
+
+          <div class="grupo-formulario">
+            <h3>Informações de acesso</h3>
+            <p>Crie uma senha segura para o funcionário.</p>
+          </div>
 
           <div class="form-grid">
-            <!-- SENHA -->
+
             <div class="campo">
               <label for="senha">Senha</label>
 
@@ -182,7 +190,6 @@
               </div>
             </div>
 
-            <!-- CONFIRMAR SENHA -->
             <div class="campo">
               <label for="confirmarSenha">Confirmar senha</label>
 
@@ -207,17 +214,19 @@
                 </button>
               </div>
 
-              <small class="texto-sucesso" *ngIf="senhasIguais"> ✓ As senhas coincidem. </small>
+              <small class="texto-sucesso" *ngIf="senhasIguais">
+                ✓ As senhas coincidem.
+              </small>
 
               <small class="texto-erro" *ngIf="formulario.confirmarSenha && !senhasIguais">
-                ✕ As senhas não coincidem.
+                As senhas não coincidem.
               </small>
             </div>
+
           </div>
 
-          <!-- REQUISITOS DA SENHA -->
           <div class="requisitos-senha">
-            <h4>Requisitos de segurança da senha</h4>
+            <h4>Requisitos de segurança</h4>
 
             <div class="barra-senha">
               <span [class.preenchida]="senhaTamanhoValido"></span>
@@ -229,68 +238,54 @@
 
             <ul>
               <li [class.requisito-valido]="senhaTamanhoValido">
-                {{ senhaTamanhoValido ? '✓' : '○' }}
-                Entre 8 e 128 caracteres
+                {{ senhaTamanhoValido ? '✓' : '○' }} Entre 8 e 128 caracteres
               </li>
-
               <li [class.requisito-valido]="senhaTemMaiuscula">
-                {{ senhaTemMaiuscula ? '✓' : '○' }}
-                Uma letra maiúscula
+                {{ senhaTemMaiuscula ? '✓' : '○' }} Uma letra maiúscula
               </li>
-
               <li [class.requisito-valido]="senhaTemMinuscula">
-                {{ senhaTemMinuscula ? '✓' : '○' }}
-                Uma letra minúscula
+                {{ senhaTemMinuscula ? '✓' : '○' }} Uma letra minúscula
               </li>
-
               <li [class.requisito-valido]="senhaTemNumero">
-                {{ senhaTemNumero ? '✓' : '○' }}
-                Um número
+                {{ senhaTemNumero ? '✓' : '○' }} Um número
               </li>
-
               <li [class.requisito-valido]="senhaTemEspecial">
-                {{ senhaTemEspecial ? '✓' : '○' }}
-                Um caractere especial
+                {{ senhaTemEspecial ? '✓' : '○' }} Um caractere especial
               </li>
             </ul>
           </div>
+
         </ng-container>
 
-        <!-- PERMISSÕES DO FUNCIONÁRIO -->
-        <h3>Permissões de acesso</h3>
+        <div class="grupo-formulario">
+          <h3>Permissões de acesso</h3>
+          <p>Defina o que o funcionário poderá realizar na plataforma.</p>
+        </div>
 
         <div class="permissoes-card">
+
           <div class="permissao-item">
             <div class="permissao-informacoes">
               <strong>Visualizar anúncios</strong>
-
               <p>Permite consultar os lotes anunciados por outras empresas.</p>
             </div>
-
-            <span class="permissao-fixa"> ✓ Permitido </span>
+            <span class="permissao-fixa">✓ Permitido</span>
           </div>
 
           <div class="permissao-item">
             <div class="permissao-informacoes">
               <strong>Participar de negociações</strong>
-
               <p>Permite visualizar e responder às negociações da empresa.</p>
             </div>
-
-            <span class="permissao-fixa"> ✓ Permitido </span>
+            <span class="permissao-fixa">✓ Permitido</span>
           </div>
 
           <div class="permissao-item">
             <div class="permissao-informacoes">
               <strong>Publicar anúncios de lotes</strong>
-
-              <p>
-                Autoriza o funcionário a disponibilizar lotes de resíduos para negociação com outras
-                empresas.
-              </p>
+              <p>Autoriza o funcionário a disponibilizar lotes para negociação.</p>
             </div>
 
-            <!-- ALTERAR PERMISSÃO DURANTE O CADASTRO -->
             <label class="switch" *ngIf="editandoId === null">
               <input
                 type="checkbox"
@@ -298,11 +293,9 @@
                 [(ngModel)]="formulario.podeAnunciar"
                 aria-label="Permitir publicação de anúncios"
               />
-
               <span class="switch-slider"></span>
             </label>
 
-            <!-- EXIBIR PERMISSÃO DURANTE A EDIÇÃO -->
             <span
               *ngIf="editandoId !== null"
               class="status"
@@ -322,15 +315,20 @@
           </div>
 
           <div class="aviso-permissao" *ngIf="editandoId !== null">
-            Para alterar a permissão de anúncios, utilize o controle disponível na tabela de
-            funcionários.
+            Para alterar a permissão de anúncios, utilize o controle disponível na listagem.
           </div>
+
         </div>
+
       </fieldset>
 
-      <!-- BOTÕES DO FORMULÁRIO -->
       <div class="acoes-formulario">
-        <button type="button" class="btn-secundario" (click)="cancelar()" [disabled]="salvando">
+        <button
+          type="button"
+          class="btn-secundario"
+          (click)="cancelar()"
+          [disabled]="salvando"
+        >
           Cancelar
         </button>
 
@@ -355,12 +353,13 @@
           }}
         </button>
       </div>
-    </form>
-  </div>
 
-  <!-- LISTAGEM DOS FUNCIONÁRIOS -->
-  <div class="listagem-card">
-    <div class="listagem-cabecalho">
+    </form>
+  </section>
+
+  <section class="listagem-card">
+
+    <header class="listagem-cabecalho">
       <div>
         <h2>Funcionários cadastrados</h2>
         <p>Consulte e gerencie os funcionários da empresa.</p>
@@ -372,14 +371,14 @@
         (click)="carregarUsuarios()"
         [disabled]="carregando || salvando || mostrarFormulario || processandoId !== null"
       >
-        {{ carregando ? 'Atualizando...' : 'Atualizar lista' }}
+        {{ carregando ? 'Atualizando...' : '↻ Atualizar lista' }}
       </button>
-    </div>
+    </header>
 
-    <!-- FILTROS -->
     <div class="filtros">
-      <!-- PESQUISA -->
+
       <div class="campo-pesquisa">
+        <span>⌕</span>
         <input
           type="search"
           [(ngModel)]="pesquisa"
@@ -388,7 +387,6 @@
         />
       </div>
 
-      <!-- FILTRO DE STATUS -->
       <div class="campo-filtro">
         <select [(ngModel)]="filtroStatus" aria-label="Filtrar por status">
           <option value="todos">Todos os status</option>
@@ -397,7 +395,6 @@
         </select>
       </div>
 
-      <!-- FILTRO DE PERMISSÕES -->
       <div class="campo-filtro">
         <select [(ngModel)]="filtroPermissao" aria-label="Filtrar por permissão">
           <option value="todos">Todas as permissões</option>
@@ -406,68 +403,71 @@
         </select>
       </div>
 
-      <button type="button" class="btn-secundario" (click)="limparFiltros()">Limpar filtros</button>
+      <button
+        type="button"
+        class="btn-secundario"
+        (click)="limparFiltros()"
+      >
+        Limpar filtros
+      </button>
+
     </div>
 
-    <!-- CARREGAMENTO -->
     <div class="estado-carregamento" *ngIf="carregando" role="status">
-      <div class="spinner"></div>
-
-      <h3>Carregando funcionários...</h3>
-
+      <span class="spinner"></span>
+      <strong>Carregando funcionários...</strong>
       <p>Aguarde enquanto consultamos os dados da empresa.</p>
     </div>
 
-    <!-- TABELA -->
     <div class="tabela-container" *ngIf="!carregando">
+
       <table *ngIf="usuariosFiltrados.length > 0">
+
         <thead>
           <tr>
-            <th>ID</th>
-            <th>Nome</th>
+            <th>Funcionário</th>
             <th>CPF</th>
-            <th>E-mail</th>
-            <th>Telefone</th>
+            <th>Contato</th>
             <th>Cargo</th>
-            <th>Data de cadastro</th>
+            <th>Cadastro</th>
             <th>Status</th>
-            <th>Pode anunciar</th>
+            <th>Permissão de anúncio</th>
             <th>Ações</th>
           </tr>
         </thead>
 
         <tbody>
-          <tr *ngFor="let usuario of usuariosFiltrados" [class.linha-inativa]="!usuario.ativo">
-            <!-- ID -->
-            <td>{{ usuario.idUsuario }}</td>
 
-            <!-- NOME -->
+          <tr
+            *ngFor="let usuario of usuariosFiltrados"
+            [class.linha-inativa]="!usuario.ativo"
+          >
+
             <td>
-              <strong>{{ usuario.nome }}</strong>
+              <div class="usuario-identificacao">
+                <div class="avatar-usuario">
+                  {{ usuario.nome.trim().charAt(0).toUpperCase() }}
+                </div>
+
+                <div>
+                  <strong>{{ usuario.nome }}</strong>
+                  <small>{{ usuario.email }}</small>
+                </div>
+              </div>
             </td>
 
-            <!-- CPF -->
             <td>{{ exibirCpf(usuario.cpf) }}</td>
 
-            <!-- E-MAIL -->
-            <td>{{ usuario.email }}</td>
-
-            <!-- TELEFONE -->
             <td>{{ exibirTelefone(usuario.telefone) }}</td>
 
-            <!-- CARGO -->
             <td>
-              <span class="cargo">
-                {{ usuario.cargo }}
-              </span>
+              <span class="cargo">{{ usuario.cargo }}</span>
             </td>
 
-            <!-- DATA DE CADASTRO -->
             <td>
-              {{ usuario.dataCadastro | date: 'dd/MM/yyyy' }}
+              {{ usuario.dataCadastro | date:'dd/MM/yyyy' }}
             </td>
 
-            <!-- STATUS -->
             <td>
               <span
                 class="status"
@@ -478,7 +478,6 @@
               </span>
             </td>
 
-            <!-- PERMISSÃO DE ANÚNCIOS -->
             <td>
               <div class="controle-permissao">
                 <label class="switch">
@@ -489,7 +488,6 @@
                     [attr.aria-label]="'Permissão de anúncios de ' + usuario.nome"
                     (click)="$event.preventDefault(); alterarPermissao(usuario)"
                   />
-
                   <span class="switch-slider"></span>
                 </label>
 
@@ -502,9 +500,9 @@
               </div>
             </td>
 
-            <!-- AÇÕES -->
             <td>
               <div class="acoes-tabela">
+
                 <button
                   type="button"
                   class="btn-editar"
@@ -529,17 +527,26 @@
                         : 'Ativar'
                   }}
                 </button>
+
               </div>
             </td>
+
           </tr>
+
         </tbody>
       </table>
 
-      <!-- LISTA VAZIA -->
-      <div class="lista-vazia" *ngIf="usuariosFiltrados.length === 0 && !mensagemErro">
+      <div
+        class="lista-vazia"
+        *ngIf="usuariosFiltrados.length === 0 && !mensagemErro"
+      >
+        <div class="lista-vazia-icone">♙</div>
+
         <h3>
           {{
-            totalUsuarios === 0 ? 'Nenhum funcionário cadastrado' : 'Nenhum funcionário encontrado'
+            totalUsuarios === 0
+              ? 'Nenhum funcionário cadastrado'
+              : 'Nenhum funcionário encontrado'
           }}
         </h3>
 
@@ -570,11 +577,12 @@
           Limpar filtros
         </button>
       </div>
+
     </div>
 
-    <!-- RODAPÉ DA LISTAGEM -->
-    <div class="rodape-listagem" *ngIf="!carregando">
+    <footer class="rodape-listagem" *ngIf="!carregando">
       Exibindo {{ usuariosFiltrados.length }} de {{ totalUsuarios }} funcionário(s).
-    </div>
-  </div>
+    </footer>
+
+  </section>
 </div>

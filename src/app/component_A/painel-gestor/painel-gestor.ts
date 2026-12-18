@@ -1,32 +1,11 @@
-import { Component, inject } from '@angular/core';
+
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet } from '@angular/router';
 
-interface ItemMenu {
-  nome: string;
-  icone: string;
-  rota: string | null;
-}
-
-interface Indicador {
-  titulo: string;
-  valor: string;
-  descricao: string;
-  icone: string;
-  cor: string;
-}
-
-interface Movimentacao {
-  mes: string;
-  quantidade: number;
-}
-
-interface Atividade {
-  titulo: string;
-  descricao: string;
-  horario: string;
-  tipo: string;
-}
+import { AuthService } from '../services/auth.service';
+import { UsuarioService } from '../services/usuario.service';
+import { Usuario } from '../models/usuario.model';
 
 @Component({
   selector: 'app-painel-gestor',
@@ -35,172 +14,164 @@ interface Atividade {
   templateUrl: './painel-gestor.html',
   styleUrl: './painel-gestor.css',
 })
-export class PainelGestor {
+export class PainelGestor implements OnInit {
+
   private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly usuarioService = inject(UsuarioService);
 
   // ==========================================
-  // INFORMAÇÕES DO GESTOR
-  // Dados fictícios para demonstração
+  // DADOS DO GESTOR AUTENTICADO
   // ==========================================
 
-  gestor = {
-    nome: 'Gestor',
-    email: 'gestor@exemplo.com',
-    cargo: 'Gestor',
-    empresa: 'Empresa demonstrativa',
-  };
+  get gestor() {
+    const usuario = this.authService.usuario();
+
+    return {
+      nome: usuario?.nome ?? 'Gestor',
+      email: usuario?.email ?? '',
+      cargo: usuario?.cargo ?? 'GESTOR',
+      empresa: usuario?.idEmpresa
+        ? `Empresa #${usuario.idEmpresa}`
+        : 'Minha empresa',
+    };
+  }
+
+  get estaNaPaginaDeUsuarios(): boolean {
+    return this.router.url.startsWith('/gestor/painel/usuarios');
+  }
 
   // ==========================================
-  // CONTROLE DA INTERFACE
+  // DADOS DOS USUÁRIOS
   // ==========================================
 
-  menuAberto = true;
-  menuMobileAberto = false;
-  perfilAberto = false;
-  notificacoesAbertas = false;
+  usuarios: Usuario[] = [];
 
+  carregando = false;
+  erro = '';
   mensagemAviso = '';
 
-  // ==========================================
-  // MENU LATERAL
-  // ==========================================
+  ngOnInit(): void {
+    if (!this.estaNaPaginaDeUsuarios) {
+      this.carregarUsuarios();
+    }
+  }
 
-  itensMenu: ItemMenu[] = [
-    {
-      nome: 'Visão geral',
-      icone: 'dashboard',
-      rota: '/gestor/painel',
-    },
-    {
-      nome: 'Usuários',
-      icone: 'usuarios',
-      rota: '/gestor/painel/usuarios',
-    },
-    {
-      nome: 'Minha empresa',
-      icone: 'empresa',
-      rota: null,
-    },
-    {
-      nome: 'Resíduos',
-      icone: 'residuos',
-      rota: null,
-    },
-    {
-      nome: 'Negociações',
-      icone: 'negociacoes',
-      rota: null,
-    },
-    {
-      nome: 'Relatórios',
-      icone: 'relatorios',
-      rota: null,
-    },
-    {
-      nome: 'Configurações',
-      icone: 'configuracoes',
-      rota: null,
-    },
-  ];
+  carregarUsuarios(): void {
+    this.carregando = true;
+    this.erro = '';
+
+    this.usuarioService.listarUsuarios().subscribe({
+      next: (usuarios) => {
+        this.usuarios = usuarios ?? [];
+        this.carregando = false;
+      },
+      error: () => {
+        this.usuarios = [];
+        this.erro = 'Não foi possível carregar os usuários. Verifique a conexão com a API.';
+        this.carregando = false;
+      },
+    });
+  }
 
   // ==========================================
-  // INDICADORES DO DASHBOARD
+  // INDICADORES
   // ==========================================
 
-  indicadores: Indicador[] = [
-    {
-      titulo: 'Usuários ativos',
-      valor: '2',
-      descricao: 'Usuários com acesso habilitado',
-      icone: 'usuarios',
-      cor: 'verde',
-    },
-    {
-      titulo: 'Resíduos cadastrados',
-      valor: '12',
-      descricao: 'Materiais registrados',
-      icone: 'residuos',
-      cor: 'azul',
-    },
-    {
-      titulo: 'Negociações em andamento',
-      valor: '4',
-      descricao: 'Operações em acompanhamento',
-      icone: 'negociacoes',
-      cor: 'laranja',
-    },
-    {
-      titulo: 'Material reaproveitado',
-      valor: '850 kg',
-      descricao: 'Total de material reaproveitado',
-      icone: 'folha',
-      cor: 'verde',
-    },
-  ];
+  get totalUsuarios(): number {
+    return this.usuarios.length;
+  }
+
+  get usuariosAtivos(): number {
+    return this.usuarios.filter(usuario => usuario.ativo).length;
+  }
+
+  get usuariosInativos(): number {
+    return this.usuarios.filter(usuario => !usuario.ativo).length;
+  }
+
+  get usuariosPodemAnunciar(): number {
+    return this.usuarios.filter(usuario => usuario.podeAnunciar).length;
+  }
+
+  get quantidadeSemPermissaoAnuncio(): number {
+    return this.usuarios.filter(usuario => !usuario.podeAnunciar).length;
+  }
+
+  get percentualUsuariosAtivos(): number {
+    return this.calcularPercentual(this.usuariosAtivos);
+  }
+
+  get percentualUsuariosInativos(): number {
+    return this.calcularPercentual(this.usuariosInativos);
+  }
+
+  get percentualPodemAnunciar(): number {
+    return this.calcularPercentual(this.usuariosPodemAnunciar);
+  }
+
+  get percentualSemPermissaoAnuncio(): number {
+    return this.calcularPercentual(this.quantidadeSemPermissaoAnuncio);
+  }
+
+  private calcularPercentual(quantidade: number): number {
+    if (this.totalUsuarios === 0) {
+      return 0;
+    }
+
+    return Math.round((quantidade / this.totalUsuarios) * 100);
+  }
+
+  get possuiUsuarios(): boolean {
+    return this.totalUsuarios > 0;
+  }
 
   // ==========================================
-  // DADOS DO GRÁFICO
+  // DISTRIBUIÇÃO POR CARGO
   // ==========================================
 
-  movimentacoes: Movimentacao[] = [
-    { mes: 'Jul', quantidade: 120 },
-    { mes: 'Ago', quantidade: 180 },
-    { mes: 'Set', quantidade: 150 },
-    { mes: 'Out', quantidade: 240 },
-    { mes: 'Nov', quantidade: 210 },
-    { mes: 'Dez', quantidade: 300 },
-  ];
+  get distribuicaoCargos(): {
+    cargo: string;
+    quantidade: number;
+    percentual: number;
+  }[] {
+    const grupos = new Map<string, number>();
+
+    for (const usuario of this.usuarios) {
+      const cargo = usuario.cargo || 'Não informado';
+
+      grupos.set(
+        cargo,
+        (grupos.get(cargo) ?? 0) + 1
+      );
+    }
+
+    return Array.from(grupos.entries())
+      .map(([cargo, quantidade]) => ({
+        cargo,
+        quantidade,
+        percentual: this.calcularPercentual(quantidade),
+      }))
+      .sort((a, b) => b.quantidade - a.quantidade);
+  }
 
   // ==========================================
-  // ATIVIDADES RECENTES
+  // USUÁRIOS RECENTES
   // ==========================================
 
-  atividades: Atividade[] = [
-    {
-      titulo: 'Novo usuário cadastrado',
-      descricao: 'Um colaborador foi adicionado à empresa.',
-      horario: 'Há 10 minutos',
-      tipo: 'usuario',
-    },
-    {
-      titulo: 'Novo resíduo registrado',
-      descricao: 'Um material foi adicionado ao sistema.',
-      horario: 'Há 35 minutos',
-      tipo: 'residuo',
-    },
-    {
-      titulo: 'Negociação iniciada',
-      descricao: 'Uma nova negociação foi registrada.',
-      horario: 'Há 2 horas',
-      tipo: 'negociacao',
-    },
-    {
-      titulo: 'Informações atualizadas',
-      descricao: 'Os dados da empresa foram atualizados.',
-      horario: 'Há 3 horas',
-      tipo: 'empresa',
-    },
-  ];
+  get usuariosRecentes(): Usuario[] {
+    return [...this.usuarios]
+      .sort((a, b) => {
+        const dataA = new Date(a.dataCadastro).getTime();
+        const dataB = new Date(b.dataCadastro).getTime();
+
+        return dataB - dataA;
+      })
+      .slice(0, 5);
+  }
 
   // ==========================================
-  // NOTIFICAÇÕES
-  // ==========================================
-
-  notificacoes = [
-    {
-      titulo: 'Bem-vindo à plataforma!',
-      descricao: 'Seu painel administrativo está disponível.',
-      lida: false,
-    },
-    {
-      titulo: 'Gerenciamento de usuários',
-      descricao: 'Você pode cadastrar novos colaboradores.',
-      lida: false,
-    },
-  ];
-
-  // ==========================================
-  // PROPRIEDADES CALCULADAS
+  // INFORMAÇÕES DA INTERFACE
   // ==========================================
 
   get iniciaisGestor(): string {
@@ -209,7 +180,7 @@ export class PainelGestor {
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
-      .map((nome) => nome.charAt(0).toUpperCase())
+      .map(nome => nome.charAt(0).toUpperCase())
       .join('');
   }
 
@@ -217,125 +188,32 @@ export class PainelGestor {
     return new Date();
   }
 
-  get maiorMovimentacao(): number {
-    return Math.max(1, ...this.movimentacoes.map((item) => item.quantidade));
-  }
-
-  get totalNotificacoes(): number {
-    return this.notificacoes.filter((item) => !item.lida).length;
-  }
-
-  get paginaInicial(): boolean {
-    return this.router.url.split('?')[0] === '/gestor/painel';
-  }
-
-  get tituloPagina(): string {
-    const rotaAtual = this.router.url.split('?')[0];
-
-    const item = this.itensMenu.find((menu) => menu.rota === rotaAtual);
-
-    return item?.nome ?? 'Painel administrativo';
-  }
-
   // ==========================================
-  // CONTROLE DO GRÁFICO
-  // ==========================================
-
-  calcularAltura(quantidade: number): number {
-    return (quantidade / this.maiorMovimentacao) * 100;
-  }
-
-  // ==========================================
-  // CONTROLE DO MENU
-  // ==========================================
-
-  alternarMenu(): void {
-    this.menuAberto = !this.menuAberto;
-  }
-
-  alternarMenuMobile(): void {
-    this.menuMobileAberto = !this.menuMobileAberto;
-  }
-
-  fecharMenuMobile(): void {
-    this.menuMobileAberto = false;
-  }
-
-  rotaAtiva(rota: string | null): boolean {
-    if (!rota) {
-      return false;
-    }
-
-    return this.router.url.split('?')[0] === rota;
-  }
-
-  navegar(item: ItemMenu): void {
-    this.mensagemAviso = '';
-    this.perfilAberto = false;
-    this.notificacoesAbertas = false;
-
-    if (!item.rota) {
-      this.mensagemAviso = `O módulo "${item.nome}" ainda está em desenvolvimento.`;
-
-      this.fecharMenuMobile();
-      return;
-    }
-
-    this.router.navigateByUrl(item.rota);
-
-    this.fecharMenuMobile();
-  }
-
-  // ==========================================
-  // ACESSOS RÁPIDOS
+  // NAVEGAÇÃO
   // ==========================================
 
   gerenciarUsuarios(): void {
-    this.mensagemAviso = '';
-
     this.router.navigate(['/gestor/painel/usuarios']);
   }
 
-  gerenciarEmpresa(): void {
-    this.mensagemAviso = 'O gerenciamento dos dados da empresa ainda será desenvolvido.';
+  acessarResiduos(): void {
+    this.mensagemAviso = 'O acesso ao módulo de resíduos ainda não está disponível nesta rota.';
   }
 
-  cadastrarResiduo(): void {
-    this.mensagemAviso = 'O cadastro de resíduos ainda será integrado ao painel.';
+  acessarMarketplace(): void {
+    this.mensagemAviso = 'O acesso ao marketplace ainda não está disponível nesta rota.';
   }
+
+  acessarNegociacoes(): void {
+    this.mensagemAviso = 'O acesso às negociações ainda não está disponível nesta rota.';
+  }
+
+  // ==========================================
+  // AVISOS
+  // ==========================================
 
   fecharAviso(): void {
     this.mensagemAviso = '';
-  }
-
-  // ==========================================
-  // PERFIL DO GESTOR
-  // ==========================================
-
-  alternarPerfil(): void {
-    this.perfilAberto = !this.perfilAberto;
-    this.notificacoesAbertas = false;
-  }
-
-  abrirPerfil(): void {
-    this.perfilAberto = false;
-
-    this.mensagemAviso = 'A edição do perfil ainda será desenvolvida.';
-  }
-
-  // ==========================================
-  // NOTIFICAÇÕES
-  // ==========================================
-
-  alternarNotificacoes(): void {
-    this.notificacoesAbertas = !this.notificacoesAbertas;
-    this.perfilAberto = false;
-  }
-
-  marcarNotificacoesComoLidas(): void {
-    this.notificacoes.forEach((item) => {
-      item.lida = true;
-    });
   }
 
   // ==========================================
@@ -343,12 +221,6 @@ export class PainelGestor {
   // ==========================================
 
   sair(): void {
-    const confirmar = window.confirm('Deseja realmente sair da sua conta?');
-
-    if (!confirmar) {
-      return;
-    }
-
-    this.router.navigate(['/login']);
+    this.authService.sair().subscribe();
   }
 }
