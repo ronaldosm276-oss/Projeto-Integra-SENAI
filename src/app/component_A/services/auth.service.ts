@@ -214,19 +214,20 @@ export class AuthService {
   // REDIRECIONAMENTO POR CARGO
   // ==========================================
 
-  paginaInicial(cargo: string): string {
-    if (cargo === 'ADMINISTRADOR') {
-      return '/admin/solicitacoes';
-    }
+  
+paginaInicial(cargo: string): string {
+  if (cargo === 'ADMINISTRADOR') {
+    return '/admin/solicitacoes';
+  }
 
-    if (cargo === 'GESTOR') {
-      return '/gestor/painel';
-    }
+  if (cargo === 'GESTOR') {
+    return '/gestor/painel';
+  }
 
-    if (cargo === 'OPERADOR') {
-      return '/gestao-residuos/residuos';
-    }
+  if (cargo === 'OPERADOR') {
+    return '/operador/painel';
+  }
 
-    return '/login';
+  return '/login';
   }
 }

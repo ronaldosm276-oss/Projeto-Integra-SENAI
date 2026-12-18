@@ -1,0 +1,175 @@
+
+<div class="painel">
+
+    <header class="cabecalho">
+      <div>
+        <span class="subtitulo">ÁREA OPERACIONAL</span>
+        <h1>Visão geral</h1>
+        <p>
+          Bem-vindo, {{ operador()?.nome }}.
+          Acompanhe as informações operacionais da sua empresa.
+        </p>
+      </div>
+  
+      <div class="data-atual">
+        <span>Hoje</span>
+        <strong>{{ hoje | date:'dd/MM/yyyy' }}</strong>
+      </div>
+    </header>
+  
+    @if (carregando()) {
+      <section class="estado">
+        <span class="spinner"></span>
+        <p>Carregando informações da empresa...</p>
+      </section>
+    } @else if (erro()) {
+      <section class="estado erro">
+        <strong>Não foi possível carregar o painel.</strong>
+        <p>{{ erro() }}</p>
+        <button type="button" (click)="carregarDados()">
+          Tentar novamente
+        </button>
+      </section>
+    } @else {
+  
+      <section class="indicadores">
+  
+        <article class="indicador">
+          <div class="indicador-topo">
+            <span>Total de resíduos</span>
+            <span class="icone verde">♻</span>
+          </div>
+          <strong>{{ totalResiduos() }}</strong>
+          <small>Registros da empresa</small>
+        </article>
+  
+        <article class="indicador">
+          <div class="indicador-topo">
+            <span>Resíduos ativos</span>
+            <span class="icone verde">✓</span>
+          </div>
+          <strong>{{ residuosAtivos() }}</strong>
+          <small>Disponíveis no cadastro</small>
+        </article>
+  
+        <article class="indicador">
+          <div class="indicador-topo">
+            <span>Resíduos inativos</span>
+            <span class="icone vermelho">−</span>
+          </div>
+          <strong>{{ residuosInativos() }}</strong>
+          <small>Registros desativados</small>
+        </article>
+  
+        <article class="indicador">
+          <div class="indicador-topo">
+            <span>Locais de armazenamento</span>
+            <span class="icone azul">⌂</span>
+          </div>
+          <strong>{{ locaisAtivos() }}</strong>
+          <small>Locais ativos cadastrados</small>
+        </article>
+  
+      </section>
+  
+      <section class="card">
+        <header class="card-cabecalho">
+          <div>
+            <h2>Resíduos cadastrados recentemente</h2>
+            <p>Últimos registros encontrados na empresa.</p>
+          </div>
+  
+          <a routerLink="/gestao-residuos/residuos">
+            Ver todos
+            <span>→</span>
+          </a>
+        </header>
+  
+        @if (residuosRecentes().length === 0) {
+          <div class="sem-dados">
+            Nenhum resíduo cadastrado até o momento.
+          </div>
+        } @else {
+          <div class="lista-residuos">
+            @for (residuo of residuosRecentes(); track residuo.idResiduo) {
+              <article class="residuo-item">
+                <div class="residuo-info">
+                  <strong>{{ residuo.nome }}</strong>
+                  <span>{{ residuo.descricao }}</span>
+                </div>
+  
+                <div class="residuo-detalhes">
+                  <span>{{ residuo.classificacao }}</span>
+                  <span>{{ residuo.dataCadastro | date:'dd/MM/yyyy' }}</span>
+                </div>
+  
+                <span
+                  class="status"
+                  [class.inativo]="!residuo.ativo"
+                >
+                  {{ residuo.ativo ? 'Ativo' : 'Inativo' }}
+                </span>
+              </article>
+            }
+          </div>
+        }
+      </section>
+  
+      <section class="card">
+        <header class="card-cabecalho">
+          <div>
+            <h2>Acesso rápido</h2>
+            <p>Atalhos para suas atividades operacionais.</p>
+          </div>
+        </header>
+  
+        <div class="atalhos">
+  
+          <a class="atalho" routerLink="/gestao-residuos/residuos">
+            <span class="atalho-icone">♻</span>
+            <span>
+              <strong>Gerenciar resíduos</strong>
+              <small>Consultar e cadastrar resíduos da empresa</small>
+            </span>
+            <span class="seta">→</span>
+          </a>
+  
+          <a class="atalho" routerLink="/gestao-residuos/armazenamentos">
+            <span class="atalho-icone">⌂</span>
+            <span>
+              <strong>Armazenamentos</strong>
+              <small>Consultar os locais de armazenamento</small>
+            </span>
+            <span class="seta">→</span>
+          </a>
+  
+          <a class="atalho" routerLink="/marketplace">
+            <span class="atalho-icone">▤</span>
+            <span>
+              <strong>Marketplace</strong>
+              <small>Consultar materiais e anúncios</small>
+            </span>
+            <span class="seta">→</span>
+          </a>
+  
+          @if (podeAnunciar()) {
+            <a class="atalho" routerLink="/marketplace/anuncios/novo">
+              <span class="atalho-icone">＋</span>
+              <span>
+                <strong>Publicar anúncio</strong>
+                <small>Disponibilizar materiais no marketplace</small>
+              </span>
+              <span class="seta">→</span>
+            </a>
+          }
+  
+        </div>
+      </section>
+    }
+  
+    <footer class="rodape">
+      ResPro · Plataforma de gestão de resíduos
+    </footer>
+  
+  </div>
+  
