@@ -111,7 +111,7 @@ export class DetalheAnuncio {
     this.negociacaoService.criar(dados).subscribe({
       next: (negociacao) => {
         this.mensagemNegociacao.set('Solicitação de negociação registrada.');
-        void this.router.navigateByUrl(`/negociacoes/${negociacao.id_negociacao}`);
+        void this.router.navigateByUrl(`/negociacoes/${negociacao.id}`);
       },
       error: (erro: Error) =>
         this.erroNegociacao.set(erro.message || 'Não foi possível solicitar a negociação.'),
