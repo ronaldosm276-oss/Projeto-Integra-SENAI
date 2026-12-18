@@ -95,20 +95,14 @@ button:focus-visible {
 }
 
 .logo {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
+  display: block;
   width: 44px;
-  height: 44px;
+  height: 38px;
   flex-shrink: 0;
-
-  border-radius: 10px;
-
-  background-color: rgba(255, 255, 255, 0.12);
-  color: #bbf7d0;
-
-  font-size: 29px;
+  padding: 2px;
+  border-radius: 4px;
+  background: #fff;
+  object-fit: contain;
 }
 
 .marca-texto {
