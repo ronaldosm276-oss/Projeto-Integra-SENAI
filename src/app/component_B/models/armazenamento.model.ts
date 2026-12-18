@@ -4,6 +4,7 @@ export interface Armazenamento {
   nome: string;
   descricao: string;
   ativo: boolean;
+  quantidadeResiduos?: number;
 }
 
 export type NovoArmazenamento = Pick<Armazenamento, 'nome' | 'descricao'>;

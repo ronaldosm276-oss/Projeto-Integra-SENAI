@@ -14,9 +14,12 @@ export interface Lote {
 
 export type NovoLote = Omit<Lote, 'idLote'>;
 
-// Resposta da API com o saldo calculado pelo servidor.
 export interface LoteDetalhado extends Lote {
-  residuo?: Residuo;
-  saldo: number;
+  residuo?: Pick<Residuo, 'idResiduo' | 'nome' | 'classificacao' | 'unidadeMedida'>;
+  idEmpresa: number;
+  idLocalArmazenamento: number;
+  nomeLocalArmazenamento: string;
   quantidadeLivre: number;
+  possuiAnuncios: boolean;
+  possuiNegociacoes: boolean;
 }

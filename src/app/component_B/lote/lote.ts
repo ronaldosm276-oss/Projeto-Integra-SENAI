@@ -108,7 +108,7 @@ export class Lote {
     return lote.residuo ?? this.todosResiduos().find((r) => r.idResiduo === lote.idResiduo);
   }
   protected saldoDoLote(lote: LoteModel): number {
-    return lote.saldo;
+    return lote.quantidadeLivre;
   }
   protected unidadeDoLote(lote: LoteModel): string {
     return this.residuoDoLote(lote)?.unidadeMedida ?? '';

@@ -64,7 +64,7 @@ export class Residuos {
   }
   private carregar(): void {
     this.residuoService
-      .listar()
+      .listar(true)
       .subscribe({
         next: (dados) => this.rawResiduos.set(dados),
         error: () => this.aviso.set('Não foi possível carregar os resíduos.'),
