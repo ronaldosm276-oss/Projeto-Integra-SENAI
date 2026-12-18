@@ -30,10 +30,7 @@ export class EmpresaService {
   private readonly baseUrl = environment.apiUrl;
 
   private readonly apiUrl =
-    `${this.baseUrl}/Empresa`;
-
-  private readonly apiSolicitacao =
-    `${this.baseUrl}/SolicitacaoCadastro`;
+    `${this.baseUrl}/empresas`;
 
   // Listar empresas
   listarEmpresas(): Observable<Empresa[]> {
@@ -47,33 +44,13 @@ export class EmpresaService {
     );
   }
 
-  // Cadastrar empresa
-  cadastrarEmpresa(empresa: Empresa): Observable<Empresa> {
-    return this.http.post<Empresa>(
-      this.apiUrl,
-      empresa
-    );
-  }
-
-  // Atualizar empresa
-  atualizarEmpresa(
-    id: number,
-    empresa: Empresa
-  ): Observable<Empresa> {
-
-    return this.http.put<Empresa>(
-      `${this.apiUrl}/${id}`,
-      empresa
-    );
-  }
-
   // Enviar solicitação de cadastro da empresa e do gestor
   cadastrarSolicitacao(
     dados: SolicitacaoCadastro
   ): Observable<SolicitacaoCadastroResposta> {
 
     return this.http.post<SolicitacaoCadastroResposta>(
-      this.apiSolicitacao,
+      this.apiUrl,
       dados
     );
   }

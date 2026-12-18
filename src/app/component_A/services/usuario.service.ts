@@ -18,7 +18,7 @@ import {
 export class UsuarioService {
   private readonly http = inject(HttpClient);
 
-  private readonly apiUrl = `${environment.apiUrl}/Usuario`;
+  private readonly apiUrl = `${environment.apiUrl}/usuarios`;
 
   // ==========================================
   // LISTAR FUNCIONÁRIOS DA EMPRESA

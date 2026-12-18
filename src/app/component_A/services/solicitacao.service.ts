@@ -17,7 +17,7 @@ export class SolicitacaoService {
   private readonly http = inject(HttpClient);
 
   private readonly apiUrl =
-    `${environment.apiUrl}/SolicitacaoCadastro`;
+    `${environment.apiUrl}/empresas`;
 
   // Listar todas as solicitações
   listarSolicitacoes(): Observable<Solicitacao[]> {

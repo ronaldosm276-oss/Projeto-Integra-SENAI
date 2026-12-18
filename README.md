@@ -119,11 +119,9 @@ http://localhost:4200
 
 A comunicação entre o front-end e o back-end é realizada por meio de uma API REST, utilizando requisições HTTP e dados no formato JSON.
 
-Os Services são responsáveis por realizar as requisições à API, permitindo consultar, cadastrar, atualizar e excluir registros conforme as regras de negócio do sistema.
+Os Services utilizam `environment.apiUrl` (`/api`) como endereço base. Durante o desenvolvimento, o `proxy.conf.json` encaminha as chamadas para `https://localhost:7077`; execute a API no perfil HTTPS do Visual Studio e inicie o Angular com `npm start` ou `ng serve`.
 
-A URL base da API deverá ser centralizada nas configurações de ambiente, facilitando a manutenção e evitando a repetição de endereços nos Services.
-
-O sistema está sendo preparado para trabalhar com dados reais provenientes do banco de dados MySQL.
+O interceptor adiciona o token JWT às chamadas autenticadas. As imagens retornadas pela API usam a rota `/api/imagens/...` e também passam pelo proxy no desenvolvimento.
 
 ## Organização do desenvolvimento
 
