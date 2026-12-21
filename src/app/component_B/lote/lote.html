@@ -77,10 +77,12 @@
               >{{ lote.statusReaproveitamento }}</span
             >
           </div>
+          @if (podeAlterar) {
           <div class="actions">
             <button class="secondary" type="button" (click)="editar(lote)">Editar</button
             ><button class="danger" type="button" (click)="remover(lote)">Remover</button>
           </div>
+          }
         </article>
       }
     </div>

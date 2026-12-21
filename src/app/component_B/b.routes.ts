@@ -40,8 +40,7 @@ export const routesB: Routes = [
         path: 'lotes',
         component: Lote,
         canActivate: [sessionGuard],
-        data: { roles: ['GESTOR'] },
-      },
+        data: { roles: ['GESTOR', 'OPERADOR'] },      },
     ],
   },
 ];

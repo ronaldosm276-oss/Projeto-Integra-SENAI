@@ -8,6 +8,7 @@ import {
   StatusReaproveitamento,
   type LoteDetalhado as LoteModel,
 } from '../models/lote.model';
+import { AuthService } from '../../component_A/services/auth.service';
 import { LoteService } from '../services/lote.service';
 import { ResiduoService } from '../services/residuo.service';
 
@@ -21,6 +22,8 @@ export class Lote {
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(LoteService);
   private readonly residuoService = inject(ResiduoService);
+  // Operador só cadastra; editar e remover ficam com o gestor.
+  protected readonly podeAlterar = inject(AuthService).usuario()?.cargo !== 'OPERADOR';
   private readonly editing = signal<number | null>(null);
   protected readonly editandoId = this.editing;
   protected readonly lotes = signal<LoteModel[]>([]);
