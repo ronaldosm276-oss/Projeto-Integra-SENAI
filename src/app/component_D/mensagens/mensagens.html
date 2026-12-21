@@ -101,8 +101,7 @@
       <textarea
         name="mensagem"
         rows="1"
-        placeholder="Digite sua mensagem..."
-        aria-label="Digite sua mensagem"
+        [placeholder]="negociacaoEncerrada ? 'Negociação encerrada: não é possível enviar mensagens.' : 'Digite sua mensagem...'"        aria-label="Digite sua mensagem"
         [(ngModel)]="novaMensagem"
         [disabled]="!podeEscrever"
       >

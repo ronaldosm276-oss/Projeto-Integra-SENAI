@@ -10,6 +10,7 @@ import { NegociacaoDetalhada } from '../models/negociacao.model';
 import { MensagemService } from '../services/mensagem.service';
 import { NegociacaoService } from '../services/negociacao.service';
 import { AuthService } from '../../component_A/services/auth.service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-mensagens',
@@ -181,12 +182,18 @@ export class Mensagens implements OnInit, AfterViewChecked {
     return this.usuarioAtual !== null && mensagem.id_usuario === this.usuarioAtual;
   }
 
+  get negociacaoEncerrada(): boolean {
+    const status = this.negociacao?.status;
+    return status === 'RECUSADA' || status === 'CONCLUIDA' || status === 'CANCELADA';
+  }
+
   // Verifica se o usuário pode utilizar o campo de envio.
   get podeEscrever(): boolean {
     return (
       this.usuarioAtual !== null &&
       this.idNegociacao !== null &&
       this.dadosCarregados &&
+      !this.negociacaoEncerrada &&
       !this.enviando &&
       !this.carregando
     );
@@ -218,8 +225,10 @@ export class Mensagens implements OnInit, AfterViewChecked {
         this.rolarAposAtualizacao = true;
       },
 
-      error: (erro: Error) => {
-        this.erro = erro.message || 'Não foi possível enviar a mensagem.';
+      error: (erro: HttpErrorResponse) => {
+        this.erro = typeof erro.error === 'string'
+          ? erro.error
+          : 'Não foi possível enviar a mensagem.';
         this.enviando = false;
       },
     });
