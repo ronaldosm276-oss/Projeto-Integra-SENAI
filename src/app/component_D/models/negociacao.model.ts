@@ -11,6 +11,8 @@ export interface Negociacao {
   data_conclusao: string | null;
   forma_pagamento: FormaPagamento | null;
   status: StatusNegociacao;
+  confirmacao_anunciante?: boolean;
+  confirmacao_solicitante?: boolean;
 }
 
 export interface NegociacaoDetalhada extends Negociacao {

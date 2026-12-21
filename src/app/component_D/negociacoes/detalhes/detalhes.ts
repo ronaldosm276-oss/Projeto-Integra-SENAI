@@ -128,6 +128,18 @@ export class Detalhes implements OnInit {
     );
   }
 
+  get euConfirmei(): boolean {
+    return !!(this.minhaEmpresaEhAnunciante
+      ? this.negociacao?.confirmacao_anunciante
+      : this.negociacao?.confirmacao_solicitante);
+  }
+
+  get outraConfirmou(): boolean {
+    return !!(this.minhaEmpresaEhAnunciante
+      ? this.negociacao?.confirmacao_solicitante
+      : this.negociacao?.confirmacao_anunciante);
+  }
+
   get participa(): boolean {
     const empresaId = this.session.usuario()?.idEmpresa;
     return (

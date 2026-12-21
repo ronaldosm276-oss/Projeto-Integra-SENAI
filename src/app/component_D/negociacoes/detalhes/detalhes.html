@@ -196,14 +196,19 @@
           </button>
         }
         @if (n.status === 'ACEITA') {
-          @if (minhaEmpresaEhAnunciante) {
+          @if (euConfirmei) {
+            <p role="status">Você confirmou. Aguardando confirmação da outra empresa.</p>
+          } @else {
+            @if (outraConfirmou) {
+              <p role="status">A outra empresa já confirmou a conclusão.</p>
+            }
             <button
               type="button"
               class="botao-acao"
               [disabled]="salvando"
               (click)="atualizarStatus('CONCLUIDA')"
             >
-              Concluir negociação
+              Confirmar conclusão
             </button>
           }
           <button

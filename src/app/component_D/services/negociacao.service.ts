@@ -30,6 +30,8 @@ interface NegociacaoApi {
   status: StatusNegociacao;
   dataSolicitacao: string;
   dataConclusao: string | null;
+  confirmacaoAnunciante: boolean;
+  confirmacaoSolicitante: boolean;
 }
 
 interface ItemNegociacaoApi {
@@ -151,6 +153,8 @@ export class NegociacaoService {
       data_conclusao: item.dataConclusao,
       forma_pagamento: item.formaPagamento,
       status: item.status,
+      confirmacao_anunciante: item.confirmacaoAnunciante,
+      confirmacao_solicitante: item.confirmacaoSolicitante,
       titulo_anuncio: item.tituloAnuncio,
       empresa_solicitante: item.nomeEmpresaSolicitante,
       empresa_anunciante: item.nomeEmpresaAnunciante,
