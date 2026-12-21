@@ -21,22 +21,10 @@
             }
           </select>
         </label>
-        <label
-          >Minha empresa será
-          <select name="direcao" [(ngModel)]="minhaEmpresaRemetente">
-            <option [ngValue]="true">Remetente</option>
-            <option [ngValue]="false">Destinatária</option>
-          </select>
-        </label>
         @if (negociacaoEscolhida) {
           <p class="partes-destinacao">
-            {{ minhaEmpresaRemetente ? 'Remetente' : 'Destinatária' }}:
-            {{ nomeEmpresa(empresaSessaoId) }} · Outra empresa:
-            {{
-              negociacaoEscolhida.id_empresa_anunciante === empresaSessaoId
-                ? negociacaoEscolhida.empresa_solicitante
-                : negociacaoEscolhida.empresa_anunciante
-            }}
+            Remetente: {{ negociacaoEscolhida.empresa_anunciante }} · Destinatária:
+            {{ negociacaoEscolhida.empresa_solicitante }}
           </p>
         }
         <label

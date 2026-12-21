@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -61,7 +62,6 @@ export class Destinacoes implements OnInit {
   idNegociacaoSelecionada: number | null = null;
   tipoNova: Destinacao['tipo_destinacao'] = 'RECICLAGEM';
   dataNova = new Date().toISOString().slice(0, 10);
-  minhaEmpresaRemetente = true;
   private readonly mensagemFormularioState = signal<string>('');
   get mensagemFormulario(): string {
     return this.mensagemFormularioState();
@@ -100,17 +100,6 @@ export class Destinacoes implements OnInit {
     );
   }
 
-  get empresaSessaoId(): number | null {
-    return this.session.usuario()?.idEmpresa ?? null;
-  }
-
-  nomeEmpresa(id: number | null): string {
-    const n = this.negociacaoEscolhida;
-    if (n?.id_empresa_anunciante === id) return n.empresa_anunciante;
-    if (n?.id_empresa_solicitante === id) return n.empresa_solicitante;
-    return '';
-  }
-
   registrarDestinacao(): void {
     const negociacao = this.negociacaoEscolhida;
     const empresaId = this.session.usuario()?.idEmpresa;
@@ -118,10 +107,6 @@ export class Destinacoes implements OnInit {
       this.mensagemFormulario = 'Selecione uma negociação concluída e uma data.';
       return;
     }
-    const outraEmpresaId =
-      empresaId === negociacao.id_empresa_anunciante
-        ? negociacao.id_empresa_solicitante
-        : negociacao.id_empresa_anunciante;
     if (
       empresaId !== negociacao.id_empresa_anunciante &&
       empresaId !== negociacao.id_empresa_solicitante
@@ -130,8 +115,9 @@ export class Destinacoes implements OnInit {
       return;
     }
     const dados = {
-      id_empresa_remetente: this.minhaEmpresaRemetente ? empresaId : outraEmpresaId,
-      id_empresa_destinataria: this.minhaEmpresaRemetente ? outraEmpresaId : empresaId,
+      // A API exige: anunciante envia, solicitante recebe.
+      id_empresa_remetente: negociacao.id_empresa_anunciante,
+      id_empresa_destinataria: negociacao.id_empresa_solicitante,
       tipo_destinacao: this.tipoNova,
       data_destinacao: new Date(`${this.dataNova}T12:00:00`).toISOString(),
     };
@@ -141,8 +127,9 @@ export class Destinacoes implements OnInit {
         this.mensagemFormulario = 'Destinação registrada.';
         this.carregarDestinacoes();
       },
-      error: (erro: Error) =>
-        (this.mensagemFormulario = erro.message || 'Não foi possível registrar a destinação.'),
+      error: (erro: HttpErrorResponse) =>
+        (this.mensagemFormulario =
+          typeof erro.error === 'string' ? erro.error : 'Não foi possível registrar a destinação.'),
     });
   }
 
