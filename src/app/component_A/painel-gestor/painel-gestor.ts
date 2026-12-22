@@ -1,5 +1,4 @@
-
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet } from '@angular/router';
 
@@ -45,10 +44,28 @@ export class PainelGestor implements OnInit {
   // DADOS DOS USUÁRIOS
   // ==========================================
 
-  usuarios: Usuario[] = [];
+  private readonly usuariosState = signal<Usuario[]>([]);
+  get usuarios(): Usuario[] {
+    return this.usuariosState();
+  }
+  set usuarios(valor: Usuario[]) {
+    this.usuariosState.set(valor);
+  }
 
-  carregando = false;
-  erro = '';
+  private readonly carregandoState = signal<boolean>(false);
+  get carregando(): boolean {
+    return this.carregandoState();
+  }
+  set carregando(valor: boolean) {
+    this.carregandoState.set(valor);
+  }
+  private readonly erroState = signal<string>('');
+  get erro(): string {
+    return this.erroState();
+  }
+  set erro(valor: string) {
+    this.erroState.set(valor);
+  }
   mensagemAviso = '';
 
   ngOnInit(): void {
