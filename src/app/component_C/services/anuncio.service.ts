@@ -26,6 +26,11 @@ export class AnuncioService {
   publicar(dados: NovoAnuncio): Observable<AnuncioDetalhado> {
     return this.http.post<AnuncioDetalhado>(this.url, dados);
   }
+  enviarFoto(id: number, foto: File): Observable<void> {
+    const dados = new FormData();
+    dados.append('foto', foto);
+    return this.http.post<void>(`${this.url}/${id}/foto`, dados);
+  }
   alterarStatus(id: number, status: Anuncio['status']): Observable<void> {
     return this.http.patch<void>(`${this.url}/${id}/status`, { status });
   }

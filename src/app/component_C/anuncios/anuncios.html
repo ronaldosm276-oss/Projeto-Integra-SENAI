@@ -73,6 +73,25 @@
           >Data de expiração<input type="date" formControlName="dataExpiracao"
         /></label>
       </section>
+      <section class="form-section">
+        <label class="field"
+          >Fotografia do anúncio<input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            capture="environment"
+            (change)="selecionarFoto($event)"
+        /></label>
+        @if (fotoPreview()) {
+          <img
+            [src]="fotoPreview()"
+            alt="Prévia da fotografia selecionada"
+            style="max-width: 100%; max-height: 240px; margin-top: 12px; border-radius: 8px"
+          />
+        }
+        @if (erroFoto()) {
+          <p role="alert">{{ erroFoto() }}</p>
+        }
+      </section>
       <div class="form-actions">
         <button
           class="submit-button"

@@ -28,6 +28,28 @@ export class Anuncios {
   protected set aviso(valor: string) {
     this.avisoState.set(valor);
   }
+  protected readonly arquivoFoto = signal<File | null>(null);
+  protected readonly fotoPreview = signal<string | null>(null);
+  protected readonly erroFoto = signal('');
+  private campoFoto: HTMLInputElement | null = null;
+
+  protected selecionarFoto(event: Event): void {
+    this.campoFoto = event.target as HTMLInputElement;
+    const file = this.campoFoto.files?.[0] ?? null;
+    this.erroFoto.set('');
+    this.arquivoFoto.set(null);
+    this.fotoPreview.set(null);
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5_242_880) {
+      this.erroFoto.set('Use uma imagem JPG, PNG ou WEBP de até 5 MB.');
+      return;
+    }
+    this.arquivoFoto.set(file);
+    const reader = new FileReader();
+    reader.onload = () => this.fotoPreview.set(String(reader.result));
+    reader.readAsDataURL(file);
+  }
+
   constructor() {
     this.carregar();
   }
@@ -63,6 +85,11 @@ export class Anuncios {
     if (this.form.invalid) return;
     const valor = this.form.getRawValue();
     if (valor.idLote === null || valor.quantidadeOfertada === null || valor.preco === null) return;
+    const foto = this.arquivoFoto();
+    if (!foto) {
+      this.erroFoto.set('Anexe uma fotografia para publicar o anúncio.');
+      return;
+    }
     const novo: NovoAnuncio = {
       idLote: valor.idLote,
       titulo: valor.titulo ?? '',
@@ -73,8 +100,15 @@ export class Anuncios {
       dataExpiracao: valor.dataExpiracao || null,
     };
     this.anuncioService.publicar(novo).subscribe({
-      next: () => {
+      next: (criado) => {
         this.aviso = 'Anúncio publicado.';
+        this.anuncioService.enviarFoto(criado.idAnuncio, foto).subscribe({
+          next: () => this.carregar(),
+          error: () => (this.aviso = 'Anúncio publicado, mas a foto não foi enviada.'),
+        });
+        this.arquivoFoto.set(null);
+        this.fotoPreview.set(null);
+        if (this.campoFoto) this.campoFoto.value = '';
         this.form.reset({
           idLote: null,
           titulo: '',
